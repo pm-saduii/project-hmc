@@ -307,7 +307,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
             const hs = HEALTH_STYLE[r.health.status];
             return (
               <Link key={r.project.id} to={projectPath(r.project.id)} title={`${r.project.name}: ${r.health.actual}% actual, ${r.health.planned}% planned (${statusLabel(r.project)})`}
-                style={{ display: 'grid', gridTemplateColumns: isMobile ? '130px 1fr 64px' : '220px 1fr 90px', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+                style={{ display: 'grid', gridTemplateColumns: isMobile ? '130px 1fr 64px' : 'minmax(110px, 160px) 1fr 76px', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {r.project.code || r.project.name}{r.project.customerAbbreviation ? ` (${r.project.customerAbbreviation})` : ''}
                 </span>
@@ -334,26 +334,28 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
     Tasks: { color: C.text2, bg: C.bg2 },
   };
   const upcomingCard = (
-    <section style={card} aria-label="Next 14 days">
+    <section style={{ ...card, display: 'flex', flexDirection: 'column' }} aria-label="Next 14 days">
       {sectionTitle('Next 14 days', <CalendarClock size={16} color={C.text3} aria-hidden="true" />)}
       {upcomingDays.size === 0 ? empty('Nothing due in the next 14 days.') : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: 420, overflowY: 'auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, maxHeight: 420, overflowY: 'auto' }}>
           {[...upcomingDays.entries()].map(([day, items]) => {
             const d = parseISO(day);
             const isToday = day === format(today, 'yyyy-MM-dd');
             return (
-              <div key={day} style={{ display: 'flex', gap: 12 }}>
-                <div style={{ width: 44, flexShrink: 0, textAlign: 'center', padding: '4px 0', borderRadius: 8, background: isToday ? C.primaryBg : C.bg, alignSelf: 'flex-start' }}>
+              <div key={day} style={{ display: 'grid', gridTemplateColumns: '56px minmax(0, 1fr)', gap: 10, padding: '8px 0', borderTop: `1px solid ${C.border}` }}>
+                {/* Date: one compact line block ("Mon 7 Dec" / "Today") */}
+                <div style={{ textAlign: 'center', padding: '3px 0', borderRadius: 8, background: isToday ? C.primaryBg : C.bg, alignSelf: 'start', lineHeight: 1.25 }}>
                   <div style={{ fontSize: 11, color: isToday ? C.primary : C.text3, fontWeight: 600 }}>{isToday ? 'Today' : format(d, 'EEE')}</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: isToday ? C.primary : C.text }}>{format(d, 'd')}</div>
-                  <div style={{ fontSize: 11, color: C.text3 }}>{format(d, 'MMM')}</div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: isToday ? C.primary : C.text, whiteSpace: 'nowrap' }}>{format(d, 'd MMM')}</div>
                 </div>
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
                   {items.map((u) => (
-                    <Link key={u.key} to={u.to} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', minWidth: 0 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 999, background: kindStyle[u.kind].bg, color: kindStyle[u.kind].color, flexShrink: 0 }}>{u.kind}</span>
-                      <span style={{ fontSize: 13, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.label}</span>
-                      <span style={{ fontSize: 11, color: C.text3, marginLeft: 'auto', flexShrink: 0 }}>{u.project?.code || ''}</span>
+                    // Fixed kind column so labels line up; label wraps (max 2 lines) instead of being cut.
+                    <Link key={u.key} to={u.to} title={`${u.project?.code ? `${u.project.code} · ` : ''}${u.label}`}
+                      style={{ display: 'grid', gridTemplateColumns: '70px minmax(0, 1fr) auto', alignItems: 'start', gap: 8, textDecoration: 'none' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 0', textAlign: 'center', borderRadius: 999, background: kindStyle[u.kind].bg, color: kindStyle[u.kind].color }}>{u.kind}</span>
+                      <span style={{ fontSize: 13, color: C.text, lineHeight: 1.35, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{u.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: C.text3, whiteSpace: 'nowrap', paddingTop: 2 }}>{u.project?.code || ''}</span>
                     </Link>
                   ))}
                 </div>
@@ -427,7 +429,8 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       ) : (
         <div style={{ marginBottom: 16 }}>{attentionCard}</div>
       )}
-      <div style={twoCol}>
+      {/* Equal halves, same height: the chart and the upcoming list sit side by side. */}
+      <div style={{ ...twoCol, gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) minmax(0, 1fr)', alignItems: 'stretch' }}>
         {healthCard}
         {upcomingCard}
       </div>
