@@ -8,12 +8,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
 import { notificationsApi, type LogRow, type QueueMessage } from '../services/notifications';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
+import { useProjectsAccess } from '../services/access';
 
 /** /notifications — today's rule-based notifications, sending, history and each project's Teams channel. */
 export default function NotificationsPage() {
   const { profile } = useAuth();
   const role = profile?.role || '';
-  const canSend = role === 'admin' || role === 'pm';
+  const accessMap = useProjectsAccess();
+  const canSend = role === 'admin' || role === 'team_lead' || [...(accessMap?.values() || [])].some((a) => a.canManage);
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
   const [queue, setQueue] = React.useState<QueueMessage[] | null>(null);
@@ -70,7 +72,7 @@ export default function NotificationsPage() {
         </>} />
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {tabBtn('queue', `Today${date ? ` · ${date.split('-').reverse().join('/')}` : ''}`)}{tabBtn('history', 'History')}{(role === 'admin' || role === 'pm') && tabBtn('teams', 'Teams channels')}
+        {tabBtn('queue', `Today${date ? ` · ${date.split('-').reverse().join('/')}` : ''}`)}{tabBtn('history', 'History')}{canSend && tabBtn('teams', 'Teams channels')}
       </div>
 
       {error && <div style={{ ...panel, padding: 16, fontSize: 13, color: C.red }}>{migrationMissing ? 'Notifications are not set up yet: run the migration 2026-11-29-notifications.sql.' : error}</div>}

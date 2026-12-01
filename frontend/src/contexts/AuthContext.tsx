@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { clearAuthCache } from '../services/api';
+import { clearProjectsAccess } from '../services/access';
 import { useStore } from '../store';
 import type { Profile, UserRole } from '../types';
 
@@ -14,6 +15,8 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string, role?: UserRole) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Act as another role the user holds (Staff, Sponsor, Team Lead, Super Admin). */
+  switchRole: (role: UserRole) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState>({
@@ -25,6 +28,7 @@ const AuthContext = createContext<AuthState>({
   signIn: async () => {},
   signUp: async () => {},
   signOut: async () => {},
+  switchRole: async () => {},
 });
 
 export function useAuth() {
@@ -81,25 +85,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function fetchProfile(uid: string) {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', uid)
-        .single();
+      const [{ data, error }, rolesRes, leadRes] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', uid).single(),
+        supabase.rpc('my_roles'),
+        supabase.from('team_leads').select('team_id').eq('user_id', uid).maybeSingle(),
+      ]);
       if (error) throw error;
+      const roles = ((rolesRes.data as string[] | null) || []).filter(Boolean) as UserRole[];
       setProfile({
         id: data.id,
         email: data.email ?? '',
         fullName: data.full_name ?? '',
         avatarUrl: data.avatar_url ?? '',
         role: data.role ?? 'member',
+        roles: roles.length ? roles : [data.role ?? 'member'],
+        isSuperAdmin: !!data.is_super_admin,
+        isSponsor: !!data.is_sponsor,
+        leadTeamId: (leadRes.data as { team_id?: string } | null)?.team_id ?? null,
         isActive: data.is_active !== false,
-        projectAccessScope: data.project_access_scope === 'all' ? 'all' : 'member',
-        screenPermissions: Array.isArray(data.screen_permissions)
-          ? data.screen_permissions
-          : data.screen_permissions && typeof data.screen_permissions === 'object'
-            ? data.screen_permissions
-            : null,
         createdAt: data.created_at ?? '',
         updatedAt: data.updated_at ?? '',
       });
@@ -142,7 +145,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut();
         throw new Error('ACCOUNT_INACTIVE');
       }
+      // A new sign-in starts with the lowest role the person holds.
+      await supabase.rpc('reset_active_role');
+      clearAuthCache();
+      clearProjectsAccess();
+      await fetchProfile(data.user.id);
+      fetchProjects();
     }
+  };
+
+  const switchRole = async (role: UserRole) => {
+    const { error } = await supabase.rpc('switch_role', { p_role: role });
+    if (error) throw new Error(error.message.includes('ROLE_NOT_HELD') ? 'You do not hold that role.' : error.message);
+    clearAuthCache();
+    clearProjectsAccess();
+    if (user) await fetchProfile(user.id);
+    fetchProjects();
   };
 
   async function syncProjectMemberships(email: string, accessToken: string | undefined) {
@@ -198,6 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     clearAuthCache();
+    clearProjectsAccess();
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
@@ -205,7 +224,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, session, loading, configured, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, profile, session, loading, configured, signIn, signUp, signOut, switchRole }}>
       {children}
     </AuthContext.Provider>
   );

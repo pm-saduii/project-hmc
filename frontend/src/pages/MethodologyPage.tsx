@@ -14,7 +14,7 @@ const CADENCE: { when: string; what: string; note: string; hot?: boolean }[] = [
   { when: 'Every Friday', what: 'External Status', note: 'To the customer · PowerPoint' },
   { when: 'Weekly', what: 'Internal Status', note: 'Team only · with billing' },
   { when: '≤ 2 working days', what: 'Minutes of Meeting', note: 'After each meeting' },
-  { when: 'Monthly · by the 5th', what: 'Budget Control', note: 'PM → AM → Director', hot: true },
+  { when: 'Monthly · by the 5th', what: 'Budget Control', note: 'PM → Project Advisor', hot: true },
   { when: 'Ongoing', what: 'RAIDD log', note: 'Risks · actions · issues · decisions' },
   { when: 'When scope changes', what: 'Change Request', note: 'CR form v1.4' },
   { when: 'Monthly', what: 'Steering Committee', note: 'Status · decisions · risks' },

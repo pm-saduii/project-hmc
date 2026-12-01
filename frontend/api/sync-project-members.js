@@ -1,7 +1,8 @@
 import { getServiceClient, getCaller, canAccessProject } from '../server/auth.js';
 
 // Roles whose project access comes from the project's members list.
-const LINKED_ROLES = new Set(['member', 'client', 'pm']);
+// Every acting role is linked through the members list (Super Admins and Sponsors see all projects anyway).
+const LINKED_ROLES = new Set(['member', 'client', 'team_lead', 'sponsor', 'admin']);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });

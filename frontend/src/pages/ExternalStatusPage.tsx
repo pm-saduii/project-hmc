@@ -15,6 +15,7 @@ import {
   PERIOD_RE, computeModel, downloadExternalPptx, loadEngine, periodLabel, periodOf, reportDateOf, shiftPeriod, suggestText, type SuggestedText,
 } from '../utils/externalStatus';
 import type { Member, Project } from '../types';
+import { useProjectAccess } from '../services/access';
 
 const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
@@ -29,7 +30,8 @@ export default function ExternalStatusPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const canEdit = profile?.role === 'admin' || profile?.role === 'pm';
+  const access = useProjectAccess(projectId);
+  const canEdit = !!access?.canManage;
   const current = periodOf(new Date());
   const pParam = params.get('period') || '';
   const period = PERIOD_RE.test(pParam) && pParam <= current ? pParam : current;

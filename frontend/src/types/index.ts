@@ -18,6 +18,9 @@ export interface Project {
   emailNotificationLastSentAt?: string;
   /** Customer logo as a PNG data URL ('' = none). */
   logo?: string;
+  /** Main team (access) and sub-team (reference / filter). */
+  teamId?: string | null;
+  subTeamId?: string | null;
 }
 
 export interface MasterCode {
@@ -129,6 +132,10 @@ export interface Member {
   type: 'internal' | 'client';
   notes: string;         // ← new
   signature?: string;    // PNG data URL; used for the Project Manager on reports
+  /** Internal members: role in this project (access). */
+  projectRole?: ProjectRole | null;
+  canViewBudget?: boolean;
+  canEditEffort?: boolean;
 }
 
 export interface Milestone {
@@ -288,17 +295,27 @@ export type ViewMode = 'table' | 'split' | 'gantt' | 'kanban';
 export type ProjectStatus = Project['status'];
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
-export type UserRole = 'admin' | 'director' | 'am' | 'pm' | 'member' | 'client';
+/** The role a person is acting as (they may hold several and switch): Super Admin, Team Lead, Project Sponsor, Staff, Client. */
+export type UserRole = 'admin' | 'team_lead' | 'sponsor' | 'member' | 'client';
+/** Role in one project (internal members). */
+export type ProjectRole = 'pm' | 'advisor' | 'lead' | 'member';
+export interface Team { id: string; code: string; name: string; sortOrder: number; isActive: boolean }
+export interface SubTeam { id: string; teamId: string; code: string; name: string; sortOrder: number; isActive: boolean }
 
 export interface Profile {
   id: string;
   email: string;
   fullName: string;
   avatarUrl: string;
+  /** Role acting as now. */
   role: UserRole;
+  /** Roles held, lowest first (switch between them in the user menu). */
+  roles: UserRole[];
+  isSuperAdmin?: boolean;
+  isSponsor?: boolean;
+  /** Main team this person leads (Team Lead). */
+  leadTeamId?: string | null;
   isActive?: boolean;
-  projectAccessScope?: 'member' | 'all';
-  screenPermissions?: Record<string, 'hidden' | 'read' | 'full'> | string[] | null;
   createdAt: string;
   updatedAt: string;
 }

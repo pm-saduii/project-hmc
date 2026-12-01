@@ -4,17 +4,23 @@
  * and uses the service role for auth changes (email, password, invite, delete).
  */
 import { supabase } from './supabase';
-import { getPermissionsByRole, USER_SCREEN_OPTIONS, type ScreenAccessLevel, type UserScreenPermissions } from '../constants/rolePermissions';
 import type { Profile, UserRole } from '../types';
+
+/** A held role (a person may hold several; they act as one at a time). */
+export type HeldRole = 'admin' | 'team_lead' | 'sponsor' | 'member';
 
 export interface AdminUser {
   id: string;
   email: string;
   fullName: string;
+  /** Role acting as right now. */
   role: UserRole;
   isActive: boolean;
-  projectAccessScope: 'member' | 'all';
-  screenPermissions: UserScreenPermissions | string[] | null;
+  isSuperAdmin: boolean;
+  isSponsor: boolean;
+  /** Main team this person leads ('' = none). */
+  leadTeamId: string;
+  isClient: boolean;
   createdAt: string;
 }
 
@@ -24,45 +30,28 @@ export interface UserPatch {
   fullName?: string;
   email?: string;
   password?: string;
-  role?: UserRole;
   is_active?: boolean;
-  project_access_scope?: 'member' | 'all';
-  screen_permissions?: UserScreenPermissions;
+  is_super_admin?: boolean;
+  is_sponsor?: boolean;
+  /** Team the person leads; null = not a Team Lead. */
+  lead_team_id?: string | null;
 }
 
-export const ROLE_INFO: Record<UserRole, { label: string; description: string; bg: string; fg: string }> = {
-  admin: { label: 'Admin', description: 'Everything, including users and system settings', bg: '#EEF2FF', fg: '#4338CA' },
-  director: { label: 'Director', description: 'Sees every project; approves the monthly Budget Control', bg: '#F3E8FF', fg: '#6B21A8' },
-  am: { label: 'Account Manager', description: 'Follows customer accounts; reviews the monthly Budget Control', bg: '#FFEDD5', fg: '#9A3412' },
-  pm: { label: 'PM', description: 'Runs projects and writes the monthly report', bg: '#E0F2FE', fg: '#0369A1' },
-  member: { label: 'Member', description: 'Works on the projects they belong to', bg: '#F1F5F9', fg: '#334155' },
-  client: { label: 'Client', description: 'Customer user; read-only by default', bg: '#FEF3C7', fg: '#92400E' },
+export const ROLE_INFO: Record<HeldRole, { label: string; description: string; bg: string; fg: string }> = {
+  admin: { label: 'Super Admin', description: 'Every team and project; settings, teams and users', bg: '#EEF2FF', fg: '#4338CA' },
+  team_lead: { label: 'Team Lead', description: 'Creates and runs the projects of their team; assigns people', bg: '#E0F2FE', fg: '#0369A1' },
+  sponsor: { label: 'Project Sponsor', description: 'Sees every project and report; view only', bg: '#F3E8FF', fg: '#6B21A8' },
+  member: { label: 'Staff', description: 'The projects they are assigned to, by their role in each', bg: '#F1F5F9', fg: '#334155' },
 };
-export const ROLE_ORDER: UserRole[] = ['admin', 'director', 'am', 'pm', 'member', 'client'];
+export const ROLE_ORDER: HeldRole[] = ['admin', 'team_lead', 'sponsor', 'member'];
 
-/** Screen access a role gets when no custom permissions are set. */
-export function roleDefaultScreens(role: UserRole): UserScreenPermissions {
-  const defaults = getPermissionsByRole(role);
-  const visible = new Set<string>([...defaults.visibleProjectTabs, ...(defaults.canViewPortfolioOverview ? ['portfolio-overview'] : [])]);
-  const readOnly = role === 'client' || role === 'director' || role === 'am';
-  return Object.fromEntries(USER_SCREEN_OPTIONS.map((s) => [s.id, visible.has(s.id) ? (readOnly ? 'read' : 'full') : 'hidden'])) as UserScreenPermissions;
-}
-
-/** The user's effective screen access (custom, else role default). */
-export function effectiveScreens(user: Pick<AdminUser, 'role' | 'screenPermissions'>): UserScreenPermissions {
-  const defaults = roleDefaultScreens(user.role);
-  if (Array.isArray(user.screenPermissions)) {
-    const on = new Set(user.screenPermissions);
-    return Object.fromEntries(USER_SCREEN_OPTIONS.map((s) => [s.id, on.has(s.id) ? 'full' : 'hidden'])) as UserScreenPermissions;
-  }
-  return { ...defaults, ...(user.screenPermissions || {}) };
-}
-
-export const visibleScreenCount = (screens: UserScreenPermissions) =>
-  USER_SCREEN_OPTIONS.filter((s) => (screens[s.id] || 'hidden') !== 'hidden').length;
-
-export const isCustomScreens = (user: Pick<AdminUser, 'screenPermissions'>) =>
-  !!user.screenPermissions && (Array.isArray(user.screenPermissions) ? true : Object.keys(user.screenPermissions).length > 0);
+/** Roles a user holds (Staff = every internal user). */
+export const heldRoles = (u: AdminUser): HeldRole[] => [
+  ...(u.isSuperAdmin ? ['admin' as const] : []),
+  ...(u.leadTeamId ? ['team_lead' as const] : []),
+  ...(u.isSponsor ? ['sponsor' as const] : []),
+  ...(!u.isClient ? ['member' as const] : []),
+];
 
 async function token(): Promise<string> {
   const { data } = await supabase.auth.getSession();
@@ -72,7 +61,9 @@ async function token(): Promise<string> {
 }
 
 const ERROR_TEXT: Record<string, string> = {
-  FORBIDDEN: 'Only administrators can do this.',
+  FORBIDDEN: 'Only a Super Admin can do this.',
+  CANNOT_REMOVE_OWN_SUPER_ADMIN: 'You cannot remove your own Super Admin role.',
+  INVALID_TEAM: 'Pick a valid team.',
   EMAIL_NOT_ALLOWED: 'This email is not in any project member list. Add the person to a project first.',
   ROLE_TYPE_MISMATCH: 'This role does not match the member type (customer contacts can only be clients).',
   ADMIN_ACCESS_IS_FIXED: 'Admins always have full access.',
@@ -103,21 +94,22 @@ async function call(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', body?: Record<s
 
 export const adminUsersApi = {
   list: async (): Promise<AdminUser[]> => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id,email,full_name,role,is_active,screen_permissions,project_access_scope,created_at')
-      .order('created_at', { ascending: false });
+    const [{ data, error }, leads] = await Promise.all([
+      supabase.from('profiles').select('id,email,full_name,role,is_active,is_super_admin,is_sponsor,created_at').order('created_at', { ascending: false }),
+      supabase.from('team_leads').select('team_id,user_id'),
+    ]);
     if (error) throw new Error(error.message);
+    const leadOf = new Map(((leads.data || []) as { team_id: string; user_id: string }[]).map((r) => [r.user_id, r.team_id]));
     return (data || []).map((row: Record<string, unknown>) => ({
       id: String(row.id),
       email: String(row.email || ''),
       fullName: String(row.full_name || ''),
-      role: (ROLE_ORDER.includes(row.role as UserRole) ? row.role : 'member') as UserRole,
+      role: String(row.role || 'member') as UserRole,
       isActive: row.is_active !== false,
-      projectAccessScope: row.project_access_scope === 'all' ? 'all' : 'member',
-      screenPermissions: Array.isArray(row.screen_permissions)
-        ? row.screen_permissions.map(String)
-        : row.screen_permissions && typeof row.screen_permissions === 'object' ? row.screen_permissions as UserScreenPermissions : null,
+      isSuperAdmin: !!row.is_super_admin,
+      isSponsor: !!row.is_sponsor,
+      leadTeamId: leadOf.get(String(row.id)) || '',
+      isClient: row.role === 'client',
       createdAt: String(row.created_at || ''),
     }));
   },
@@ -155,7 +147,7 @@ export const adminUsersApi = {
   },
 
   update: (userId: string, patch: UserPatch) => call('PATCH', { userId, ...patch }),
-  invite: (email: string, fullName: string, role: UserRole) => call('POST', { email, fullName, role }),
+  invite: (email: string, fullName: string, role: HeldRole, leadTeamId?: string) => call('POST', { email, fullName, role, leadTeamId }),
   /** Deletes an inactive, non-admin user and their sign-in account (database function checks the rules). */
   remove: async (userId: string) => {
     const { error } = await supabase.rpc('admin_delete_inactive_user', { p_user_id: userId });
@@ -171,4 +163,4 @@ export const projectIdsFor = (
   ...(memberships.byEmail.get(user.email.trim().toLowerCase()) || []),
 ]);
 
-export type { ScreenAccessLevel, UserScreenPermissions, Profile };
+export type { Profile };

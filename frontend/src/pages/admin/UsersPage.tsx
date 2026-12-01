@@ -6,11 +6,10 @@ import { ChevronRight, RefreshCw, UserPlus } from 'lucide-react';
 import { Btn, C } from '../../components/Common';
 import { AdminHeader, F, Pill, SearchBox, FormModal, StatusDot, fieldLabel, hint, input, panel, td, th } from '../../components/Admin/AdminUi';
 import {
-  ROLE_INFO, ROLE_ORDER, adminUsersApi, effectiveScreens, isCustomScreens, projectIdsFor, visibleScreenCount,
-  type AdminUser, type SignInInfo,
+  ROLE_INFO, ROLE_ORDER, adminUsersApi, heldRoles, projectIdsFor,
+  type AdminUser, type HeldRole, type SignInInfo,
 } from '../../services/adminUsers';
-import { USER_SCREEN_OPTIONS } from '../../constants/rolePermissions';
-import type { UserRole } from '../../types';
+import { teamsApi, type TeamsData } from '../../services/teams';
 import UserEditModal from './UserEditModal';
 
 const PAGE_SIZE = 25;
@@ -30,7 +29,8 @@ export default function UsersPage() {
   const [memberships, setMemberships] = React.useState<Memberships | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState('');
-  const [role, setRole] = React.useState<UserRole | 'all'>('all');
+  const [role, setRole] = React.useState<HeldRole | 'all'>('all');
+  const [teams, setTeams] = React.useState<TeamsData | null>(null);
   const [status, setStatus] = React.useState<'active' | 'inactive' | 'all'>('active');
   const [page, setPage] = React.useState(0);
   const [inviting, setInviting] = React.useState(false);
@@ -40,6 +40,7 @@ export default function UsersPage() {
     try {
       const [list, signInMap, memberMap] = await Promise.all([adminUsersApi.list(), adminUsersApi.signIns(), adminUsersApi.memberships()]);
       setUsers(list); setSignIns(signInMap); setMemberships(memberMap);
+      setTeams(await teamsApi.load(true));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to load users');
     } finally { setLoading(false); }
@@ -48,17 +49,17 @@ export default function UsersPage() {
   React.useEffect(() => { setPage(0); }, [search, role, status]);
 
   const byStatus = users.filter((u) => status === 'all' || (status === 'active' ? u.isActive : !u.isActive));
-  const counts = Object.fromEntries(ROLE_ORDER.map((r) => [r, byStatus.filter((u) => u.role === r).length])) as Record<UserRole, number>;
+  const counts = Object.fromEntries(ROLE_ORDER.map((r) => [r, byStatus.filter((u) => heldRoles(u).includes(r)).length])) as Record<HeldRole, number>;
   const q = search.trim().toLowerCase();
   const rows = byStatus
-    .filter((u) => role === 'all' || u.role === role)
+    .filter((u) => role === 'all' || heldRoles(u).includes(role))
     .filter((u) => !q || `${u.fullName} ${u.email}`.toLowerCase().includes(q))
-    .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || (a.fullName || a.email).localeCompare(b.fullName || b.email));
+    .sort((a, b) => ROLE_ORDER.indexOf(heldRoles(a)[0] || 'member') - ROLE_ORDER.indexOf(heldRoles(b)[0] || 'member') || (a.fullName || a.email).localeCompare(b.fullName || b.email));
   const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const signInKnown = Object.keys(signIns).length > 0;
 
-  const chip = (key: UserRole | 'all', label: string, count: number) => {
+  const chip = (key: HeldRole | 'all', label: string, count: number) => {
     const active = role === key;
     return (
       <button key={key} type="button" aria-pressed={active} onClick={() => setRole(key)}
@@ -71,22 +72,21 @@ export default function UsersPage() {
   };
 
   const projectsLabel = (u: AdminUser) => {
-    if (u.role === 'admin' || u.projectAccessScope === 'all') return 'All projects';
+    if (u.isSuperAdmin || u.isSponsor) return 'All projects';
     if (!memberships) return '…';
     const n = projectIdsFor(u, memberships).size;
     return n ? `${n} project${n > 1 ? 's' : ''}` : 'None';
   };
-  const screensLabel = (u: AdminUser) => {
-    if (u.role === 'admin') return 'Everything';
-    if (!isCustomScreens(u)) return 'Role default';
-    return `Custom · ${visibleScreenCount(effectiveScreens(u))} of ${USER_SCREEN_OPTIONS.length}`;
+  const teamLabel = (u: AdminUser) => {
+    if (!u.leadTeamId) return '—';
+    return `Lead · ${teams?.teams.find((t) => t.id === u.leadTeamId)?.name || '…'}`;
   };
 
   return (
     <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
       <AdminHeader
         title="Users"
-        description="People who can sign in, their role and which projects and screens they can use."
+        description="People who can sign in and the roles they hold. What they do in a project comes from their role in it (Members page)."
         actions={<>
           <Btn variant="ghost" onClick={() => void load()} disabled={loading} title="Refresh"><RefreshCw size={14} /></Btn>
           <Btn onClick={() => setInviting(true)}><UserPlus size={14} style={{ marginRight: 6 }} />Invite user</Btn>
@@ -112,7 +112,7 @@ export default function UsersPage() {
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 840 }}>
             <thead>
               <tr>
-                <th style={th}>User</th><th style={th}>Role</th><th style={th}>Projects</th><th style={th}>Screen access</th>
+                <th style={th}>User</th><th style={th}>Role</th><th style={th}>Projects</th><th style={th}>Team</th>
                 <th style={th}>Status</th><th style={th}>{signInKnown ? 'Last sign-in' : 'Added'}</th>
                 <th style={{ ...th, width: 48 }}><span style={{ position: 'absolute', left: -9999 }}>Open</span></th>
               </tr>
@@ -123,7 +123,6 @@ export default function UsersPage() {
               ) : pageRows.length === 0 ? (
                 <tr><td colSpan={7} style={{ ...td, color: C.text2 }}>No users match.</td></tr>
               ) : pageRows.map((u) => {
-                const info = ROLE_INFO[u.role];
                 const sign = signIns[u.id];
                 const lastText = signInKnown
                   ? (sign?.lastSignInAt ? when(sign.lastSignInAt) : sign?.invitedAt && !sign.confirmedAt ? 'Invited, not joined' : 'Never')
@@ -141,9 +140,9 @@ export default function UsersPage() {
                         </span>
                       </Link>
                     </td>
-                    <td style={td}><Pill bg={info.bg} fg={info.fg}>{info.label}</Pill></td>
+                    <td style={td}><span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{heldRoles(u).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}</span></td>
                     <td style={td}>{projectsLabel(u)}</td>
-                    <td style={{ ...td, color: C.text2 }}>{screensLabel(u)}</td>
+                    <td style={{ ...td, color: C.text2 }}>{teamLabel(u)}</td>
                     <td style={td}><StatusDot active={u.isActive} /></td>
                     <td style={{ ...td, color: C.text2, whiteSpace: 'nowrap' }}>{lastText}</td>
                     <td style={{ ...td, textAlign: 'right', color: C.text3 }}><ChevronRight size={16} /></td>
@@ -165,24 +164,26 @@ export default function UsersPage() {
       </section>
 
       {userId && <UserEditModal key={userId} userId={userId} onClose={() => navigate('/admin/users')} onChanged={() => void load()} />}
-      {inviting && <InvitePanel onClose={() => setInviting(false)} onDone={() => { setInviting(false); void load(); }} />}
+      {inviting && <InvitePanel teams={teams} onClose={() => setInviting(false)} onDone={() => { setInviting(false); void load(); }} />}
     </div>
   );
 }
 
-function InvitePanel({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function InvitePanel({ teams, onClose, onDone }: { teams: TeamsData | null; onClose: () => void; onDone: () => void }) {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
-  const [role, setRole] = React.useState<UserRole>('member');
+  const [role, setRole] = React.useState<HeldRole>('member');
+  const [teamId, setTeamId] = React.useState('');
   const [busy, setBusy] = React.useState(false);
 
   const send = async () => {
     const clean = email.normalize('NFC').replace(/\p{Cf}/gu, '').trim().toLowerCase();
     if (!name.trim() || !clean) { toast.error('Enter the name and email'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error('Enter a valid email address'); return; }
+    if (role === 'team_lead' && !teamId) { toast.error('Pick the team they lead'); return; }
     setBusy(true);
     try {
-      await adminUsersApi.invite(clean, name.trim(), role);
+      await adminUsersApi.invite(clean, name.trim(), role, role === 'team_lead' ? teamId : undefined);
       toast.success(`Invitation sent to ${clean}`);
       onDone();
     } catch (error) {
@@ -199,7 +200,7 @@ function InvitePanel({ onClose, onDone }: { onClose: () => void; onDone: () => v
       </>}>
       <label style={fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} style={input} autoFocus /></label>
       <label style={fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
-        <span style={hint}>Except admins and directors, the email must already be in a project's member list.</span>
+        <span style={hint}>Staff must already be in a project's member list. Other roles can be added later in the user's page too.</span>
       </label>
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <legend style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>Role</legend>
@@ -210,6 +211,12 @@ function InvitePanel({ onClose, onDone }: { onClose: () => void; onDone: () => v
             <span><span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{ROLE_INFO[r].label}</span><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO[r].description}</span></span>
           </label>
         ))}
+        {role === 'team_lead' && (
+          <select value={teamId} onChange={(e) => setTeamId(e.target.value)} style={input} aria-label="Team">
+            <option value="">Pick the team they lead</option>
+            {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
       </fieldset>
     </FormModal>
   );

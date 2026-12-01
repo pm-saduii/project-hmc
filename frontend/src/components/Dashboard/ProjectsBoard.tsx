@@ -9,6 +9,7 @@ import { C } from '../Common';
 import { fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../../utils/projectHealth';
 import type { Project, Task } from '../../types';
+import { teamsApi, type TeamsData } from '../../services/teams';
 
 const F = 'Poppins, sans-serif';
 
@@ -44,13 +45,24 @@ const SCOPES: { key: Scope; label: string }[] = [
  * Hyper Care projects are hidden by default (Ongoing / Hyper Care / All).
  */
 export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, actions, onOpen, onEditFull, onDelete }: {
-  projects: Project[]; tasks: Task[]; canEdit: boolean; isMobile: boolean; actions?: React.ReactNode;
+  projects: Project[]; tasks: Task[]; /** Per project: Super Admin, the team's lead or the PM. */ canEdit: (p: Project) => boolean; isMobile: boolean; actions?: React.ReactNode;
   onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void;
 }) {
   const masterCodes = useStore((s) => s.masterCodes);
   const updateProject = useStore((s) => s.updateProject);
   const [filter, setFilter] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>('ongoing');
+  // Main team / sub-team filter (sub-teams are a reference for filtering only)
+  const [teams, setTeams] = React.useState<TeamsData | null>(null);
+  const [teamId, setTeamId] = React.useState('');
+  const [subTeamId, setSubTeamId] = React.useState('');
+  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
+  const teamsInUse = (teams?.teams || []).filter((t) => projects.some((p) => p.teamId === t.id));
+  const inTeam = (p: Project) => (!teamId || p.teamId === teamId) && (!subTeamId || p.subTeamId === subTeamId);
+  const teamText = (p: Project) => {
+    const t = teams?.teams.find((x) => x.id === p.teamId); const st = teams?.subTeams.find((x) => x.id === p.subTeamId);
+    return t ? `${t.name}${st ? ` · ${st.code}` : ''}` : '';
+  };
 
   // Stages = Project Status (Settings); the standard six until those are loaded.
   const codes = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -67,7 +79,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   }, [tasks]);
 
   const sorted = [...projects].sort((a, b) => (stageIndex(a.status) - stageIndex(b.status)) || String(a.startDate).localeCompare(String(b.startDate)));
-  const scoped = sorted.filter(inScope);
+  const scoped = sorted.filter(inTeam).filter(inScope);
   const shown = filter ? scoped.filter((p) => p.status === filter) : scoped;
   const hcCount = projects.filter(isHC).length;
 
@@ -95,7 +107,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 4px' }}>Projects</h2>
           <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>
-            {projects.length} projects across {stages.length} stages · click a stage to filter{canEdit ? ', click any detail in the table to edit it' : ''}.
+            {projects.length} projects across {stages.length} stages · click a stage to filter{projects.some(canEdit) ? ', click any detail in the table to edit it' : ''}.
           </p>
         </div>
         {actions}
@@ -129,7 +141,23 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
             </span>
           )}
         </div>
-        <span style={{ fontSize: 12, color: C.text3 }}>{shown.length} project{shown.length === 1 ? '' : 's'}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {teamsInUse.length > 0 && (
+            <>
+              <select value={teamId} onChange={(e) => { setTeamId(e.target.value); setSubTeamId(''); }} aria-label="Team"
+                style={{ height: 32, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 8px', fontFamily: F, fontSize: 12, background: C.white, color: C.text }}>
+                <option value="">All teams</option>
+                {teamsInUse.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+              <select value={subTeamId} onChange={(e) => setSubTeamId(e.target.value)} aria-label="Sub-team" disabled={!teamId}
+                style={{ height: 32, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 8px', fontFamily: F, fontSize: 12, background: C.white, color: C.text }}>
+                <option value="">All sub-teams</option>
+                {(teams?.subTeams || []).filter((x) => x.teamId === teamId).map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}
+              </select>
+            </>
+          )}
+          <span style={{ fontSize: 12, color: C.text3 }}>{shown.length} project{shown.length === 1 ? '' : 's'}</span>
+        </span>
       </div>
 
       {shown.length === 0 ? (
@@ -137,7 +165,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
           {scope === 'ongoing' && hcCount && !filter ? 'No ongoing projects. Hyper Care projects are hidden — choose Hyper Care or All.' : 'No projects here.'}
         </div>
       ) : (
-        <ProjectTable projects={shown} tasksBy={tasksBy} stages={stages} canEdit={canEdit} onOpen={onOpen} onEditFull={onEditFull} onDelete={onDelete}
+        <ProjectTable projects={shown} teamText={teamText} tasksBy={tasksBy} stages={stages} canEdit={canEdit} onOpen={onOpen} onEditFull={onEditFull} onDelete={onDelete}
           onSave={(p, patch, what) => save(p, patch, what)} />
       )}
     </div>
@@ -238,8 +266,8 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen, dimmed 
 }
 
 /* ── Table: one row per project; two-line cells start at the top of the row ── */
-function ProjectTable({ projects, tasksBy, stages, canEdit, onOpen, onEditFull, onDelete, onSave }: {
-  projects: Project[]; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: boolean;
+function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow, onOpen, onEditFull, onDelete, onSave }: {
+  projects: Project[]; teamText: (p: Project) => string; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: (p: Project) => boolean;
   onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void; onSave: (p: Project, patch: Partial<Project>, what: string) => void;
 }) {
   const th: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1, textAlign: 'left', padding: '11px 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: C.text3, background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' };
@@ -254,6 +282,7 @@ function ProjectTable({ projects, tasksBy, stages, canEdit, onOpen, onEditFull, 
         <thead><tr>{['Project', 'Name · Client', 'Stage', 'Progress', 'Timeline', 'Module', ''].map((h) => <th key={h || 'actions'} style={th}>{h}</th>)}</tr></thead>
         <tbody>
           {projects.map((p) => {
+            const canEdit = canEditRow(p);
             const h = projectHealth(tasksBy.get(p.id) || []);
             const look = HEALTH_LOOK[healthLevel(h, p.startDate)];
             const idx = stages.findIndex((s) => s.value === p.status);
@@ -278,6 +307,7 @@ function ProjectTable({ projects, tasksBy, stages, canEdit, onOpen, onEditFull, 
                         style={{ display: 'block', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}</button>
                       <EditableText value={p.customerAbbreviation || ''} placeholder="Abbreviation" canEdit={canEdit} onSave={(v) => onSave(p, { customerAbbreviation: v }, 'Abbreviation')}
                         style={{ display: 'inline-block', marginTop: 3, fontSize: 11, fontWeight: 700, color: accent, background: `${accent}14`, padding: '0 8px', borderRadius: 999 }} />
+                      {teamText(p) && <div style={{ marginTop: 3, fontSize: 10.5, color: C.text3, whiteSpace: 'nowrap' }}>{teamText(p)}</div>}
                     </div>
                   </div>
                 </td>

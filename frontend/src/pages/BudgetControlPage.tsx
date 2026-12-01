@@ -13,16 +13,18 @@ import {
 } from '../utils/budgetControl';
 import { isClosedStatus, isHyperCareStatus, projectHealth } from '../utils/projectHealth';
 import type { Effort, Member, Project, Task } from '../types';
+import { useProjectsAccess } from '../services/access';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
 const when = (v: string | null) => (v ? format(new Date(v), 'dd/MM/yyyy') : '');
 
 interface Row { project: Project; report: BudgetReport | null; snap: BudgetSnapshot; pmName: string; pm: Member | null; advisorName: string; frozen: boolean; finished: boolean }
 
-/** /budget — the monthly Budget Control report: PM prepares, Account Manager reviews, Director approves (due by the 5th). */
+/** /budget — the monthly Budget Control report: the project's PM prepares, the Project Advisor reviews and approves (due by the 5th). */
 export default function BudgetControlPage() {
   const { profile } = useAuth();
   const role = profile?.role || '';
+  const accessMap = useProjectsAccess();
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
   const thisMonth = format(new Date(), 'yyyy-MM');
@@ -92,8 +94,9 @@ export default function BudgetControlPage() {
   const due = dueDateOf(period);
   const statusOf = (r: Row): BudgetStatus | 'none' => r.report?.status || 'none';
   const counts = rows.reduce<Record<string, number>>((acc, r) => { const s = statusOf(r); acc[s] = (acc[s] || 0) + 1; return acc; }, {});
-  const waitingOnMe = (r: Row) => (role === 'pm' && ['none', 'draft', 'returned'].includes(statusOf(r)))
-    || (role === 'am' && statusOf(r) === 'submitted') || (role === 'director' && statusOf(r) === 'reviewed');
+  const roleIn = (r: Row) => (role === 'sponsor' ? null : accessMap?.get(r.project.id)?.projectRole ?? null);
+  const waitingOnMe = (r: Row) => (roleIn(r) === 'pm' && ['none', 'draft', 'returned'].includes(statusOf(r)))
+    || (roleIn(r) === 'advisor' && ['submitted', 'reviewed'].includes(statusOf(r)));
   const open = rows.find((r) => r.project.id === openId) || null;
   const pickedRows = rows.filter((r) => picked.has(r.project.id));
   const allPicked = rows.length > 0 && pickedRows.length === rows.length;
@@ -110,7 +113,7 @@ export default function BudgetControlPage() {
 
   return (
     <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
-      <AdminHeader title="Budget Control" description="Man-day budget against man-days used, reported every month by the 5th: the PM prepares, the Account Manager reviews and a Director approves." />
+      <AdminHeader title="Budget Control" description="Man-day budget against man-days used, reported every month by the 5th: the PM prepares and the Project Advisor reviews and approves." />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 36, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8, background: C.white }}>
@@ -200,7 +203,7 @@ export default function BudgetControlPage() {
         </section>
       )}
 
-      {open && <ReportModal row={open} period={period} role={role} onClose={() => setOpenId('')} onChanged={() => void loadReports()} />}
+      {open && <ReportModal row={open} period={period} role={role} projectRole={roleIn(open)} isTeamLead={!!accessMap?.get(open.project.id)?.isTeamLead && role === 'team_lead'} onClose={() => setOpenId('')} onChanged={() => void loadReports()} />}
     </div>
   );
 }
@@ -213,7 +216,7 @@ const pdfArgsOf = (r: Row): BudgetPdfArgs => ({
 
 const navBtn = (disabled: boolean): React.CSSProperties => ({ width: 28, height: 28, border: 0, background: 'transparent', color: disabled ? C.border2 : C.text2, cursor: disabled ? 'default' : 'pointer', display: 'grid', placeItems: 'center' });
 
-function ReportModal({ row, period, role, onClose, onChanged }: { row: Row; period: string; role: string; onClose: () => void; onChanged: () => void }) {
+function ReportModal({ row, period, role, projectRole, isTeamLead, onClose, onChanged }: { row: Row; period: string; role: string; projectRole: string | null; isTeamLead: boolean; onClose: () => void; onChanged: () => void }) {
   const { project, report, snap, pmName } = row;
   const status: BudgetStatus | 'none' = report?.status || 'none';
   const isAdmin = role === 'admin';
@@ -222,10 +225,12 @@ function ReportModal({ row, period, role, onClose, onChanged }: { row: Row; peri
   const [reason, setReason] = React.useState('');
   const [busy, setBusy] = React.useState(false);
 
-  const canSubmit = (isAdmin || role === 'pm') && ['none', 'draft', 'returned'].includes(status);
-  const canReview = (isAdmin || role === 'am') && status === 'submitted';
-  const canApprove = (isAdmin || role === 'director') && status === 'reviewed';
-  const canReturn = (isAdmin || role === 'am' || role === 'director') && (status === 'submitted' || status === 'reviewed') && !(role === 'am' && status === 'reviewed');
+  // PM (or the team's lead) prepares; the Project Advisor reviews and approves in one step, or returns it.
+  const isAdvisor = projectRole === 'advisor';
+  const canSubmit = (isAdmin || projectRole === 'pm' || isTeamLead) && ['none', 'draft', 'returned'].includes(status);
+  const canReview = false;
+  const canApprove = (isAdmin || isAdvisor) && (status === 'submitted' || status === 'reviewed');
+  const canReturn = (isAdmin || isAdvisor) && (status === 'submitted' || status === 'reviewed');
   const canReopen = isAdmin && status !== 'none' && status !== 'draft';
 
   const act = async (next: BudgetStatus, extra: Parameters<typeof budgetReportApi.transition>[3] = {}, ok = 'Saved') => {
@@ -258,8 +263,7 @@ function ReportModal({ row, period, role, onClose, onChanged }: { row: Row; peri
   const head: React.CSSProperties = { ...th, padding: '8px 10px', textAlign: 'right' };
   const steps: { label: string; name: string; at: string | null; done: boolean }[] = [
     { label: 'Prepared by (PM)', name: report?.preparedName || '', at: report?.preparedAt || null, done: ['submitted', 'reviewed', 'approved'].includes(status) },
-    { label: 'Reviewed by (Account Manager)', name: report?.reviewedName || '', at: report?.reviewedAt || null, done: ['reviewed', 'approved'].includes(status) },
-    { label: 'Approved by (Director)', name: report?.approvedName || '', at: report?.approvedAt || null, done: status === 'approved' },
+    { label: 'Reviewed & approved by (Project Advisor)', name: report?.approvedName || report?.reviewedName || '', at: report?.approvedAt || report?.reviewedAt || null, done: status === 'approved' },
   ];
   const s = BUDGET_STATUS[status];
 

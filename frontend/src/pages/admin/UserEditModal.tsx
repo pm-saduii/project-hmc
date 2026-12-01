@@ -7,30 +7,24 @@ import { Btn, C, Modal } from '../../components/Common';
 import { F, FormModal, Pill, StatusDot, fieldLabel, hint, input } from '../../components/Admin/AdminUi';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStore } from '../../store';
-import { USER_SCREEN_OPTIONS, type ScreenAccessLevel, type UserScreenPermissions } from '../../constants/rolePermissions';
 import {
-  ROLE_INFO, ROLE_ORDER, adminUsersApi, effectiveScreens, projectIdsFor, roleDefaultScreens, visibleScreenCount,
+  ROLE_INFO, adminUsersApi, heldRoles, projectIdsFor,
   type AdminUser, type SignInInfo, type UserPatch,
 } from '../../services/adminUsers';
+import { teamsApi, type TeamsData } from '../../services/teams';
+import { PROJECT_ROLE_LABEL } from '../../services/access';
+import { supabase } from '../../services/supabase';
 import { projectPath } from '../../utils/projectRoutes';
-import type { UserRole } from '../../types';
+import type { ProjectRole } from '../../types';
 
-const SCREEN_GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'PORTFOLIO', ids: ['portfolio-overview', 'onepage'] },
-  { title: 'PLAN', ids: ['tasks', 'ms', 'effort'] },
-  { title: 'TRACKING', ids: ['issues', 'risks', 'cr', 'activities'] },
-  { title: 'DELIVERY & INFO', ids: ['summary', 'checklists', 'lessons', 'members', 'env'] },
-];
-const SCREEN_NOTES: Record<string, string> = { 'portfolio-overview': 'Projects list and dashboard', ms: 'Contract amounts', env: 'URLs and passwords' };
-const LEVELS: { value: ScreenAccessLevel; label: string }[] = [{ value: 'hidden', label: 'Hidden' }, { value: 'read', label: 'Read' }, { value: 'full', label: 'Full' }];
 const when = (v?: string | null) => { if (!v) return ''; const d = parseISO(v); return isValid(d) ? format(d, 'dd/MM/yyyy') : ''; };
 
-interface Draft { fullName: string; email: string; role: UserRole; scope: 'member' | 'all'; screens: UserScreenPermissions }
-const draftOf = (u: AdminUser): Draft => ({ fullName: u.fullName, email: u.email, role: u.role, scope: u.role === 'admin' ? 'all' : u.projectAccessScope, screens: effectiveScreens(u) });
+interface Draft { fullName: string; email: string; isSuperAdmin: boolean; isSponsor: boolean; leadTeamId: string }
+const draftOf = (u: AdminUser): Draft => ({ fullName: u.fullName, email: u.email, isSuperAdmin: u.isSuperAdmin, isSponsor: u.isSponsor, leadTeamId: u.leadTeamId });
 
 /**
- * Edit one user (opened from the Users list, /admin/users/:userId): profile, role, project access,
- * screen access, password and account status. Closes only from × or Close.
+ * Edit one user (opened from the Users list, /admin/users/:userId): profile, the roles they hold
+ * (Super Admin, Team Lead of a team, Project Sponsor; everyone is Staff), their projects, password and status. Closes only from × or Close.
  */
 export default function UserEditModal({ userId, onClose, onChanged }: { userId: string; onClose: () => void; onChanged: () => void }) {
   const { user: me } = useAuth();
@@ -38,6 +32,8 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   const [user, setUser] = React.useState<AdminUser | null>(null);
   const [signIn, setSignIn] = React.useState<SignInInfo | null>(null);
   const [projectIds, setProjectIds] = React.useState<string[]>([]);
+  const [projectRoles, setProjectRoles] = React.useState<Record<string, ProjectRole | null>>({});
+  const [teams, setTeams] = React.useState<TeamsData | null>(null);
   const [draft, setDraft] = React.useState<Draft | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -54,6 +50,11 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       setDraft(found ? draftOf(found) : null);
       setSignIn(signIns[userId] || null);
       setProjectIds(found ? [...projectIdsFor(found, memberships)] : []);
+      setTeams(await teamsApi.load(true));
+      if (found) {
+        const { data } = await supabase.from('members').select('project_id,project_role').ilike('email', found.email);
+        setProjectRoles(Object.fromEntries(((data || []) as { project_id: string; project_role: ProjectRole | null }[]).map((r) => [r.project_id, r.project_role])));
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to load the user');
     } finally { setLoading(false); }
@@ -72,35 +73,21 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   const original = draftOf(user);
   const dirty = JSON.stringify(original) !== JSON.stringify(draft);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => (d ? { ...d, [key]: value } : d));
-  const pickRole = (role: UserRole) => setDraft((d) => (d ? { ...d, role, scope: role === 'admin' ? 'all' : d.scope, screens: roleDefaultScreens(role) } : d));
-  const isAdminDraft = draft.role === 'admin';
   const memberProjects = projectIds.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
-  const visible = visibleScreenCount(draft.screens);
-  const matchesDefault = JSON.stringify(draft.screens) === JSON.stringify(roleDefaultScreens(draft.role));
 
   const save = async () => {
     setSaving(true);
     try {
-      const profile: UserPatch = {};
+      const patch: UserPatch = {};
       if (draft.fullName.trim() !== user.fullName) {
         if (!draft.fullName.trim()) throw new Error('Enter a name');
-        profile.fullName = draft.fullName.trim();
+        patch.fullName = draft.fullName.trim();
       }
-      if (draft.email.trim().toLowerCase() !== user.email.toLowerCase()) profile.email = draft.email.trim().toLowerCase();
-      if (draft.role !== user.role) profile.role = draft.role;
-      const access: UserPatch = {};
-      if (!isAdminDraft) {
-        if (draft.scope !== original.scope || draft.role !== user.role) access.project_access_scope = draft.scope;
-        if (JSON.stringify(draft.screens) !== JSON.stringify(original.screens) || draft.role !== user.role) access.screen_permissions = draft.screens;
-      }
-      // Access fields of an admin are fixed, so a demoted admin's access is sent after the role change.
-      if (user.role === 'admin' || profile.role) {
-        if (Object.keys(profile).length) await adminUsersApi.update(user.id, profile);
-        if (Object.keys(access).length) await adminUsersApi.update(user.id, access);
-      } else {
-        const patch = { ...profile, ...access };
-        if (Object.keys(patch).length) await adminUsersApi.update(user.id, patch);
-      }
+      if (draft.email.trim().toLowerCase() !== user.email.toLowerCase()) patch.email = draft.email.trim().toLowerCase();
+      if (draft.isSuperAdmin !== user.isSuperAdmin) patch.is_super_admin = draft.isSuperAdmin;
+      if (draft.isSponsor !== user.isSponsor) patch.is_sponsor = draft.isSponsor;
+      if (draft.leadTeamId !== user.leadTeamId) patch.lead_team_id = draft.leadTeamId || null;
+      if (Object.keys(patch).length) await adminUsersApi.update(user.id, patch);
       toast.success('Changes saved');
       onChanged();
       onClose();
@@ -140,14 +127,13 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       {children}
     </section>
   );
-  const info = ROLE_INFO[user.role];
   const subtitle = `${user.email} · Added ${when(user.createdAt) || '—'}${signIn ? ` · ${signIn.lastSignInAt ? `Last sign-in ${when(signIn.lastSignInAt)}` : signIn.invitedAt && !signIn.confirmedAt ? 'Invited, not joined yet' : 'Never signed in'}` : ''}`;
 
   return (
     <>
       <FormModal title={`Edit user · ${user.fullName || user.email}`} subtitle={subtitle} onClose={onClose} busy={saving} width={1040}
         footer={<>
-          <Pill bg={info.bg} fg={info.fg}>{info.label}</Pill>
+          {heldRoles(user).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}
           <StatusDot active={user.isActive} />
           {dirty && <span style={{ fontSize: 13, color: '#B45309', fontWeight: 600 }}>Unsaved changes</span>}
           <span style={{ marginLeft: 'auto' }} />
@@ -163,85 +149,46 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
               </label>
             </>, <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} style={{ marginRight: 6 }} />Set password</Btn>)}
 
-            {block('Role', <>
-              <div role="radiogroup" aria-label="Role" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-                {ROLE_ORDER.map((r) => {
-                  const on = draft.role === r;
-                  return (
-                    <button key={r} type="button" role="radio" aria-checked={on} disabled={isSelf} onClick={() => pickRole(r)}
-                      style={{ display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: isSelf ? 'default' : 'pointer', fontFamily: F, color: C.text,
-                        border: on ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: on ? C.primaryBg : C.white, opacity: isSelf && !on ? 0.5 : 1 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700 }}>{ROLE_INFO[r].label}</span>
-                      <span style={{ fontSize: 11, color: C.text2, lineHeight: 1.5 }}>{ROLE_INFO[r].description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {isSelf ? <span style={hint}>You cannot change your own role.</span>
-                : draft.role !== user.role && <span style={hint}>Changing the role resets screen access to the {ROLE_INFO[draft.role].label} defaults.</span>}
-            </>)}
-
-            {block('Project access', isAdminDraft ? (
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: '#4338CA', background: C.primaryBg, padding: 12, borderRadius: 10 }}><ShieldCheck size={16} />Admins see every project.</div>
-            ) : <>
-              {([['member', 'Only their projects', 'Projects where they are in the member list'], ['all', 'All projects', 'Every project, now and later']] as const).map(([value, title, desc]) => (
-                <label key={value} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: 'pointer' }}>
-                  <input type="radio" name="scope" checked={draft.scope === value} onChange={() => set('scope', value)} style={{ marginTop: 3, accentColor: C.primary }} />
-                  <span><strong>{title}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{desc}</span></span>
-                </label>
-              ))}
-              <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.text2, marginBottom: 6 }}>MEMBER OF {memberProjects.length} PROJECT{memberProjects.length === 1 ? '' : 'S'}</div>
-                {memberProjects.length === 0 && <div style={{ fontSize: 13, color: C.text3 }}>Not in any project member list.</div>}
-                {memberProjects.map((p) => p && (
-                  <Link key={p.id} to={projectPath(p.id, 'members')} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, padding: '5px 0', textDecoration: 'none', color: C.text }}>
-                    <span>{p.code}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''}</span>
-                    <span style={{ fontSize: 11, color: C.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '55%' }}>{p.name}</span>
-                  </Link>
-                ))}
-                <div style={hint}>Add or remove them in each project's Members page.</div>
+            {block('Roles', <>
+              <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>A person can hold several roles and switches between them from their user menu. They start as the lowest one after signing in.</div>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: isSelf ? 'default' : 'pointer' }}>
+                <input type="checkbox" checked={draft.isSuperAdmin} disabled={isSelf} onChange={(e) => set('isSuperAdmin', e.target.checked)} style={{ marginTop: 3, accentColor: C.primary }} />
+                <span><strong>{ROLE_INFO.admin.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.admin.description}</span>{isSelf && <span style={{ fontSize: 11, color: C.text3 }}> · you cannot change your own</span>}</span>
+              </label>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13 }}>
+                <ShieldCheck size={16} style={{ marginTop: 2, color: ROLE_INFO.team_lead.fg }} />
+                <span style={{ flex: 1 }}><strong>{ROLE_INFO.team_lead.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.team_lead.description}. One team per person.</span>
+                  <select value={draft.leadTeamId} onChange={(e) => set('leadTeamId', e.target.value)} style={{ ...input, marginTop: 6 }}>
+                    <option value="">Not a Team Lead</option>
+                    {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </span>
+              </label>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: 'pointer' }}>
+                <input type="checkbox" checked={draft.isSponsor} onChange={(e) => set('isSponsor', e.target.checked)} style={{ marginTop: 3, accentColor: C.primary }} />
+                <span><strong>{ROLE_INFO.sponsor.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.sponsor.description}</span></span>
+              </label>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: C.text2 }}>
+                <input type="checkbox" checked readOnly disabled style={{ marginTop: 3 }} />
+                <span><strong style={{ color: C.text }}>{ROLE_INFO.member.label}</strong><br /><span style={{ fontSize: 11 }}>{ROLE_INFO.member.description} (always)</span></span>
               </div>
             </>)}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-            {block('Screen access', isAdminDraft ? (
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: '#4338CA', background: C.primaryBg, padding: 12, borderRadius: 10 }}><ShieldCheck size={16} />Admins can use every screen.</div>
-            ) : <>
-              <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>{matchesDefault ? `${ROLE_INFO[draft.role].label} defaults` : 'Custom for this user'} · {visible} of {USER_SCREEN_OPTIONS.length} screens visible</div>
-              {SCREEN_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: C.text2, padding: '6px 0', borderBottom: `1px solid ${C.border}` }}>{group.title}</div>
-                  {group.ids.map((id) => {
-                    const screen = USER_SCREEN_OPTIONS.find((s) => s.id === id);
-                    if (!screen) return null;
-                    const value = draft.screens[id] || 'hidden';
-                    return (
-                      <div key={id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderBottom: `1px solid ${C.bg2}` }}>
-                        <span style={{ fontSize: 13, color: C.text }}>{screen.label}{SCREEN_NOTES[id] && <span style={{ fontSize: 11, color: C.text3 }}> · {SCREEN_NOTES[id]}</span>}</span>
-                        <span role="radiogroup" aria-label={`${screen.label} access`} style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
-                          {LEVELS.map((level) => {
-                            const on = value === level.value;
-                            return (
-                              <button key={level.value} type="button" role="radio" aria-checked={on}
-                                onClick={() => set('screens', { ...draft.screens, [id]: level.value })}
-                                style={{ height: 28, padding: '0 10px', border: 0, cursor: 'pointer', fontFamily: F, fontSize: 11, fontWeight: 600,
-                                  background: on ? (level.value === 'hidden' ? C.bg2 : C.primary) : C.white, color: on ? (level.value === 'hidden' ? C.text : '#fff') : C.text2 }}>
-                                {level.label}
-                              </button>
-                            );
-                          })}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+            {block('Projects', <>
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>MEMBER OF {memberProjects.length} PROJECT{memberProjects.length === 1 ? '' : 'S'}</div>
+              {memberProjects.length === 0 && <div style={{ fontSize: 13, color: C.text3 }}>Not in any project member list.</div>}
+              {memberProjects.map((p) => p && (
+                <Link key={p.id} to={projectPath(p.id, 'members')} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, padding: '5px 0', textDecoration: 'none', color: C.text, borderBottom: `1px solid ${C.bg2}` }}>
+                  <span>{p.code}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''} <span style={{ fontSize: 11, color: C.text2 }}>{p.name}</span></span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: C.primary, whiteSpace: 'nowrap' }}>{projectRoles[p.id] ? PROJECT_ROLE_LABEL[projectRoles[p.id]!] : '—'}</span>
+                </Link>
               ))}
-            </>, !isAdminDraft && !matchesDefault ? (
-              <Btn small variant="outline" onClick={() => set('screens', roleDefaultScreens(draft.role))}>Reset to {ROLE_INFO[draft.role].label} defaults</Btn>
-            ) : undefined)}
+              <div style={hint}>The Team Lead or the PM assigns people and their role in each project's Members page.</div>
+            </>)}
 
-            {user.role !== 'admin' && !isSelf && (
+            {!user.isSuperAdmin && !isSelf && (
               <section style={{ border: '1px solid #FECACA', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 220px' }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#B91C1C' }}>{user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>

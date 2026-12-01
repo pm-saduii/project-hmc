@@ -12,6 +12,7 @@ import { AdminOnly, PageBody } from './pages/AdminPages';
 import { ForbiddenPage, NotFoundPage } from './pages/StatusPages';
 import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
+import { useProjectsAccess } from './services/access';
 
 const noop = () => undefined;
 
@@ -29,10 +30,15 @@ const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
 const TimesheetModal = lazy(() => import('./components/Timesheet/TimesheetModal'));
 const SystemNotesModal = lazy(() => import('./components/SystemNotes/SystemNotesModal'));
 
-/** Budget Control is for admins, PMs, account managers and directors. */
+/** Budget Control: anyone who can see the budget of at least one project (Super Admin, Sponsor, Team Lead, PM, advisor, ticked members). */
 function BudgetGuard({ children }: { children: React.ReactNode }) {
   const { profile } = useAuth();
-  return ['admin', 'pm', 'am', 'director'].includes(profile?.role || '') ? <>{children}</> : <ForbiddenPage />;
+  const access = useProjectsAccess();
+  const role = profile?.role || '';
+  if (role === 'client') return <ForbiddenPage />;
+  if (['admin', 'sponsor', 'team_lead'].includes(role)) return <>{children}</>;
+  if (!access) return null;
+  return [...access.values()].some((a) => a.canViewBudget) ? <>{children}</> : <ForbiddenPage />;
 }
 
 function OnePageGuard({ children }: { children: React.ReactNode }) {

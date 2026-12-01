@@ -35,6 +35,7 @@ export async function getCaller(supabase, req) {
     .maybeSingle();
   if (profile?.is_active === false) return null;
   return {
+    token,
     id: data.user.id,
     email: String(profile?.email || data.user.email || '').trim().toLowerCase(),
     role: profile?.role || 'member',
@@ -42,23 +43,27 @@ export async function getCaller(supabase, req) {
   };
 }
 
-/** Admin, "all projects" scope, or a member of the given project. */
-export async function canAccessProject(supabase, caller, projectId) {
+/** A client acting as the caller (their JWT), so the database rules (auth.uid(), acting role) apply. */
+export function userClient(token) {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !anon || !token) return null;
+  return createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+}
+
+/** Can the caller read the project? Same rule as the database (role, team, membership). */
+export async function canAccessProject(_supabase, caller, projectId) {
   if (!caller || !projectId) return false;
-  if (caller.role === 'admin' || caller.projectAccessScope === 'all') return true;
-  const { data: link } = await supabase
-    .from('project_members')
-    .select('id')
-    .eq('project_id', projectId)
-    .eq('user_id', caller.id)
-    .limit(1);
-  if (Array.isArray(link) && link.length > 0) return true;
-  if (!caller.email) return false;
-  const { data: member } = await supabase
-    .from('members')
-    .select('id')
-    .eq('project_id', projectId)
-    .ilike('email', escapeLike(caller.email))
-    .limit(1);
-  return Array.isArray(member) && member.length > 0;
+  const client = userClient(caller.token);
+  if (!client) return false;
+  const { data, error } = await client.rpc('can_read_project', { p_project_id: projectId });
+  return !error && data === true;
+}
+
+/** Access of the caller to every project they can read: [{ project_id, project_role, can_manage, ... }]. */
+export async function callerProjectsAccess(caller) {
+  const client = userClient(caller?.token);
+  if (!client) return [];
+  const { data, error } = await client.rpc('my_projects_access');
+  return error ? [] : data || [];
 }

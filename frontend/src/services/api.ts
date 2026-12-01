@@ -1,95 +1,15 @@
-// ── User Role Management (Admin Only) ─────────────────────────────────────
-export async function updateUserRole(userId: string, newRole: 'member' | 'client'): Promise<void> {
-  // Get current user profile for role
-  const { data: sessionData } = await supabase.auth.getSession();
-  let role = 'member';
-  let myId = '';
-  if (sessionData?.session?.user?.id) {
-    myId = sessionData.session.user.id;
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', myId).single();
-    if (profile?.role) role = profile.role;
-  }
-  if (role !== 'admin') throw new Error('FORBIDDEN');
-  if (!['member','client'].includes(newRole)) throw new Error('INVALID_ROLE');
-  const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId);
-  if (error) throw new Error(error.message);
-}
 // ── RBAC Utility ──────────────────────────────────────────────────────────
+/**
+ * Same rules as the database (row-level security): asks the database functions, so the app and the rules never disagree.
+ * Screen "portfolio-overview" = the project itself (settings, dates, team).
+ */
 export async function checkProjectPermission(projectId: string, action: 'read' | 'write', screenId?: string): Promise<boolean> {
-  const { role, userId, email, projectAccessScope, screenPermissions } = await getCurrentUserRoleAndId();
-  if (role === 'admin') return true;
-  const isMember = await isProjectMember(projectId, userId, email);
-  if (screenId && screenPermissions) {
-    const inheritsLessonAccess = screenId === 'lessons'
-      && !Array.isArray(screenPermissions)
-      && !Object.prototype.hasOwnProperty.call(screenPermissions, screenId);
-    const access = Array.isArray(screenPermissions)
-      ? screenPermissions.includes(screenId) ? 'full' : 'hidden'
-      : inheritsLessonAccess
-        ? role === 'client' ? 'read' : 'full'
-        : screenPermissions[screenId] || 'hidden';
-    if (access === 'hidden') return false;
-    if (action === 'read') return projectAccessScope === 'all' || isMember;
-    return access === 'full' && (projectAccessScope === 'all' || isMember);
-  }
-  if (action === 'read' && projectAccessScope === 'all') return true;
-  if (role === 'client') return action === 'read' && isMember;
-  if (role === 'member' || role === 'pm') return isMember;
-  return false;
-}
-
-async function getProjectIdsFromMembership(userId: string, email: string | null): Promise<string[]> {
-  const ids = new Set<string>();
-
-  if (userId) {
-    const { data: pmData, error: pmErr } = await supabase
-      .from('project_members')
-      .select('project_id')
-      .eq('user_id', userId);
-    if (pmErr) throw new Error(pmErr.message);
-    (pmData || []).forEach((row: any) => { if (row.project_id) ids.add(row.project_id); });
-  }
-
-  if (ids.size === 0 && email) {
-    const { data: memberRows, error: memberErr } = await supabase
-      .from('members')
-      .select('project_id')
-      .ilike('email', email);
-    if (memberErr) throw new Error(memberErr.message);
-    (memberRows || []).forEach((row: any) => { if (row.project_id) ids.add(row.project_id); });
-  }
-
-  if (ids.size === 0 && userId) {
-    const { data: memberRows, error: memberErr } = await supabase
-      .from('members')
-      .select('project_id')
-      .eq('user_id', userId);
-    if (memberErr) throw new Error(memberErr.message);
-    (memberRows || []).forEach((row: any) => { if (row.project_id) ids.add(row.project_id); });
-  }
-
-  return Array.from(ids);
-}
-
-async function isProjectMember(projectId: string, userId: string, email: string | null): Promise<boolean> {
-  const { data, error } = await supabase
-    .from('project_members')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('project_id', projectId)
-    .maybeSingle();
+  if (!projectId) return false;
+  const { data, error } = screenId === 'portfolio-overview' || !screenId
+    ? await supabase.rpc(action === 'write' ? 'can_manage_project' : 'can_read_project', { p_project_id: projectId })
+    : await supabase.rpc('can_access_project_screen', { p_project_id: projectId, p_screen: screenId, p_action: action });
   if (error) throw new Error(error.message);
-  if (data) return true;
-
-  if (!email) return false;
-  const { data: memberData, error: memberErr } = await supabase
-    .from('members')
-    .select('project_id')
-    .eq('project_id', projectId)
-    .ilike('email', email)
-    .limit(1);
-  if (memberErr) throw new Error(memberErr.message);
-  return Array.isArray(memberData) && memberData.length > 0;
+  return data === true;
 }
 
 // helper: get current user id and role (with short-lived cache to avoid lock contention)
@@ -185,33 +105,21 @@ function rowsToObjs<T>(rows: Record<string, unknown>[]): T[] {
 // ── Projects ────────────────────────────────────────────────────────────────
 
 export const projectApi = {
+  /** Projects the user may see (the database decides: role, team, membership). */
   getAll: async (): Promise<{ data: Project[] }> => {
-    const { role, userId, email, projectAccessScope } = await getCurrentUserRoleAndId();
-    if (role === 'admin' || projectAccessScope === 'all') {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .order('created_at', { ascending: true });
-      if (error) throw new Error(error.message);
-      return { data: rowsToObjs<Project>(data || []) };
-    } else {
-      // Member/Client เห็นเฉพาะ project ที่อยู่ใน project_members หรือ members
-      const projectIds = await getProjectIdsFromMembership(userId, email);
-      if (!projectIds.length) return { data: [] };
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .in('id', projectIds)
-        .order('created_at', { ascending: true });
-      if (error) throw new Error(error.message);
-      return { data: rowsToObjs<Project>(data || []) };
-    }
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) throw new Error(error.message);
+    return { data: rowsToObjs<Project>(data || []) };
   },
 
+  /** Super Admin anywhere; a Team Lead (acting) in their own team. */
   create: async (p: Partial<Project>): Promise<{ data: Project }> => {
-    const { role } = await getCurrentUserRoleAndId();
-    if (role !== 'admin') throw new Error('FORBIDDEN');
-    const row = objToRow(p as Record<string, unknown>);
+    const { role, userId } = await getCurrentUserRoleAndId();
+    if (role !== 'admin' && role !== 'team_lead') throw new Error('FORBIDDEN');
+    const row = objToRow({ ...p, createdBy: userId } as Record<string, unknown>);
     delete row.id;
     delete row.created_at;
     delete row.updated_at;
@@ -220,7 +128,7 @@ export const projectApi = {
       .insert(row)
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(/row-level security/i.test(error.message) ? 'You can create projects only in your own team.' : error.message);
     return { data: rowToObj<Project>(data) };
   },
 

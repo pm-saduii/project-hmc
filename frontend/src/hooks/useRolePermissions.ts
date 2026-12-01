@@ -1,42 +1,51 @@
 /**
- * useRolePermissions hook
- * Provides easy access to role-based permissions for the current user
+ * useRolePermissions — what the current user may see and change, for the acting role and the open project.
+ * Project screens follow the database rules (my_project_access): Sponsors read everything and change nothing;
+ * staff write by their role in the project; Team Leads write in their team; Super Admins everywhere.
  */
-
 import { useAuth } from '../contexts/AuthContext';
-import { getPermissionsByRole, isTabVisible as isRoleTabVisible, getMaskedAmount, type RolePermissions, USER_SCREEN_IDS, type ScreenAccessLevel } from '../constants/rolePermissions';
+import { useStore } from '../store';
+import { useProjectDetailAccess } from '../services/access';
+import { getPermissionsByRole, type RolePermissions, USER_SCREEN_IDS, type ScreenAccessLevel } from '../constants/rolePermissions';
 
 export function useRolePermissions(): RolePermissions & {
   isTabVisible: (tabId: string) => boolean;
   getScreenAccess: (screenId: string) => ScreenAccessLevel;
   getMaskedAmount: (amount: number) => number;
+  /** Acting as Project Sponsor: view only everywhere. */
+  readOnly: boolean;
 } {
   const { profile } = useAuth();
   const role = profile?.role;
-  const permissions = getPermissionsByRole(role);
-  const customScreens = profile?.screenPermissions;
+  const activeProjectId = useStore((s) => s.activeProject?.id);
+  const access = useProjectDetailAccess(activeProjectId);
+  const base = getPermissionsByRole(role);
   const isAdmin = role === 'admin';
+  const readOnly = role === 'sponsor' || role === 'client';
+  const seesMoney = isAdmin || role === 'sponsor' || (activeProjectId ? !!access?.canViewBudget : role === 'team_lead');
+
   const getScreenAccess = (screenId: string): ScreenAccessLevel => {
     if (isAdmin) return 'full';
-    if (screenId === 'lessons' && customScreens && !Array.isArray(customScreens) && !Object.prototype.hasOwnProperty.call(customScreens, screenId)) {
-      return isRoleTabVisible(screenId, role) ? 'full' : 'hidden';
-    }
-    if (Array.isArray(customScreens)) return new Set(customScreens).has(screenId) ? 'full' : 'hidden';
-    if (customScreens) return customScreens[screenId] || 'hidden';
-    if (screenId === 'portfolio-overview') return permissions.canViewPortfolioOverview ? 'full' : 'hidden';
-    // Directors and account managers only read project screens by default (the database enforces it too).
-    const roleLevel: ScreenAccessLevel = role === 'director' || role === 'am' ? 'read' : 'full';
-    return isRoleTabVisible(screenId, role) ? roleLevel : 'hidden';
+    // Inside a project, "portfolio-overview" is the project's own settings: Super Admin, the team's lead, the PM.
+    if (screenId === 'portfolio-overview' && activeProjectId && access && !readOnly) return access.canManage ? 'full' : 'read';
+    // Portfolio: creating projects is for Super Admins and Team Leads; others read it.
+    if (screenId === 'portfolio-overview') return base.canViewPortfolioOverview ? (role === 'team_lead' ? 'full' : 'read') : 'hidden';
+    if (!base.visibleProjectTabs.includes(screenId)) return 'hidden';
+    if (screenId === 'ms' && !seesMoney) return 'hidden';
+    if (readOnly) return 'read';
+    if (!activeProjectId) return 'full';
+    return access?.write[screenId] ? 'full' : 'read';
   };
-  const visibleProjectTabs = USER_SCREEN_IDS
-    .filter((screenId) => screenId !== 'portfolio-overview' && getScreenAccess(screenId) !== 'hidden');
+  const visibleProjectTabs = USER_SCREEN_IDS.filter((id) => id !== 'portfolio-overview' && getScreenAccess(id) !== 'hidden');
 
   return {
-    ...permissions,
+    ...base,
+    maskFinancialAmounts: !seesMoney,
     visibleProjectTabs,
     canViewPortfolioOverview: getScreenAccess('portfolio-overview') !== 'hidden',
     isTabVisible: (tabId: string) => getScreenAccess(tabId) !== 'hidden',
     getScreenAccess,
-    getMaskedAmount: (amount: number) => getMaskedAmount(amount, role),
+    getMaskedAmount: (amount: number) => (seesMoney ? amount : 0),
+    readOnly,
   };
 }

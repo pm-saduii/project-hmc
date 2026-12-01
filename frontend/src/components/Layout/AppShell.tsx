@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { parseISO, isValid } from 'date-fns';
@@ -12,6 +13,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { C } from '../Common';
 import CommandPalette from './CommandPalette';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
+import { ROLE_LABEL, useProjectsAccess } from '../../services/access';
+import type { UserRole } from '../../types';
 
 const F = 'Poppins, sans-serif';
 const SIDEBAR_KEY = 'hmc-sidebar-collapsed';
@@ -69,7 +72,7 @@ function useScreen(): { isMobile: boolean; isTablet: boolean } {
 
 /** Layout after sign-in: top bar, sidebar (collapsible; a drawer on phones) and the routed page. */
 export default function AppShell() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, switchRole } = useAuth();
   const { theme, toggle } = useTheme();
   const isDark = theme === 'dark';
   const { isMobile, isTablet } = useScreen();
@@ -86,7 +89,8 @@ export default function AppShell() {
   const isAdmin = profile?.role === 'admin';
   const permissions = useRolePermissions();
   // One Page follows the project "onepage" screen permission.
-  const canBudget = ['admin', 'pm', 'am', 'director'].includes(profile?.role || '');
+  const accessMap = useProjectsAccess();
+  const canBudget = ['admin', 'sponsor', 'team_lead'].includes(profile?.role || '') || [...(accessMap?.values() || [])].some((a) => a.canViewBudget);
   const workspaceItems = WORKSPACE_ITEMS.filter((item) => (!['/one-page', '/external-status'].includes(item.to) || permissions.isTabVisible('onepage')) && (!['/budget', '/notifications'].includes(item.to) || canBudget));
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const searchPages = React.useMemo(
@@ -237,8 +241,12 @@ export default function AppShell() {
   );
 
   const userMenu = user && (
-    <UserMenu name={userName} email={user.email || ''} role={profile?.role || 'member'} isDark={isDark} isMobile={isMobile} onDark={isMobile}
-      onTimesheet={() => navigate('/timesheet')} onSignOut={signOut} />
+    <UserMenu name={userName} email={user.email || ''} role={profile?.role || 'member'} roles={profile?.roles || []} isDark={isDark} isMobile={isMobile} onDark={isMobile}
+      onTimesheet={() => navigate('/timesheet')} onSignOut={signOut}
+      onSwitch={async (r) => {
+        try { await switchRole(r); toast.success(`Now acting as ${ROLE_LABEL[r]}`); navigate('/'); }
+        catch (e) { toast.error(e instanceof Error ? e.message : 'Could not switch role'); }
+      }} />
   );
 
   return (
@@ -282,6 +290,12 @@ export default function AppShell() {
         )}
 
         {/* ── Page ───────────────────────────────────────────────────────── */}
+        {profile?.role === 'sponsor' && (
+          <div role="status" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 12, fontFamily: F, background: '#F3E8FF', color: '#6B21A8', borderBottom: '1px solid #E9D5FF' }}>
+            <b>View only</b> · Acting as Project Sponsor: every project and report is visible, nothing can be changed.
+            {(profile.roles || []).length > 1 && <span style={{ color: '#7E22CE' }}>Switch role from your user menu to edit.</span>}
+          </div>
+        )}
         <main style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
           <Outlet />
         </main>
@@ -432,8 +446,9 @@ function NotificationBell({ isDark, isMobile, onDark = false, round = false }: {
   );
 }
 
-function UserMenu({ name, email, role, isDark, isMobile, onDark = false, onTimesheet, onSignOut }: {
-  name: string; email: string; role: string; isDark: boolean; isMobile: boolean; /** on the coloured phone bar */ onDark?: boolean; onTimesheet: () => void; onSignOut: () => void;
+function UserMenu({ name, email, role, roles, isDark, isMobile, onDark = false, onTimesheet, onSignOut, onSwitch }: {
+  name: string; email: string; role: string; roles: UserRole[]; isDark: boolean; isMobile: boolean; /** on the coloured phone bar */ onDark?: boolean;
+  onTimesheet: () => void; onSignOut: () => void; onSwitch: (role: UserRole) => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement | null>(null);
@@ -446,7 +461,7 @@ function UserMenu({ name, email, role, isDark, isMobile, onDark = false, onTimes
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
 
-  const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+  const roleLabel = ROLE_LABEL[role as UserRole] || role;
   const menuButton: React.CSSProperties = { display: 'block', width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', fontSize: 13, cursor: 'pointer', color: C.text, fontFamily: F };
 
   return (
@@ -477,8 +492,20 @@ function UserMenu({ name, email, role, isDark, isMobile, onDark = false, onTimes
           <div style={{ padding: '10px 14px', borderBottom: `1px solid ${C.border}`, fontFamily: F }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
             <div style={{ fontSize: 11, color: C.text2, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div>
-            <div style={{ fontSize: 11, color: C.text2 }}>Role: {roleLabel}</div>
+            <div style={{ fontSize: 11, color: C.text2 }}>Acting as: <b style={{ color: C.primary }}>{roleLabel}</b></div>
           </div>
+          {roles.length > 1 && (
+            <div role="group" aria-label="Switch role" style={{ padding: '6px 0', borderBottom: `1px solid ${C.border}` }}>
+              <div style={{ padding: '2px 14px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: C.text3 }}>SWITCH ROLE</div>
+              {roles.map((r) => (
+                <button key={r} type="button" disabled={r === role} aria-pressed={r === role}
+                  onClick={() => { setOpen(false); onSwitch(r); }}
+                  style={{ ...menuButton, padding: '7px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: r === role ? 'default' : 'pointer', fontWeight: r === role ? 700 : 400, color: r === role ? C.primary : C.text }}>
+                  {ROLE_LABEL[r]}{r === role && <span style={{ fontSize: 11 }}>✓</span>}
+                </button>
+              ))}
+            </div>
+          )}
           <button type="button" onClick={() => { setOpen(false); onTimesheet(); }} style={menuButton}>My Timesheet</button>
           <button type="button" onClick={() => { setOpen(false); onSignOut(); }} style={{ ...menuButton, borderTop: `1px solid ${C.border}`, color: C.red, display: 'flex', alignItems: 'center', gap: 8 }}>
             <LogOut size={14} /> Sign out

@@ -14,6 +14,7 @@ import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { stageExtras, timelineExtras } from '../utils/onePageExtras';
 import { REPORT_DATA_VERSION, buildMonthlyReport, periodLabel, shiftPeriod, type MonthlyReportData } from '../utils/monthlyReport';
 import type { MonthlyReport, Project, ReportStatus } from '../types';
+import { useProjectAccess } from '../services/access';
 
 const F = 'Poppins, sans-serif';
 const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -54,7 +55,8 @@ export default function OnePagePage() {
   const narrow = useIsNarrow();
   const { user, profile } = useAuth();
   const permissions = useRolePermissions();
-  const canEdit = profile?.role === 'admin' || profile?.role === 'pm';
+  const access = useProjectAccess(projectId);
+  const canEdit = !!access?.canManage;
   const showAmounts = permissions.getMaskedAmount(1) !== 0;
 
   const thisMonth = format(new Date(), 'yyyy-MM');

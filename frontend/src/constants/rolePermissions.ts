@@ -3,7 +3,7 @@
  * Centralized configuration for controlling visibility and access by user role
  */
 
-export type UserRole = 'admin' | 'director' | 'am' | 'pm' | 'member' | 'client';
+export type UserRole = 'admin' | 'team_lead' | 'sponsor' | 'member' | 'client';
 
 export interface RolePermissions {
   /** Tab IDs that this role can see in ProjectDetail */
@@ -37,38 +37,19 @@ export const USER_SCREEN_OPTIONS = [
 
 export const USER_SCREEN_IDS = USER_SCREEN_OPTIONS.map((screen) => screen.id);
 
+const ALL_TABS = ['tasks', 'summary', 'members', 'ms', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env', 'onepage', 'report'];
+
+/** Screens each acting role sees. What they may change in a project comes from the database (role in the project). */
 export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
-  admin: {
-    visibleProjectTabs: ['tasks', 'summary', 'members', 'ms', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env', 'onepage', 'report'],
-    maskFinancialAmounts: false,
-    canViewPortfolioOverview: true,
-  },
-  // Director: sees money and approves the monthly Budget Control report; read-only on project screens.
-  director: {
-    visibleProjectTabs: ['tasks', 'summary', 'members', 'ms', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env', 'onepage', 'report'],
-    maskFinancialAmounts: false,
-    canViewPortfolioOverview: true,
-  },
-  // Account Manager: reviews the monthly Budget Control report; read-only on project screens.
-  am: {
-    visibleProjectTabs: ['tasks', 'summary', 'members', 'ms', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'onepage', 'report'],
-    maskFinancialAmounts: false,
-    canViewPortfolioOverview: true,
-  },
-  pm: {
-    visibleProjectTabs: ['tasks', 'summary', 'members', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env', 'onepage', 'report'],
-    maskFinancialAmounts: true,
-    canViewPortfolioOverview: true,
-  },
-  member: {
-    visibleProjectTabs: ['tasks', 'summary', 'members', 'effort', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env', 'onepage', 'report'],
-    // Note: 'ms' (Milestone) is excluded
-    maskFinancialAmounts: true,
-    canViewPortfolioOverview: true,
-  },
+  admin: { visibleProjectTabs: ALL_TABS, maskFinancialAmounts: false, canViewPortfolioOverview: true },
+  // Team Lead: everything of their team's projects
+  team_lead: { visibleProjectTabs: ALL_TABS, maskFinancialAmounts: false, canViewPortfolioOverview: true },
+  // Project Sponsor: every project, view only
+  sponsor: { visibleProjectTabs: ALL_TABS, maskFinancialAmounts: false, canViewPortfolioOverview: true },
+  // Staff: their projects; Milestones only with "can view budget" in that project
+  member: { visibleProjectTabs: ALL_TABS, maskFinancialAmounts: true, canViewPortfolioOverview: true },
   client: {
     visibleProjectTabs: ['tasks', 'summary', 'members', 'checklists', 'lessons', 'cr', 'issues', 'risks', 'activities', 'env'],
-    // Note: 'ms' (Milestone), 'effort', 'report' are excluded
     maskFinancialAmounts: true,
     canViewPortfolioOverview: false,
   },

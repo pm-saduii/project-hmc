@@ -11,6 +11,7 @@ import type { Project } from '../../types';
 import ProjectModal from './ProjectModal';
 import PortfolioDashboard from './PortfolioDashboard';
 import ProjectsBoard from './ProjectsBoard';
+import { useProjectsAccess } from '../../services/access';
 
 function getTodayDeletePassword(): string {
   const today = new Date();
@@ -28,7 +29,10 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
   const { projects, tasks, milestones, deleteProject, fetchTasks, fetchMilestones, masterCodes } = useStore();
   const navigate = useNavigate();
   const permissions = useRolePermissions();
+  // New projects: Super Admin and Team Leads. Editing a project: Super Admin, the team's lead, the PM (database rule).
   const canEditOverview = permissions.getScreenAccess('portfolio-overview') === 'full';
+  const accessMap = useProjectsAccess();
+  const canEditProject = (p: Project) => !permissions.readOnly && !!accessMap?.get(p.id)?.canManage;
   const [editing,    setEditing]    = useState<Project | null>(null);
   const [deleting,   setDeleting]   = useState<Project | null>(null);
   const [deletePassword, setDeletePassword] = useState('');
@@ -173,7 +177,7 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
           onOpen={openProject}
           onEditFull={setEditing}
           onDelete={requestDelete}
-          canEdit={canEditOverview}
+          canEdit={canEditProject}
           isMobile={isMobile}
           actions={canEditOverview ? addProjectButton : undefined}
         />

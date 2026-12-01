@@ -6,6 +6,8 @@ import { supabase } from '../../services/supabase';
 import { Modal, FormRow, Input, Select, Textarea, Btn, C } from '../Common';
 import type { Project } from '../../types';
 import { imageFileToPng } from '../../utils/imagePng';
+import { useAuth } from '../../contexts/AuthContext';
+import { teamsApi, type TeamsData } from '../../services/teams';
 
 const COLORS = ['#4F46E5','#0EA5E9','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#F97316'];
 
@@ -26,6 +28,8 @@ interface ProjectForm {
   emailNotificationMode: string;
   emailNotificationRecipients: string;
   emailNotificationTime: string;
+  teamId: string;
+  subTeamId: string;
 }
 
 function normalizeDescription(raw: string): string {
@@ -44,6 +48,10 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
   const [copyFromProjectId, setCopyFromProjectId] = useState('');
   const [copyScope, setCopyScope] = useState<'all' | 'main'>('all');
   const [testing, setTesting] = useState(false);
+  const { profile } = useAuth();
+  const isSuper = profile?.role === 'admin';
+  const [teams, setTeams] = useState<TeamsData | null>(null);
+  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
 
   const statusOptions = masterCodes
     .filter((code) => code.codeType === 'project_status' && code.active)
@@ -65,6 +73,9 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
     emailNotificationMode:       project?.emailNotificationMode       ?? 'task',
     emailNotificationRecipients: project?.emailNotificationRecipients ?? '',
     emailNotificationTime:       project?.emailNotificationTime       ?? '08:00',
+    // A Team Lead creates projects in their own team; only a Super Admin moves a project to another team.
+    teamId:                      project?.teamId ?? (profile?.role === 'team_lead' ? profile.leadTeamId ?? '' : ''),
+    subTeamId:                   project?.subTeamId                   ?? '',
   });
 
   const fallbackStatusOptions = [
@@ -99,6 +110,8 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
 
   const handleSave = async () => {
     if (!form.name.trim()) { toast.error('Project name is required'); return; }
+    if (!form.teamId) { toast.error('Pick the team'); return; }
+    if (!form.subTeamId) { toast.error('Pick the sub-team'); return; }
     setSaving(true);
     try {
       if (project) { await updateProject(project.id, logoChanged ? { ...form, logo } : form); toast.success('Project updated'); }
@@ -176,7 +189,20 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
         <FormRow label="Customer ID">
           <Input value={form.customerId} onChange={v => up('customerId', v)} placeholder="Customer ID" />
         </FormRow>
-        <div />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <FormRow label="Team" required>
+            <Select value={form.teamId} disabled={!isSuper && !!project}
+              onChange={v => setForm((prev) => ({ ...prev, teamId: v, subTeamId: (teams?.subTeams || []).find((x) => x.teamId === v && x.isActive)?.id || '' }))}
+              options={[{ value: '', label: 'Select…' }, ...(teams?.teams || [])
+                .filter((t) => isSuper || t.id === form.teamId || t.id === profile?.leadTeamId)
+                .map((t) => ({ value: t.id, label: t.name }))]} />
+          </FormRow>
+          <FormRow label="Sub-team" required>
+            <Select value={form.subTeamId} onChange={v => up('subTeamId', v)}
+              options={[{ value: '', label: 'Select…' }, ...(teams?.subTeams || []).filter((x) => x.teamId === form.teamId)
+                .map((x) => ({ value: x.id, label: x.code }))]} />
+          </FormRow>
+        </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
         <FormRow label="Start Date"><Input type="date" value={form.startDate} onChange={v => up('startDate', v)} /></FormRow>

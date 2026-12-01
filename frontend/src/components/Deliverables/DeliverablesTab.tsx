@@ -19,6 +19,7 @@ import {
   OWNER_INFO, STATUS_INFO, currentPhase, hasGate, isComplete, methodologyApi, statusesFor, subtreeProgress, suggestLinks, matchScore,
   type DeliverableStatus, type MethodDeliverable, type MethodPhase, type Methodology, type Owner, type PhaseGate, type ProjectDeliverable,
 } from '../../services/methodology';
+import { useProjectAccess } from '../../services/access';
 
 const F = 'Poppins, sans-serif';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -28,7 +29,8 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const { profile } = useAuth();
   const permissions = useRolePermissions();
   const canWrite = permissions.getScreenAccess('checklists') === 'full';
-  const canManage = profile?.role === 'admin' || profile?.role === 'pm';
+  const access = useProjectAccess(projectId);
+  const canManage = !!access?.canManage;
   const isClient = profile?.role === 'client';
   const [method, setMethod] = React.useState<Methodology | null>(null);
   const [state, setState] = React.useState<Record<string, ProjectDeliverable>>({});
@@ -165,7 +167,6 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
     return 'upcoming';
   };
   const signoffs = method.deliverables.filter((d) => d.active && d.requiresSignoff);
-  const role = profile?.role || '';
   const tools: { key: string; label: string; sub: string; icon: React.ReactNode; run: () => void; show?: boolean }[] = [
     { key: 'ppt', label: 'Weekly status', sub: 'PowerPoint', icon: <Presentation size={18} />, run: () => {
       if (!activeProject) return;
@@ -176,7 +177,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
         .catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
     } },
     { key: 'onepage', label: 'Monthly report', sub: 'One Page', icon: <FileBarChart size={18} />, run: () => navigate(projectPath(projectId, 'onepage')) },
-    { key: 'budget', label: 'Budget Control', sub: 'Monthly, by the 5th', icon: <Wallet size={18} />, run: () => navigate('/budget'), show: ['admin', 'pm', 'am', 'director'].includes(role) },
+    { key: 'budget', label: 'Budget Control', sub: 'Monthly, by the 5th', icon: <Wallet size={18} />, run: () => navigate('/budget'), show: !!access?.canViewBudget },
     { key: 'cr', label: 'Change request', sub: 'CR form (Word)', icon: <Repeat size={18} />, run: () => navigate(projectPath(projectId, 'cr')) },
     { key: 'effort', label: 'Man-days', sub: 'Effort & budget lines', icon: <Timer size={18} />, run: () => navigate(projectPath(projectId, 'effort')) },
     { key: 'guide', label: 'Methodology guide', sub: 'Steps & templates', icon: <BookOpen size={18} />, run: () => navigate('/methodology') },

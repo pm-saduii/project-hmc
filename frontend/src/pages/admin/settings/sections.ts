@@ -10,9 +10,17 @@ export interface TemplatesSection { kind: 'templates'; path: string; label: stri
 export interface NotificationsSection { kind: 'notifications'; path: string; label: string; description: string }
 export interface MethodologySection { kind: 'methodology'; path: string; label: string; mode: 'phases' | 'steps' | 'deliverables'; description: string }
 export interface EffortItemsSection { kind: 'effort-items'; path: string; label: string; description: string }
-export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection | EffortItemsSection;
+export interface TeamsSection { kind: 'teams'; path: string; label: string; description: string }
+export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection | EffortItemsSection | TeamsSection;
 
 export const SETTINGS_GROUPS: { title: string; sections: SettingsSection[] }[] = [
+  {
+    title: 'Organization',
+    sections: [
+      { kind: 'teams', path: 'teams', label: 'Teams',
+        description: 'Main teams, their sub-teams and Team Leads. A project belongs to a team and a sub-team; a Team Lead creates and runs the projects of their team.' },
+    ],
+  },
   {
     title: 'Project setup',
     sections: [
