@@ -7,7 +7,7 @@ import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { StatStrip, Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
 import { fmtMoney, fmtMonth } from '../../utils';
 import type { Effort } from '../../types';
-import { STANDARD_LINES, reportedEfforts, standardLineOf } from '../../utils/budgetControl';
+import { reportedEfforts, standardLineOf } from '../../utils/budgetControl';
 import BudgetLinesSection from './BudgetLinesSection';
 import { format, addMonths, subMonths } from 'date-fns';
 
@@ -18,7 +18,7 @@ interface Props {
 const PHASE_OPTIONS = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Phase 5'];
 
 export default function EffortTab({ projectId, extraActions }: Props) {
-  const { efforts: allEfforts, tasks, masterCodes, activeProject, fetchEfforts, fetchTasks, createEffort, updateEffort, updateEffortMonthly, deleteEffort } = useStore();
+  const { efforts: allEfforts, effortLines, tasks, masterCodes, activeProject, fetchEfforts, fetchTasks, createEffort, updateEffort, updateEffortMonthly, deleteEffort } = useStore();
   const projectEfforts = allEfforts.filter((e) => e.projectId === projectId);
   // Budget Control lines (template activities) vs. the older free-form lines, which stay until copied and deleted.
   const standardEfforts = projectEfforts.filter((e) => standardLineOf(e.module));
@@ -141,7 +141,7 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   const displayBudgetAmt = permissions.getMaskedAmount(tBudAmt);
 
   // Budget Control exports to the company template by these standard lines.
-  const missingStandard = STANDARD_LINES.filter((l) => !standardEfforts.some((e) => standardLineOf(e.module)?.code === l.code));
+  const missingStandard = effortLines.filter((l) => !standardEfforts.some((e) => standardLineOf(e.module, effortLines)?.code === l.code));
 
   // Columns of the Budget Control grid: project start → the later of plan end, this month and the last month with data.
   const currentMonth = format(new Date(), 'yyyy-MM');

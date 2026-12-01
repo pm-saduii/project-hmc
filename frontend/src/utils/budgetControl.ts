@@ -7,8 +7,14 @@ import { addMonths, endOfMonth, format, isValid, parseISO, startOfMonth } from '
 import type { Effort, Project } from '../types';
 import { patchXlsx, downloadBytes, type RowEdit } from './xlsxPatch';
 
-/** Standard budget lines and their row in the template. */
-export const STANDARD_LINES: { code: string; name: string; group: string; row: number }[] = [
+/**
+ * A Budget Control line (Effort item): `name` is "<code> <item name>" (what an Effort line's module holds),
+ * `group` is "<group code>. <group name>", `row` is its row in the Excel template (null = not in the template).
+ */
+export interface StandardLine { code: string; name: string; group: string; row: number | null }
+
+/** Lines used until the Effort items were moved to Settings; also the fallback when they cannot be loaded. */
+export const DEFAULT_STANDARD_LINES: StandardLine[] = [
   { code: '1.1', name: '1.1 Kickoff Meeting', group: '1. Project Management', row: 13 },
   { code: '1.2', name: '1.2 Project Meeting', group: '1. Project Management', row: 14 },
   { code: '1.3', name: '1.3 Project Document (Minute, Progress status, Issue Log, Change Request)', group: '1. Project Management', row: 15 },
@@ -24,14 +30,22 @@ export const STANDARD_LINES: { code: string; name: string; group: string; row: n
   { code: '4.1', name: '4.1 HR Training', group: '4. Training', row: 28 },
   { code: '4.2', name: '4.2 ESS Training', group: '4. Training', row: 29 },
 ];
+
+// The lines currently in use (Settings › Effort Items), set by the store once loaded.
+let currentLines: StandardLine[] = DEFAULT_STANDARD_LINES;
+export const getStandardLines = (): StandardLine[] => currentLines;
+export const setStandardLines = (lines: StandardLine[]) => { currentLines = lines.length ? lines : DEFAULT_STANDARD_LINES; };
+/** Group headings in display order. */
+export const standardGroups = (lines: StandardLine[] = currentLines) => [...new Set(lines.map((l) => l.group))];
+
 const MONTH_COLUMNS = 12;   // template columns D..O
 const FIRST_MONTH_COL = 4;
 
 /** The standard line an Effort module belongs to: by its leading code ("2.3 …") or by its exact name. */
-export function standardLineOf(module: string) {
+export function standardLineOf(module: string, lines: StandardLine[] = currentLines) {
   const text = String(module || '').trim();
-  const code = /^(\d+\.\d+)\b/.exec(text)?.[1];
-  return STANDARD_LINES.find((l) => (code && l.code === code) || l.name.toLowerCase() === text.toLowerCase()) || null;
+  const code = /^(\d+(?:\.\d+)+)\b/.exec(text)?.[1];
+  return lines.find((l) => (code && l.code === code) || l.name.toLowerCase() === text.toLowerCase()) || null;
 }
 
 /**
@@ -117,19 +131,24 @@ export async function exportBudgetXlsx(args: {
 
   const skipped: string[] = [];
   const byRow = new Map<number, { budget: number; used: Record<string, number> }>();
+  const lines = getStandardLines();
+  // Template rows are fixed; only these exist in the file.
+  const templateRows = new Set(DEFAULT_STANDARD_LINES.map((x) => x.row as number));
+  const inTemplate = (r: number | null): r is number => r != null && templateRows.has(r);
   s.lines.forEach((l) => {
-    const std = l.code ? STANDARD_LINES.find((x) => x.code === l.code) : null;
-    if (!std) { if (l.budget || usedToDate(l)) skipped.push(l.module); return; }
+    const std = l.code ? lines.find((x) => x.code === l.code) : null;
+    if (!std || !inTemplate(std.row)) { if (l.budget || usedToDate(l)) skipped.push(l.module); return; }
     const acc = byRow.get(std.row) || { budget: 0, used: {} };
     acc.budget += l.budget;
     Object.entries(l.used).forEach(([m, v]) => { acc.used[m] = (acc.used[m] || 0) + v; });
     byRow.set(std.row, acc);
   });
-  STANDARD_LINES.forEach((std) => {
-    const acc = byRow.get(std.row);
+  // Every template row is written, so rows of removed items come out empty.
+  templateRows.forEach((r) => {
+    const acc = byRow.get(r);
     const cells: RowEdit['cells'] = { 3: acc ? round(acc.budget) : null };
     s.months.forEach((m, i) => { const v = acc?.used[m]; cells[FIRST_MONTH_COL + i] = m <= s.period && v ? round(v) : null; });
-    row(std.row, cells);
+    row(r, cells);
   });
   row(41, { 2: args.pmName || null, 4: args.approvedName || null, 10: args.reviewedName || null });
 
@@ -235,10 +254,10 @@ function drawBudgetReport(
     const total = Object.entries(used).filter(([m]) => m <= s.period).reduce((a, [, v]) => a + v, 0);
     return [label, n(budget), ...months.map((m) => (m <= s.period ? n(used[m] || 0) : '')), n(total) || '0', n(budget - total) || '0'];
   };
-  const groups = [...new Set(STANDARD_LINES.map((l) => l.group))];
-  groups.forEach((g) => {
+  const lines = getStandardLines();
+  standardGroups(lines).forEach((g) => {
     body.push([{ content: g, colSpan: months.length + 4, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } }]);
-    STANDARD_LINES.filter((l) => l.group === g).forEach((std) => {
+    lines.filter((l) => l.group === g).forEach((std) => {
       const matched = s.lines.filter((l) => l.code === std.code);
       const used: Record<string, number> = {};
       matched.forEach((l) => Object.entries(l.used).forEach(([m, v]) => { used[m] = (used[m] || 0) + v; }));

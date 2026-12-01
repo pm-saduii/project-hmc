@@ -10,6 +10,7 @@ import LookupListPage from './LookupListPage';
 import ChecklistTopicsPage from './ChecklistTopicsPage';
 import MethodologySettingsPage from './MethodologySettingsPage';
 import NotificationRulesPage from './NotificationRulesPage';
+import EffortItemsPage from './EffortItemsPage';
 import TaskTemplateModal from '../../../components/Setup/TaskTemplateModal';
 
 const noop = () => undefined;
@@ -19,6 +20,7 @@ export default function SettingsLayout() {
   const path = useParams()['*'] || '';
   const section = findSection(path);
   const masterCodes = useStore((s) => s.masterCodes);
+  const effortLines = useStore((s) => s.effortLines);
   const [topics, setTopics] = React.useState<ProjectChecklistTopic[] | null>(null);
 
   const reloadTopics = React.useCallback(async () => {
@@ -33,6 +35,7 @@ export default function SettingsLayout() {
   const countFor = (s: (typeof SETTINGS_GROUPS)[number]['sections'][number]) => {
     if (s.kind === 'lookup') return masterCodes.filter((c) => c.codeType === s.codeType).length;
     if (s.kind === 'checklist') return topics ? topics.filter((t) => t.category === s.category).length : '';
+    if (s.kind === 'effort-items') return effortLines.length;
     return '';
   };
 
@@ -62,6 +65,7 @@ export default function SettingsLayout() {
         {section.kind === 'checklist' && <ChecklistTopicsPage key={section.path} section={section} topics={topics} onChanged={reloadTopics} />}
         {section.kind === 'methodology' && <MethodologySettingsPage key={section.path} mode={section.mode} eyebrow={`Settings › ${section.group}`} />}
         {section.kind === 'notifications' && <NotificationRulesPage eyebrow={`Settings › ${section.group}`} />}
+        {section.kind === 'effort-items' && <EffortItemsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
         {section.kind === 'templates' && <>
           <div style={{ fontSize: 11, color: C.text2, marginBottom: -8 }}>Settings › {section.group} · {section.description}</div>
           <TaskTemplateModal inline only="templates" onClose={noop} />

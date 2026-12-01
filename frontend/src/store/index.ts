@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import toast from 'react-hot-toast';
 import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectEnvironment, ProjectProgressSnapshot, MasterCode, Activity, Note, ProjectLessonLearned } from '../types';
 import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectEnvironmentApi, projectProgressApi, masterCodeApi, activityApi, noteApi, projectLessonsApi } from '../services/api';
+import { loadEffortItems, toStandardLines } from '../services/effortItems';
+import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 
 interface Store {
   _pendingMutationCount: number;
@@ -21,11 +23,14 @@ interface Store {
   projectEnvironments: ProjectEnvironment[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
+  /** Effort items (Budget Control lines) from Settings › Effort Items. */
+  effortLines: StandardLine[];
   dataLoading: boolean;
   error: string | null;
 
   fetchProjects: () => Promise<void>;
   fetchMasterCodes: () => Promise<boolean>;
+  fetchEffortLines: () => Promise<void>;
   createMasterCode: (code: Partial<MasterCode>) => Promise<MasterCode>;
   updateMasterCode: (id: string, code: Partial<MasterCode>) => Promise<MasterCode>;
   deleteMasterCode: (id: string) => Promise<void>;
@@ -107,6 +112,7 @@ export const useStore = create<Store>((set, get) => ({
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
   changeRequests: [], issues: [], risks: [], activities: [], projectLessonsLearned: [], projectEnvironments: [], projectProgressSnapshots: [], masterCodes: [],
+  effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
 
@@ -129,6 +135,17 @@ export const useStore = create<Store>((set, get) => ({
     } catch (e) {
       set({ error: (e as Error).message });
       return false;
+    }
+  },
+  fetchEffortLines: async () => {
+    try {
+      const lines = toStandardLines(await loadEffortItems());
+      setStandardLines(lines);
+      set({ effortLines: lines.length ? lines : DEFAULT_STANDARD_LINES });
+    } catch {
+      // Table not created yet (migration pending) or offline: keep the built-in lines.
+      setStandardLines(DEFAULT_STANDARD_LINES);
+      set({ effortLines: DEFAULT_STANDARD_LINES });
     }
   },
   createMasterCode: async (code) => {

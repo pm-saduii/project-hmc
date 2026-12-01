@@ -9,7 +9,8 @@ export interface ChecklistSection { kind: 'checklist'; path: string; label: stri
 export interface TemplatesSection { kind: 'templates'; path: string; label: string; description: string }
 export interface NotificationsSection { kind: 'notifications'; path: string; label: string; description: string }
 export interface MethodologySection { kind: 'methodology'; path: string; label: string; mode: 'phases' | 'steps' | 'deliverables'; description: string }
-export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection;
+export interface EffortItemsSection { kind: 'effort-items'; path: string; label: string; description: string }
+export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection | EffortItemsSection;
 
 export const SETTINGS_GROUPS: { title: string; sections: SettingsSection[] }[] = [
   {
@@ -27,6 +28,8 @@ export const SETTINGS_GROUPS: { title: string; sections: SettingsSection[] }[] =
       { kind: 'lookup', path: 'work-systems', label: 'Work Systems', codeType: 'work_system', noun: 'work system',
         description: 'Systems or modules that group the Setup and Data Migration checklists.',
         usage: [{ table: 'project_checklist_topics', column: 'work_system', label: 'checklist topic' }] },
+      { kind: 'effort-items', path: 'effort-items', label: 'Effort Items',
+        description: 'Main headings and their items for the Effort tab (Budget Control lines) and the monthly Budget Control report.' },
     ],
   },
   {

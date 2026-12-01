@@ -50,6 +50,7 @@ export default function App() {
   const { theme } = useTheme();
   const fetchProjects = useStore(state => state.fetchProjects);
   const fetchMasterCodes = useStore(state => state.fetchMasterCodes);
+  const fetchEffortLines = useStore(state => state.fetchEffortLines);
   const activeProject = useStore(state => state.activeProject);
   const projectsLoading = useStore(state => state.projectsLoading);
   const projects = useStore(state => state.projects);
@@ -64,8 +65,8 @@ export default function App() {
     // Use user?.id (not user object) to avoid re-fetching on every token refresh (tab switch).
     // Signed-in users get their projects from AuthContext (after their memberships are linked).
     if (!configured) fetchProjects();
-    if (!configured || user) fetchMasterCodes();
-  }, [fetchProjects, fetchMasterCodes, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!configured || user) { fetchMasterCodes(); fetchEffortLines(); }
+  }, [fetchProjects, fetchMasterCodes, fetchEffortLines, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isDark = theme === 'dark';
 

@@ -1,7 +1,8 @@
 import React from 'react';
 import { format, parseISO } from 'date-fns';
 import { Btn, C } from '../Common';
-import { STANDARD_LINES, standardLineOf } from '../../utils/budgetControl';
+import { standardGroups, standardLineOf } from '../../utils/budgetControl';
+import { useStore } from '../../store';
 import type { Effort } from '../../types';
 
 const F = 'Poppins, sans-serif';
@@ -36,8 +37,9 @@ interface Props {
 
 /** Effort in the layout of the Budget Control report: template lines by group × months, with totals. */
 export default function BudgetLinesSection({ lines, months, currentMonth, canEdit, missingCount, adding, onAddMissing, onBudget, onMonthly }: Props) {
-  const groups = [...new Set(STANDARD_LINES.map((l) => l.group))];
-  const byCode = (code: string) => lines.filter((e) => standardLineOf(e.module)?.code === code);
+  const effortLines = useStore((s) => s.effortLines);
+  const groups = standardGroups(effortLines);
+  const byCode = (code: string) => lines.filter((e) => standardLineOf(e.module, effortLines)?.code === code);
   const used = (e: Effort) => Object.values(e.monthly || {}).reduce((a, v) => a + (Number(v) || 0), 0);
   const budget = lines.reduce((a, e) => a + (Number(e.budgetManday) || 0), 0);
   const usedTotal = lines.reduce((a, e) => a + used(e), 0);
@@ -77,7 +79,7 @@ export default function BudgetLinesSection({ lines, months, currentMonth, canEdi
                 <tr>
                   <td colSpan={months.length + 4} style={{ ...cell, ...sticky, fontWeight: 700, background: '#E2E8F0', textAlign: 'left' }}>{g}</td>
                 </tr>
-                {STANDARD_LINES.filter((l) => l.group === g).map((std) => {
+                {effortLines.filter((l) => l.group === g).map((std) => {
                   const efforts = byCode(std.code);
                   if (!efforts.length) {
                     return (
