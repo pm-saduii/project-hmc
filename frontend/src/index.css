@@ -20,3 +20,26 @@
   input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; }
 }
+
+/* ── Sidebar (same design as project-home "Sage"): colours come from CSS variables set in AppShell ── */
+/* Active menu item: a tab that runs into the page, with concave corners above and below. */
+.hmc-active { position: relative; background: var(--hmc-page); }
+.hmc-active::before,
+.hmc-active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.hmc-active::before { top: -20px; border-bottom-right-radius: 20px; box-shadow: 6px 6px 0 6px var(--hmc-page); }
+.hmc-active::after { bottom: -20px; border-top-right-radius: 20px; box-shadow: 6px -6px 0 6px var(--hmc-page); }
+.hmc-nav-link:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+.hmc-ring { background: conic-gradient(from 200deg, var(--hmc-accent) 0 72%, rgb(255 255 255 / 0.14) 72% 100%); }
+.hmc-side-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
+.hmc-side-scroll::-webkit-scrollbar-track { background: transparent; }
+.hmc-side-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .hmc-ease { transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}

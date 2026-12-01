@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { parseISO, isValid } from 'date-fns';
 import {
-  Bell, BellRing, BookOpen, ChevronDown, Clock3, FileText, FolderKanban, Wallet, LayoutDashboard, ListChecks, LogOut, Mail, Menu, Moon, PanelLeftClose,
+  Bell, BellRing, BookOpen, ChevronDown, Clock3, FileText, FolderKanban, Wallet, LayoutDashboard, ListChecks, LogOut, Mail, Menu, MoreHorizontal, Moon, PanelLeftClose,
   PanelLeftOpen, Presentation, Search, Settings, StickyNote, Sun, Users, X,
 } from 'lucide-react';
 import { fmtDate } from '../../utils';
@@ -15,6 +15,17 @@ import { useRolePermissions } from '../../hooks/useRolePermissions';
 
 const F = 'Poppins, sans-serif';
 const SIDEBAR_KEY = 'hmc-sidebar-collapsed';
+
+/**
+ * Sidebar colours (layout as in project-home "Sage"; project-hmc's indigo brand).
+ * For project-home's sage green use bg '#4a5652', deep '#414c48', accent '#d6a531'.
+ */
+const SIDE = {
+  bg: '#2E2A6E',
+  deep: '#25225C',
+  accent: '#F5B83D',
+  activeText: (isDark: boolean) => (isDark ? '#C7D2FE' : C.primary),
+};
 
 type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean };
 
@@ -41,14 +52,19 @@ function readCollapsed(): boolean {
   try { return window.localStorage.getItem(SIDEBAR_KEY) === 'true'; } catch { return false; }
 }
 
-function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+/** Phone (< 768 px) and tablet (768–1023 px) widths. */
+function useScreen(): { isMobile: boolean; isTablet: boolean } {
+  const read = () => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    return { isMobile: w < 768, isTablet: w >= 768 && w < 1024 };
+  };
+  const [screen, setScreen] = React.useState(read);
   React.useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () => setScreen(read());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  return isMobile;
+  return screen;
 }
 
 /** Layout after sign-in: top bar, sidebar (collapsible; a drawer on phones) and the routed page. */
@@ -56,12 +72,17 @@ export default function AppShell() {
   const { user, profile, signOut } = useAuth();
   const { theme, toggle } = useTheme();
   const isDark = theme === 'dark';
-  const isMobile = useIsMobile();
+  const { isMobile, isTablet } = useScreen();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = React.useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const [tip, setTip] = React.useState<{ label: string; x: number; y: number } | null>(null);
+  const showTip = (el: HTMLElement, label: string) => {
+    const r = el.getBoundingClientRect();
+    setTip({ label, x: r.right + 10, y: r.top + r.height / 2 });
+  };
   const isAdmin = profile?.role === 'admin';
   const permissions = useRolePermissions();
   // One Page follows the project "onepage" screen permission.
@@ -96,156 +117,207 @@ export default function AppShell() {
   }, []);
 
   // Close the phone drawer and search after navigating.
-  React.useEffect(() => { setDrawerOpen(false); setSearchOpen(false); }, [location.pathname]);
+  React.useEffect(() => { setDrawerOpen(false); setSearchOpen(false); setTip(null); }, [location.pathname]);
 
   const surface = isDark ? '#1E293B' : C.white;
   const border = isDark ? '#334155' : C.border;
-  const textColor = isDark ? '#F1F5F9' : C.text;
   const textMuted = isDark ? '#94A3B8' : C.text2;
+  // Page background: the active menu tab is drawn in this colour so it runs into the page.
+  const page = isDark ? '#0F172A' : C.bg;
   const commitId = String(import.meta.env.VITE_COMMIT_ID || 'local').slice(0, 8);
+  // Tablet: icon rail always; PC: expanded unless the user collapsed it.
+  const isRail = isTablet || collapsed;
+  const userName = profile?.fullName || user?.email?.split('@')[0] || 'User';
 
-  const renderNav = (showLabels: boolean) => {
-    const link = (item: NavItem) => (
-      <NavLink
-        key={item.to}
-        to={item.to}
-        end={item.end}
-        title={item.label}
-        style={({ isActive }) => ({
-          display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 12px',
-          justifyContent: showLabels ? 'flex-start' : 'center',
-          borderRadius: 10, textDecoration: 'none', fontSize: 13, fontWeight: isActive ? 600 : 500, fontFamily: F,
-          background: isActive ? (isDark ? '#312E81' : C.primaryBg) : 'transparent',
-          color: isActive ? (isDark ? '#C7D2FE' : C.primary) : textMuted,
-        })}
-      >
-        <span style={{ display: 'inline-flex', flexShrink: 0 }} aria-hidden="true">{item.icon}</span>
-        {showLabels && <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
-      </NavLink>
-    );
-    const heading = (label: string) => showLabels
-      ? <div style={{ padding: '0 12px 4px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: isDark ? '#64748B' : C.text3 }}>{label}</div>
-      : <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: '4px 8px' }} />;
-    return (
-      <nav aria-label="Main menu" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {heading('Workspace')}
-          {workspaceItems.map(link)}
-        </div>
-        {isAdmin && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {heading('Admin')}
-            {ADMIN_ITEMS.map(link)}
+  const groups: { label: string; fixed?: boolean; items: NavItem[] }[] = [
+    { label: 'Workspace', fixed: true, items: workspaceItems },
+    ...(isAdmin ? [{ label: 'Admin', items: ADMIN_ITEMS }] : []),
+  ];
+  const isActivePath = (item: NavItem) => (item.end ? location.pathname === item.to : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
+  // The group of the current page starts open; other foldable groups start closed.
+  const [openGroup, setOpenGroup] = React.useState<string | null>(() => groups.find((g) => !g.fixed && g.items.some(isActivePath))?.label ?? null);
+
+  /** Sidebar menu (project-home "Sage" style). `rail` = icons only, labels as tooltips. */
+  const renderNav = (rail: boolean, onNavigate?: () => void) => (
+    <nav aria-label="Main menu" className="hmc-side-scroll" onScroll={() => setTip(null)}
+      style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '22px 0 16px' }}>
+      {groups.map((g, gi) => {
+        const foldable = !g.fixed;
+        const open = !foldable || openGroup === g.label || rail;
+        const here = g.items.some(isActivePath);
+        return (
+          <div key={g.label} style={{ marginTop: gi > 0 ? 6 : 0 }}>
+            {rail ? (
+              gi > 0 && <div aria-hidden="true" style={{ height: 1, margin: '8px 18px', background: 'rgb(255 255 255 / 0.25)' }} />
+            ) : (
+              <button type="button" disabled={!foldable} aria-expanded={foldable ? open : undefined}
+                onClick={() => foldable && setOpenGroup((x) => (x === g.label ? null : g.label))}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '10px 20px 10px 26px', border: 0, background: 'transparent',
+                  color: '#fff', fontFamily: F, fontSize: 13, fontWeight: 600, textAlign: 'left', cursor: foldable ? 'pointer' : 'default' }}>
+                <span style={{ flex: 1 }}>{g.label}</span>
+                {foldable && !open && here && <span aria-label="Current page is in this group" style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }} />}
+                {foldable && <ChevronDown size={14} style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} aria-hidden="true" />}
+              </button>
+            )}
+            {open && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {g.items.map((item) => {
+                  const on = isActivePath(item);
+                  return (
+                    <NavLink key={item.to} to={item.to} end={item.end} aria-label={item.label}
+                      className={on ? 'hmc-active' : 'hmc-nav-link'}
+                      onMouseEnter={(e) => rail && showTip(e.currentTarget, item.label)}
+                      onMouseLeave={() => setTip(null)}
+                      onFocus={(e) => rail && showTip(e.currentTarget, item.label)}
+                      onBlur={() => setTip(null)}
+                      onClick={() => { setTip(null); onNavigate?.(); }}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 13, height: 42, marginLeft: 12, marginRight: on ? 0 : 12,
+                        padding: rail ? '0 0 0 17px' : '0 16px 0 17px', borderRadius: on ? '999px 0 0 999px' : 999,
+                        textDecoration: 'none', fontFamily: F, fontSize: 13, fontWeight: on ? 600 : 500,
+                        color: on ? SIDE.activeText(isDark) : 'rgb(255 255 255 / 0.9)',
+                      }}>
+                      <span style={{ display: 'inline-flex', flexShrink: 0 }} aria-hidden="true">{item.icon}</span>
+                      {!rail && <span style={{ minWidth: 0, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </nav>
-    );
-  };
+        );
+      })}
+    </nav>
+  );
 
-  const sidebarWidth = collapsed ? 64 : 220;
+  // Brand block at the top of the sidebar (darker, rounded bottom-right corner) with the collapse button.
+  const sideHeader = (rail: boolean, extra?: React.ReactNode) => (
+    <div style={{ flexShrink: 0, background: SIDE.deep, borderBottomRightRadius: 36, padding: rail ? '14px 0 16px' : '14px 14px 16px 16px' }}>
+      <div style={{ display: 'flex', flexDirection: rail ? 'column' : 'row', alignItems: 'center', gap: 10 }}>
+        <button type="button" onClick={() => navigate('/')} title="Dashboard" aria-label="Project Tracking System – Dashboard"
+          style={{ display: 'flex', alignItems: 'center', gap: 10, flex: rail ? undefined : 1, minWidth: 0, border: 0, background: 'transparent', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
+          <span style={{ width: 40, height: 40, borderRadius: 11, background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14, fontFamily: F, flexShrink: 0, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.15)' }}>PT</span>
+          {!rail && (
+            <span style={{ minWidth: 0, fontFamily: F }}>
+              <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#fff', lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Project Tracking</span>
+              <span style={{ display: 'block', fontSize: 11, color: 'rgb(255 255 255 / 0.6)', whiteSpace: 'nowrap' }}>HMC · Build {commitId}</span>
+            </span>
+          )}
+        </button>
+        {extra}
+      </div>
+    </div>
+  );
+
+  const railToggle = !isTablet && (
+    <button type="button" onClick={() => setCollapsed((value) => !value)}
+      aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}
+      style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 10, border: 0, cursor: 'pointer',
+        background: 'transparent', color: 'rgb(255 255 255 / 0.85)', boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.18)' }}>
+      {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+    </button>
+  );
+
+  const searchButton = isMobile ? (
+    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" title="Search" style={{ ...iconButton(isDark), background: 'transparent', border: 0, color: '#fff' }}>
+      <Search size={17} />
+    </button>
+  ) : (
+    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search projects and pages" title="Search"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8, height: 36, width: 260, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontFamily: F,
+        background: surface, border: `1px solid ${border}`, color: textMuted, fontSize: 13, boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+      }}>
+      <Search size={15} />
+      <span>Search…</span>
+      <kbd style={{ marginLeft: 'auto', fontFamily: F, fontSize: 11, padding: '1px 6px', borderRadius: 5, border: `1px solid ${border}`, color: textMuted }}>
+        {isMac ? '⌘K' : 'Ctrl K'}
+      </kbd>
+    </button>
+  );
+
+  const userMenu = user && (
+    <UserMenu name={userName} email={user.email || ''} role={profile?.role || 'member'} isDark={isDark} isMobile={isMobile} onDark={isMobile}
+      onTimesheet={() => navigate('/timesheet')} onSignOut={signOut} />
+  );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
-      {/* ── Top bar ─────────────────────────────────────────────────────── */}
-      <header style={{
-        display: 'flex', alignItems: 'center', gap: 10, height: 52, padding: '0 12px', flexShrink: 0,
-        background: surface, borderBottom: `1px solid ${border}`, position: 'relative', zIndex: 100,
-        boxShadow: isDark ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.06)', fontFamily: F,
-      }}>
-        <button
-          type="button"
-          onClick={() => (isMobile ? setDrawerOpen(true) : setCollapsed((value) => !value))}
-          aria-label={isMobile ? 'Open menu' : collapsed ? 'Expand menu' : 'Collapse menu'}
-          title={isMobile ? 'Menu' : collapsed ? 'Expand menu' : 'Collapse menu'}
-          style={iconButton(isDark)}
-        >
-          {isMobile ? <Menu size={18} /> : collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-        </button>
-        <button type="button" onClick={() => navigate('/')} title="Dashboard"
-          style={{ display: 'flex', alignItems: 'center', gap: 10, border: 0, background: 'transparent', cursor: 'pointer', padding: 0 }}>
-          <span style={{ width: 32, height: 32, borderRadius: 9, background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, fontFamily: F }}>PT</span>
-          {!isMobile && <span style={{ fontSize: 16, fontWeight: 800, color: textColor, fontFamily: F, letterSpacing: '-0.3px' }}>Project Tracking System</span>}
-        </button>
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: page,
+      ['--hmc-page' as string]: page, ['--hmc-accent' as string]: SIDE.accent } as React.CSSProperties}>
+      {/* ── Sidebar (tablet = icon rail, PC = full or collapsed) ────────── */}
+      {!isMobile && (
+        <aside className="hmc-ease" style={{ width: isRail ? 84 : 256, flexShrink: 0, display: 'flex', flexDirection: 'column', background: SIDE.bg, color: '#fff', position: 'relative', zIndex: 30 }}>
+          {sideHeader(isRail, railToggle)}
+          {renderNav(isRail)}
+        </aside>
+      )}
 
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-          {isMobile ? (
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" title="Search" style={iconButton(isDark)}>
-              <Search size={17} />
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {/* ── Top bar: phone = coloured bar with menu; tablet / PC = search, notifications, profile on the right ── */}
+        {isMobile ? (
+          <header style={{ display: 'flex', alignItems: 'center', gap: 4, height: 56, padding: '0 6px', flexShrink: 0, background: SIDE.bg, color: '#fff', fontFamily: F, zIndex: 100 }}>
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" style={{ ...iconButton(isDark), width: 42, height: 42, background: 'transparent', border: 0, color: '#fff' }}>
+              <Menu size={20} />
             </button>
-          ) : (
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search projects and pages" title="Search"
-              style={{
-                display: 'flex', alignItems: 'center', gap: 8, height: 34, width: 240, padding: '0 10px', borderRadius: 10, cursor: 'pointer', fontFamily: F,
-                background: isDark ? '#334155' : '#F8FAFC', border: `1px solid ${isDark ? '#475569' : '#E2E8F0'}`, color: textMuted, fontSize: 13,
-              }}>
-              <Search size={15} />
-              <span>Search…</span>
-              <kbd style={{ marginLeft: 'auto', fontFamily: F, fontSize: 11, padding: '1px 6px', borderRadius: 5, border: `1px solid ${isDark ? '#475569' : C.border}`, color: textMuted }}>
-                {isMac ? '⌘K' : 'Ctrl K'}
-              </kbd>
+            <button type="button" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: '#fff', fontFamily: F }}>
+              <span style={{ width: 30, height: 30, borderRadius: 8, background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12 }}>PT</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>Project Tracking</span>
             </button>
-          )}
-          <NotificationBell isDark={isDark} isMobile={isMobile} />
-          <button type="button" onClick={toggle} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'} style={iconButton(isDark)}>
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          {user && (
-            <UserMenu
-              name={profile?.fullName || user.email?.split('@')[0] || 'User'}
-              email={user.email || ''}
-              role={profile?.role || 'member'}
-              isDark={isDark}
-              isMobile={isMobile}
-              onTimesheet={() => navigate('/timesheet')}
-              onSignOut={signOut}
-            />
-          )}
-        </div>
-      </header>
-
-      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-        {/* ── Sidebar (tablet / desktop) ─────────────────────────────────── */}
-        {!isMobile && (
-          <aside style={{
-            width: sidebarWidth, flexShrink: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-            background: surface, borderRight: `1px solid ${border}`, padding: '14px 10px', overflowY: 'auto', transition: 'width 0.15s',
-          }}>
-            {renderNav(!collapsed)}
-            <div style={{ fontSize: 11, color: isDark ? '#64748B' : C.text3, textAlign: collapsed ? 'center' : 'left', padding: '8px 12px 0', fontFamily: F }} title={`Build ${commitId}`}>
-              {collapsed ? commitId.slice(0, 4) : `Build ${commitId}`}
+            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
+              {searchButton}
+              <NotificationBell isDark={isDark} isMobile onDark />
+              {userMenu}
             </div>
-          </aside>
+          </header>
+        ) : (
+          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, height: 60, padding: '0 24px', flexShrink: 0, background: page, fontFamily: F, zIndex: 100 }}>
+            {searchButton}
+            <NotificationBell isDark={isDark} isMobile={false} round />
+            <button type="button" onClick={toggle} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}
+              style={{ ...iconButton(isDark), borderRadius: 999, background: surface, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            {userMenu}
+          </header>
         )}
 
         {/* ── Page ───────────────────────────────────────────────────────── */}
-        <main style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+        <main style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
           <Outlet />
         </main>
+
+        {/* ── Phone bottom bar (white, rounded top; the current page's icon sits in a coloured pill) ── */}
+        {isMobile && (
+          <nav aria-label="Quick menu" style={{
+            display: 'flex', flexShrink: 0, padding: '6px 8px', paddingBottom: 'max(6px, env(safe-area-inset-bottom))', fontFamily: F,
+            background: surface, borderRadius: '22px 22px 0 0', boxShadow: '0 -6px 24px rgba(30, 27, 75, 0.12)',
+          }}>
+            {workspaceItems.filter((item) => !['/one-page', '/external-status', '/budget', '/methodology', '/notifications'].includes(item.to)).map((item) => {
+              const on = isActivePath(item);
+              return (
+                <NavLink key={item.to} to={item.to} end={item.end}
+                  style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 54,
+                    textDecoration: 'none', fontSize: 11, fontWeight: on ? 600 : 500, color: on ? SIDE.bg : textMuted }}>
+                  <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 46, height: 30, borderRadius: 999, background: on ? SIDE.bg : 'transparent', color: on ? '#fff' : textMuted }}>{item.icon}</span>
+                  <span style={{ maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                </NavLink>
+              );
+            })}
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="More menu"
+              style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 54, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 11, fontWeight: 500, color: textMuted, fontFamily: F }}>
+              <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 46, height: 30 }}><MoreHorizontal size={18} /></span>
+              More
+            </button>
+          </nav>
+        )}
       </div>
 
-      {/* ── Phone bottom bar ──────────────────────────────────────────── */}
-      {isMobile && (
-        <nav aria-label="Quick menu" style={{
-          display: 'flex', flexShrink: 0, background: surface, borderTop: `1px solid ${border}`,
-          paddingBottom: 'env(safe-area-inset-bottom)', fontFamily: F,
-        }}>
-          {workspaceItems.filter((item) => !['/one-page', '/external-status', '/budget', '/methodology', '/notifications'].includes(item.to)).map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}
-              style={({ isActive }) => ({
-                flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 56,
-                textDecoration: 'none', fontSize: 11, fontWeight: isActive ? 600 : 500,
-                color: isActive ? (isDark ? '#C7D2FE' : C.primary) : textMuted,
-              })}>
-              <span style={{ display: 'inline-flex' }} aria-hidden="true">{item.icon}</span>
-              {item.label}
-            </NavLink>
-          ))}
-          <button type="button" onClick={() => setDrawerOpen(true)} aria-label="More menu"
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 56, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 11, fontWeight: 500, color: textMuted, fontFamily: F }}>
-            <Menu size={18} aria-hidden="true" />
-            More
-          </button>
-        </nav>
+      {/* Menu name next to an icon in the rail (fixed, so the scrolling menu does not cut it off) */}
+      {tip && (
+        <div role="tooltip" style={{ position: 'fixed', left: tip.x, top: tip.y, transform: 'translateY(-50%)', zIndex: 600, pointerEvents: 'none',
+          background: '#1E293B', color: '#fff', fontFamily: F, fontSize: 13, fontWeight: 500, padding: '6px 12px', borderRadius: 8, whiteSpace: 'nowrap', boxShadow: C.shadow2 }}>
+          {tip.label}
+        </div>
       )}
 
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} pages={searchPages} />
@@ -254,13 +326,14 @@ export default function AppShell() {
       {isMobile && drawerOpen && (
         <div role="dialog" aria-modal="true" aria-label="Menu" style={{ position: 'fixed', inset: 0, zIndex: 400 }}>
           <div onClick={() => setDrawerOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
-          <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 260, maxWidth: '85%', background: surface, padding: 12, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: C.shadow2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: textColor, fontFamily: F }}>Menu</span>
-              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" style={iconButton(isDark)}><X size={18} /></button>
-            </div>
-            {renderNav(true)}
-            <div style={{ marginTop: 'auto', fontSize: 11, color: C.text3, fontFamily: F }}>Build {commitId}</div>
+          <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 290, maxWidth: '88%', background: SIDE.bg, color: '#fff', display: 'flex', flexDirection: 'column', boxShadow: C.shadow2 }}>
+            {sideHeader(false, (
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu"
+                style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', border: 0, borderRadius: 10, background: 'transparent', color: '#fff', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            ))}
+            {renderNav(false, () => setDrawerOpen(false))}
           </div>
         </div>
       )}
@@ -277,7 +350,7 @@ function iconButton(isDark: boolean): React.CSSProperties {
 }
 
 /** Due / overdue tasks and milestones from the data currently loaded (same rules as before). */
-function NotificationBell({ isDark, isMobile }: { isDark: boolean; isMobile: boolean }) {
+function NotificationBell({ isDark, isMobile, onDark = false, round = false }: { isDark: boolean; isMobile: boolean; /** on the coloured phone bar */ onDark?: boolean; /** white circle (PC bar) */ round?: boolean }) {
   const tasks = useStore((state) => state.tasks);
   const milestones = useStore((state) => state.milestones);
   const [open, setOpen] = React.useState(false);
@@ -321,7 +394,10 @@ function NotificationBell({ isDark, isMobile }: { isDark: boolean; isMobile: boo
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-label={`Notifications, ${items.length}`} title="Notifications" style={{ ...iconButton(isDark), position: 'relative' }}>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-label={`Notifications, ${items.length}`} title="Notifications"
+        style={{ ...iconButton(isDark), position: 'relative',
+          ...(onDark ? { background: 'transparent', border: 0, color: '#fff' } : {}),
+          ...(round ? { borderRadius: 999, background: isDark ? '#1E293B' : C.white, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' } : {}) }}>
         <Bell size={17} />
         {items.length > 0 && (
           <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: C.red, color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>
@@ -356,8 +432,8 @@ function NotificationBell({ isDark, isMobile }: { isDark: boolean; isMobile: boo
   );
 }
 
-function UserMenu({ name, email, role, isDark, isMobile, onTimesheet, onSignOut }: {
-  name: string; email: string; role: string; isDark: boolean; isMobile: boolean; onTimesheet: () => void; onSignOut: () => void;
+function UserMenu({ name, email, role, isDark, isMobile, onDark = false, onTimesheet, onSignOut }: {
+  name: string; email: string; role: string; isDark: boolean; isMobile: boolean; /** on the coloured phone bar */ onDark?: boolean; onTimesheet: () => void; onSignOut: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement | null>(null);
@@ -375,21 +451,29 @@ function UserMenu({ name, email, role, isDark, isMobile, onTimesheet, onSignOut 
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
+      {/* Avatar in a ring (as in project-home); on PC a white pill with name and role */}
       <button type="button" onClick={() => setOpen((value) => !value)} aria-label="Account menu" aria-expanded={open}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 6px', border: 0, borderRadius: 10, background: 'transparent', cursor: 'pointer', fontFamily: F }}>
-        <span style={{ width: 30, height: 30, borderRadius: '50%', background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 }}>
-          {name.substring(0, 2).toUpperCase()}
+        style={{ display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: isMobile ? 4 : '0 12px 0 3px', border: 0, borderRadius: 999, cursor: 'pointer', fontFamily: F,
+          background: isMobile ? 'transparent' : isDark ? '#1E293B' : C.white, boxShadow: isMobile ? 'none' : '0 1px 2px rgba(0,0,0,0.06)' }}>
+        <span className="hmc-ring" style={{ width: 38, height: 38, borderRadius: '50%', padding: 2.5, display: 'grid', flexShrink: 0 }}>
+          <span style={{ borderRadius: '50%', padding: 2, display: 'grid', background: onDark ? SIDE.bg : isDark ? '#1E293B' : C.white }}>
+            <span style={{ borderRadius: '50%', background: C.primaryBg, color: C.primary, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 }}>
+              {name.substring(0, 2).toUpperCase()}
+            </span>
+          </span>
         </span>
         {!isMobile && (
-          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2 }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: isDark ? '#F1F5F9' : C.text }}>{name}</span>
-            <span style={{ fontSize: 11, color: isDark ? '#94A3B8' : C.text3 }}>{roleLabel}</span>
-          </span>
+          <>
+            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.25, minWidth: 0 }}>
+              <span style={{ maxWidth: 180, fontSize: 13, fontWeight: 600, color: isDark ? '#F1F5F9' : C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+              <span style={{ fontSize: 11, fontWeight: 500, padding: '0 8px', borderRadius: 999, background: C.primaryBg, color: C.primary }}>{roleLabel}</span>
+            </span>
+            <ChevronDown size={14} color={isDark ? '#94A3B8' : C.text3} style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} />
+          </>
         )}
-        <ChevronDown size={14} color={isDark ? '#94A3B8' : C.text3} />
       </button>
       {open && (
-        <div style={{ position: 'absolute', right: 0, top: 44, width: 230, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, overflow: 'hidden', zIndex: 300 }}>
+        <div style={{ position: 'absolute', right: 0, top: 52, width: 230, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, overflow: 'hidden', zIndex: 300 }}>
           <div style={{ padding: '10px 14px', borderBottom: `1px solid ${C.border}`, fontFamily: F }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
             <div style={{ fontSize: 11, color: C.text2, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div>
