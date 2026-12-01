@@ -26,7 +26,8 @@ if (!url) {
 }
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 const client = new pg.Client({ connectionString: url, ssl: local ? false : { rejectUnauthorized: false } });
-const sha = (s) => createHash('sha256').update(s).digest('hex');
+// Line endings are ignored: a Windows checkout (core.autocrlf) has CRLF where the repo has LF.
+const sha = (s) => createHash('sha256').update(s.replace(/\r\n/g, '\n')).digest('hex');
 // Files that manage their own transaction (BEGIN/COMMIT) or use CONCURRENTLY must not be wrapped in another one
 const ownTransaction = (sql) => /^\s*(BEGIN|COMMIT)\s*;/im.test(sql) || /\bCONCURRENTLY\b/i.test(sql);
 
