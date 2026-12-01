@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Copy, Download, Home, Plus, Save, Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Copy, Download, Home, Plus, Save, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Badge, Tabs, C, PROJECT_STATUS, ProgressBar, Btn, Modal, FormRow, Select, Input } from '../Common';
 import { fmtDate } from '../../utils';
@@ -9,7 +9,6 @@ import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Project } from '../../types';
 import ProjectModal from './ProjectModal';
 import TaskTemplateModal from '../Setup/TaskTemplateModal';
-import Breadcrumb from '../Layout/Breadcrumb';
 import { PROJECT_GROUPS, PROJECT_TAB_ORDER } from '../../utils/projectRoutes';
 import { useStore }      from '../../store';
 import { useAuth } from '../../contexts/AuthContext';
@@ -780,32 +779,26 @@ export default function ProjectDetail({ project }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div style={{ background: C.white, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-        <div style={{ padding: isMobile ? '12px 16px 0' : '14px 24px 0' }}>
-          <div style={{ marginBottom: 10 }}>
-            <Breadcrumb items={[
-              { label: 'Projects', to: '/projects' },
-              { label: project.code || project.name, to: visibleTabs[0] ? pathFor(visibleTabs[0].group.key, visibleTabs[0].sub.key) : undefined },
-              ...(shownSub ? [{ label: shownSub.label }] : []),
-            ]} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <div style={{ width: 10, height: 42, borderRadius: 5, background: project.color || C.primary, flexShrink: 0 }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: 16, fontWeight: 800, color: C.text, margin: 0 }}>{project.name}</h2>
-                <Badge bg={s.bg} color={s.color}>{s.label}</Badge>
-              </div>
-              <div style={{ fontSize: 13, color: C.text3, marginTop: 3 }}>
-                {project.code} · {project.client} · {fmtDate(project.startDate)} – {fmtDate(project.endDate)}
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 }}>
-                <Badge bg={scheduleBg} color={scheduleColor}>
-                  {scheduleLabel}
-                </Badge>
-                <span style={{ fontSize: 13, color: C.text3, whiteSpace: 'nowrap' }}>
-                  Overall Progress : {overallProgress}% - Target : {plannedPercent}%
-                </span>
-              </div>
+        <div style={{ padding: isMobile ? '8px 16px 0' : '8px 24px 0' }}>
+          {/* Compact one-line header: Projects › name · status · code/client/dates · health · progress */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: isMobile ? 'wrap' : 'nowrap', minWidth: 0, marginBottom: 6 }}>
+            <Link to="/projects" style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 12, color: C.text2, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              Projects <ChevronRight size={12} color={C.text3} aria-hidden="true" />
+            </Link>
+            <span style={{ width: 4, height: 18, borderRadius: 2, background: project.color || C.primary, flexShrink: 0 }} />
+            <h2 title={project.name} style={{ fontSize: 14, fontWeight: 800, color: C.text, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 1 }}>{project.name}</h2>
+            <Badge bg={s.bg} color={s.color}>{s.label}</Badge>
+            <span
+              title={`${project.code} · ${project.client} · ${fmtDate(project.startDate)} – ${fmtDate(project.endDate)}`}
+              style={{ fontSize: 12, color: C.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 2 }}
+            >
+              {project.code} · {project.client} · {fmtDate(project.startDate)} – {fmtDate(project.endDate)}
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
+              <Badge bg={scheduleBg} color={scheduleColor}>{scheduleLabel}</Badge>
+              <span style={{ fontSize: 12, color: C.text3, whiteSpace: 'nowrap' }}>
+                Progress {overallProgress}% / Target {plannedPercent}%
+              </span>
             </div>
           </div>
           {/* One row with every screen of the project (a dropdown on phones). */}
