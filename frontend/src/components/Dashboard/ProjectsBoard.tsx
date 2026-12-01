@@ -2,17 +2,17 @@ import React from 'react';
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import toast from 'react-hot-toast';
 import {
-  ArrowRight, CircleDot, ClipboardList, FileSearch, FlaskConical, FolderKanban, Headphones, LayoutGrid, List, Pencil, Rocket, Settings, Trash2,
+  ArrowRight, CircleDot, ClipboardList, FileSearch, FlaskConical, Headphones, Pencil, Rocket, Settings, Trash2,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { C } from '../Common';
 import { fmtDate } from '../../utils';
-import { HEALTH_LOOK, healthLevel, projectHealth } from '../../utils/projectHealth';
+import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../../utils/projectHealth';
 import type { Project, Task } from '../../types';
 
 const F = 'Poppins, sans-serif';
 
-/** One colour per stage (in stage order), used by the journey, the stepper and the cards. */
+/** One colour per stage (in stage order), used by the journey and the table. */
 const STAGE_COLORS = ['#6366F1', '#0EA5E9', '#F59E0B', '#8B5CF6', '#10B981', '#EC4899', '#14B8A6', '#F97316'];
 const DEFAULT_STAGES = ['Planning', 'Req & Design', 'Setup', 'Testing', 'Go Live', 'Hyper Care'];
 
@@ -30,11 +30,18 @@ function stageIcon(status: string, size = 20) {
 const toDate = (v?: string) => { if (!v) return null; const d = parseISO(v); return isValid(d) ? d : null; };
 const initials = (p: Project) => (p.customerAbbreviation || p.client || p.name || '?').replace(/[^A-Za-z0-9ก-๙ ]/g, '').trim().slice(0, 2).toUpperCase();
 
-interface Stage { value: string; label: string; color: string }
+interface Stage { value: string; label: string; color: string; hyperCare: boolean }
+type Scope = 'ongoing' | 'hypercare' | 'all';
+const SCOPES: { key: Scope; label: string }[] = [
+  { key: 'ongoing', label: 'Ongoing' },
+  { key: 'hypercare', label: 'Hyper Care' },
+  { key: 'all', label: 'All' },
+];
 
 /**
- * Projects page: a "project journey" infographic across the stages (Project Status) and a card per project
- * with its stage, health, timeline and details that are edited in place (click, type, Enter).
+ * Projects page: a "project journey" infographic across the stages (Project Status) and a table,
+ * one row per project, with stage, health, timeline and details edited in place (click, type, Enter).
+ * Hyper Care projects are hidden by default (Ongoing / Hyper Care / All).
  */
 export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, actions, onOpen, onEditFull, onDelete }: {
   projects: Project[]; tasks: Task[]; canEdit: boolean; isMobile: boolean; actions?: React.ReactNode;
@@ -43,14 +50,15 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   const masterCodes = useStore((s) => s.masterCodes);
   const updateProject = useStore((s) => s.updateProject);
   const [filter, setFilter] = React.useState<string | null>(null);
-  const [view, setView] = React.useState<'board' | 'table'>(() => (localStorage.getItem('hmc-projects-view') === 'table' ? 'table' : 'board'));
-  React.useEffect(() => { localStorage.setItem('hmc-projects-view', view); }, [view]);
+  const [scope, setScope] = React.useState<Scope>('ongoing');
 
   // Stages = Project Status (Settings); the standard six until those are loaded.
   const codes = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
   const stages: Stage[] = (codes.length ? codes.map((c) => ({ value: c.codeValue, label: c.label })) : DEFAULT_STAGES.map((v) => ({ value: v, label: v })))
-    .map((s, i) => ({ ...s, color: STAGE_COLORS[i % STAGE_COLORS.length] }));
+    .map((s, i) => ({ ...s, color: STAGE_COLORS[i % STAGE_COLORS.length], hyperCare: isHyperCareStatus(s.value, s.label) }));
   const stageIndex = (status: string) => stages.findIndex((s) => s.value === status);
+  const isHC = (p: Project) => isHyperCareStatus(p.status, stages.find((s) => s.value === p.status)?.label || '');
+  const inScope = (p: Project) => scope === 'all' || (scope === 'hypercare' ? isHC(p) : !isHC(p));
 
   const tasksBy = React.useMemo(() => {
     const m = new Map<string, Task[]>();
@@ -59,7 +67,22 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   }, [tasks]);
 
   const sorted = [...projects].sort((a, b) => (stageIndex(a.status) - stageIndex(b.status)) || String(a.startDate).localeCompare(String(b.startDate)));
-  const shown = filter ? sorted.filter((p) => p.status === filter) : sorted;
+  const scoped = sorted.filter(inScope);
+  const shown = filter ? scoped.filter((p) => p.status === filter) : scoped;
+  const hcCount = projects.filter(isHC).length;
+
+  // Clicking a stage outside the current scope switches the scope so the projects show.
+  const pickStage = (value: string | null) => {
+    setFilter(value);
+    const st = stages.find((s) => s.value === value);
+    if (st && scope === 'ongoing' && st.hyperCare) setScope('hypercare');
+    if (st && scope === 'hypercare' && !st.hyperCare) setScope('ongoing');
+  };
+  const pickScope = (s: Scope) => {
+    setScope(s);
+    const st = stages.find((x) => x.value === filter);
+    if (st && ((s === 'ongoing' && st.hyperCare) || (s === 'hypercare' && !st.hyperCare))) setFilter(null);
+  };
 
   const save = async (p: Project, patch: Partial<Project>, what: string) => {
     try { await updateProject(p.id, patch); toast.success(`${what} saved`); }
@@ -72,39 +95,46 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 4px' }}>Projects</h2>
           <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>
-            {projects.length} projects across {stages.length} stages · click a stage to filter{canEdit ? ', click any detail on a card to edit it' : ''}.
+            {projects.length} projects across {stages.length} stages · click a stage to filter{canEdit ? ', click any detail in the table to edit it' : ''}.
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div role="group" aria-label="View" style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 999, overflow: 'hidden', background: C.white }}>
-            {([['board', 'Board', <LayoutGrid key="b" size={14} />], ['table', 'Table', <List key="t" size={14} />]] as const).map(([k, label, icon]) => (
-              <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 14px', border: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 600,
-                  background: view === k ? C.primary : 'transparent', color: view === k ? '#fff' : C.text2 }}>{icon}{label}</button>
-            ))}
-          </div>
-          {actions}
-        </div>
+        {actions}
       </div>
 
-      <Journey stages={stages} projects={projects} filter={filter} onFilter={setFilter} isMobile={isMobile} onOpen={onOpen} />
+      <Journey stages={stages} projects={projects} filter={filter} onFilter={pickStage} isMobile={isMobile} onOpen={onOpen}
+        dimmed={(s) => (scope === 'ongoing' && s.hyperCare) || (scope === 'hypercare' && !s.hyperCare)} />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '20px 0 12px' }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
-          {filter ? <>Stage: <span style={{ color: stages.find((s) => s.value === filter)?.color }}>{stages.find((s) => s.value === filter)?.label || filter}</span></> : 'All projects'}
-          <span style={{ fontWeight: 400, color: C.text3 }}> · {shown.length}</span>
+      {/* List header: scope toggle (Ongoing / Hyper Care / All) + stage filter */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, margin: '20px 0 12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div role="radiogroup" aria-label="Show projects" style={{ display: 'inline-flex', padding: 3, gap: 2, borderRadius: 999, background: C.white, border: `1px solid ${C.border}`, boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}>
+            {SCOPES.map((s) => {
+              const on = scope === s.key;
+              const n = s.key === 'all' ? projects.length : s.key === 'hypercare' ? hcCount : projects.length - hcCount;
+              return (
+                <button key={s.key} type="button" role="radio" aria-checked={on} onClick={() => pickScope(s.key)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 14px', borderRadius: 999, border: 0, cursor: 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600,
+                    background: on ? (s.key === 'hypercare' ? '#EC4899' : C.primary) : 'transparent', color: on ? '#fff' : C.text2, transition: 'background 0.15s' }}>
+                  {s.key === 'hypercare' && <Headphones size={13} />}{s.label}
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '0 6px', borderRadius: 999, background: on ? 'rgb(255 255 255 / 0.22)' : C.bg2, color: on ? '#fff' : C.text3 }}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+          {filter && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: stages.find((s) => s.value === filter)?.color }}>
+              {stageIcon(filter, 14)}{stages.find((s) => s.value === filter)?.label || filter}
+              <button type="button" onClick={() => setFilter(null)} aria-label="Clear stage filter"
+                style={{ border: 0, background: C.bg2, color: C.text2, borderRadius: 999, padding: '1px 8px', fontSize: 11, cursor: 'pointer', fontFamily: F }}>✕</button>
+            </span>
+          )}
         </div>
-        {filter && <button type="button" onClick={() => setFilter(null)} style={{ border: 0, background: 'transparent', color: C.primary, fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: F }}>Show all</button>}
+        <span style={{ fontSize: 12, color: C.text3 }}>{shown.length} project{shown.length === 1 ? '' : 's'}</span>
       </div>
 
       {shown.length === 0 ? (
-        <div style={{ padding: 32, textAlign: 'center', color: C.text3, fontSize: 13, background: C.white, borderRadius: 14, border: `1px dashed ${C.border2}` }}>No projects in this stage.</div>
-      ) : view === 'board' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
-          {shown.map((p) => (
-            <ProjectCard key={p.id} project={p} tasks={tasksBy.get(p.id) || []} stages={stages} canEdit={canEdit}
-              onOpen={() => onOpen(p)} onEditFull={() => onEditFull(p)} onDelete={() => onDelete(p)} onSave={(patch, what) => save(p, patch, what)} />
-          ))}
+        <div style={{ padding: 32, textAlign: 'center', color: C.text3, fontSize: 13, background: C.white, borderRadius: 14, border: `1px dashed ${C.border2}` }}>
+          {scope === 'ongoing' && hcCount && !filter ? 'No ongoing projects. Hyper Care projects are hidden — choose Hyper Care or All.' : 'No projects here.'}
         </div>
       ) : (
         <ProjectTable projects={shown} tasksBy={tasksBy} stages={stages} canEdit={canEdit} onOpen={onOpen} onEditFull={onEditFull} onDelete={onDelete}
@@ -115,8 +145,10 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
 }
 
 /* ── Infographic: the project journey across the stages ─────────────────── */
-function Journey({ stages, projects, filter, onFilter, isMobile, onOpen }: {
+function Journey({ stages, projects, filter, onFilter, isMobile, onOpen, dimmed }: {
   stages: Stage[]; projects: Project[]; filter: string | null; onFilter: (v: string | null) => void; isMobile: boolean; onOpen: (p: Project) => void;
+  /** Stages outside the current Ongoing / Hyper Care choice: shown faded. */
+  dimmed: (s: Stage) => boolean;
 }) {
   if (!stages.length) return null;
   const count = (v: string) => projects.filter((p) => p.status === v).length;
@@ -151,7 +183,7 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen }: {
             return (
               <button key={s.value} type="button" onClick={() => onFilter(on ? null : s.value)} aria-pressed={on}
                 style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 14, border: 0, cursor: 'pointer', fontFamily: F, textAlign: 'left',
-                  background: on ? '#fff' : 'rgb(255 255 255 / 0.1)', color: on ? s.color : '#fff' }}>
+                  background: on ? '#fff' : 'rgb(255 255 255 / 0.1)', color: on ? s.color : '#fff', opacity: dimmed(s) && !on ? 0.45 : 1 }}>
                 <span style={{ width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', background: on ? s.color : '#fff', color: on ? '#fff' : s.color }}>{stageIcon(s.value, 18)}</span>
                 <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{s.label}</span>
                 <span style={{ fontSize: 18, fontWeight: 800 }}>{count(s.value)}</span>
@@ -168,14 +200,14 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen }: {
           <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, paddingBottom: 4 }}>
             {stages.map((s, i) => {
               const on = filter === s.value;
+              const faded = dimmed(s) && !on;
               const list = projects.filter((p) => p.status === s.value);
               return (
-                <div key={s.value} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: ys[i] - 30, minWidth: 0 }}>
+                <div key={s.value} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: ys[i] - 30, minWidth: 0, opacity: faded ? 0.45 : 1, transition: 'opacity 0.2s' }}>
                   <button type="button" onClick={() => onFilter(on ? null : s.value)} aria-pressed={on} title={on ? 'Show all projects' : `Show only ${s.label}`}
                     style={{ position: 'relative', width: 60, height: 60, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center',
                       background: on ? s.color : '#fff', color: on ? '#fff' : s.color, transition: 'transform 0.15s',
-                      boxShadow: on ? `0 0 0 5px rgb(255 255 255 / 0.9), 0 10px 24px rgb(0 0 0 / 0.25)` : '0 8px 20px rgb(0 0 0 / 0.2)',
-                      opacity: filter && !on ? 0.7 : 1 }}
+                      boxShadow: on ? `0 0 0 5px rgb(255 255 255 / 0.9), 0 10px 24px rgb(0 0 0 / 0.25)` : '0 8px 20px rgb(0 0 0 / 0.2)' }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.07)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }}>
                     {stageIcon(s.value, 24)}
@@ -205,132 +237,129 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen }: {
   );
 }
 
-/* ── One project card ────────────────────────────────────────────────── */
-function ProjectCard({ project: p, tasks, stages, canEdit, onOpen, onEditFull, onDelete, onSave }: {
-  project: Project; tasks: Task[]; stages: Stage[]; canEdit: boolean;
-  onOpen: () => void; onEditFull: () => void; onDelete: () => void; onSave: (patch: Partial<Project>, what: string) => void;
+/* ── Table: one row per project; two-line cells start at the top of the row ── */
+function ProjectTable({ projects, tasksBy, stages, canEdit, onOpen, onEditFull, onDelete, onSave }: {
+  projects: Project[]; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: boolean;
+  onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void; onSave: (p: Project, patch: Partial<Project>, what: string) => void;
 }) {
-  const health = projectHealth(tasks);
-  const look = HEALTH_LOOK[healthLevel(health, p.startDate)];
-  const idx = stages.findIndex((s) => s.value === p.status);
-  const stage = stages[idx];
-  const accent = stage?.color || p.color || C.primary;
-
-  // Timeline
-  const start = toDate(p.startDate); const end = toDate(p.endDate); const today = new Date();
-  const total = start && end ? Math.max(1, differenceInCalendarDays(end, start)) : 0;
-  const elapsed = start ? differenceInCalendarDays(today, start) : 0;
-  const timePct = total ? Math.min(100, Math.max(0, (elapsed / total) * 100)) : 0;
-  const daysLeft = end ? differenceInCalendarDays(end, today) : null;
-
+  const th: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1, textAlign: 'left', padding: '11px 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: C.text3, background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' };
+  const td: React.CSSProperties = { padding: '12px 14px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' };
+  const today = new Date();
   return (
-    <article style={{ background: C.white, borderRadius: 18, border: `1px solid ${C.border}`, boxShadow: '0 4px 18px rgba(15, 23, 42, 0.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-      {/* Header band in the stage colour */}
-      <div style={{ height: 6, background: `linear-gradient(90deg, ${accent}, ${accent}99)` }} />
-      <div style={{ padding: '14px 16px 0', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        {p.logo && p.logo.startsWith('data:image/')
-          ? <img src={p.logo} alt="" style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 12, border: `1px solid ${C.border}`, padding: 3, flexShrink: 0 }} />
-          : <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, color: '#fff', background: `linear-gradient(135deg, ${accent}, ${accent}B3)` }}>{initials(p)}</span>}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: C.primary }}>{p.code}</span>
-            <EditableText value={p.customerAbbreviation || ''} placeholder="Abbreviation" canEdit={canEdit} onSave={(v) => onSave({ customerAbbreviation: v }, 'Abbreviation')}
-              style={{ fontSize: 11, fontWeight: 700, color: accent, background: `${accent}14`, padding: '0 8px', borderRadius: 999 }} />
-          </div>
-          <EditableText value={p.name} placeholder="Project name" canEdit={canEdit} onSave={(v) => v && onSave({ name: v }, 'Name')}
-            style={{ fontSize: 14, fontWeight: 700, color: C.text, lineHeight: 1.3 }} />
-          <EditableText value={p.client} placeholder="Client" canEdit={canEdit} onSave={(v) => onSave({ client: v }, 'Client')}
-            style={{ fontSize: 12, color: C.text2 }} />
-        </div>
-        <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: look.bg, color: look.fg }} title="Project health (progress vs plan)">{look.label}</span>
-      </div>
-
-      {/* Stage stepper: click a step to move the project */}
-      <div style={{ padding: '14px 16px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: accent }}>
-            {stageIcon(p.status, 14)}{stage?.label || p.status || 'No stage'}
-          </span>
-          <span style={{ fontSize: 11, color: C.text3 }}>{idx >= 0 ? `Stage ${idx + 1} of ${stages.length}` : ''}</span>
-        </div>
-        <div style={{ display: 'flex', gap: 4 }}>
-          {stages.map((s, i) => {
-            const done = idx >= 0 && i < idx; const cur = i === idx;
+    <div style={{ overflowX: 'auto', background: C.white, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 18px rgba(15, 23, 42, 0.05)' }}>
+      <table style={{ width: '100%', minWidth: 1120, borderCollapse: 'separate', borderSpacing: 0, fontFamily: F }}>
+        <colgroup>
+          <col style={{ width: 210 }} /><col /><col style={{ width: 190 }} /><col style={{ width: 180 }} /><col style={{ width: 250 }} /><col style={{ width: 110 }} /><col style={{ width: 140 }} />
+        </colgroup>
+        <thead><tr>{['Project', 'Name · Client', 'Stage', 'Progress', 'Timeline', 'Module', ''].map((h) => <th key={h || 'actions'} style={th}>{h}</th>)}</tr></thead>
+        <tbody>
+          {projects.map((p) => {
+            const h = projectHealth(tasksBy.get(p.id) || []);
+            const look = HEALTH_LOOK[healthLevel(h, p.startDate)];
+            const idx = stages.findIndex((s) => s.value === p.status);
+            const st = stages[idx];
+            const accent = st?.color || C.primary;
+            const start = toDate(p.startDate); const end = toDate(p.endDate);
+            const total = start && end ? Math.max(1, differenceInCalendarDays(end, start)) : 0;
+            const timePct = total && start ? Math.min(100, Math.max(0, (differenceInCalendarDays(today, start) / total) * 100)) : 0;
+            const daysLeft = end ? differenceInCalendarDays(end, today) : null;
             return (
-              <button key={s.value} type="button" disabled={!canEdit || cur} title={canEdit && !cur ? `Move to ${s.label}` : s.label}
-                onClick={() => onSave({ status: s.value }, `Stage → ${s.label}`)}
-                style={{ flex: 1, height: cur ? 8 : 6, borderRadius: 999, border: 0, padding: 0, cursor: canEdit && !cur ? 'pointer' : 'default', alignSelf: 'center',
-                  background: cur ? s.color : done ? `${s.color}88` : C.bg2, boxShadow: cur ? `0 0 0 2px ${s.color}33` : 'none', transition: 'transform 0.1s' }}
-                onMouseEnter={(e) => { if (canEdit && !cur) e.currentTarget.style.transform = 'scaleY(1.6)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }} />
+              <tr key={p.id}
+                onMouseEnter={(e) => { Array.from(e.currentTarget.cells).forEach((c) => { c.style.background = '#FAFAFF'; }); }}
+                onMouseLeave={(e) => { Array.from(e.currentTarget.cells).forEach((c) => { c.style.background = ''; }); }}>
+                {/* Project: logo / initials, code (opens the project), abbreviation */}
+                <td style={{ ...td, boxShadow: `inset 4px 0 0 ${accent}` }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    {p.logo && p.logo.startsWith('data:image/')
+                      ? <img src={p.logo} alt="" style={{ width: 36, height: 36, objectFit: 'contain', borderRadius: 10, border: `1px solid ${C.border}`, padding: 2, flexShrink: 0 }} />
+                      : <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, color: '#fff', background: `linear-gradient(135deg, ${accent}, ${accent}B3)` }}>{initials(p)}</span>}
+                    <div style={{ minWidth: 0 }}>
+                      <button type="button" onClick={() => onOpen(p)} title="Open project"
+                        style={{ display: 'block', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}</button>
+                      <EditableText value={p.customerAbbreviation || ''} placeholder="Abbreviation" canEdit={canEdit} onSave={(v) => onSave(p, { customerAbbreviation: v }, 'Abbreviation')}
+                        style={{ display: 'inline-block', marginTop: 3, fontSize: 11, fontWeight: 700, color: accent, background: `${accent}14`, padding: '0 8px', borderRadius: 999 }} />
+                    </div>
+                  </div>
+                </td>
+                {/* Name and client */}
+                <td style={td}>
+                  <EditableText value={p.name} placeholder="Project name" canEdit={canEdit} onSave={(v) => v && onSave(p, { name: v }, 'Name')} style={{ fontWeight: 600, lineHeight: 1.35 }} />
+                  <EditableText value={p.client} placeholder="Client" canEdit={canEdit} onSave={(v) => onSave(p, { client: v }, 'Client')} style={{ marginTop: 3, fontSize: 12, color: C.text2 }} />
+                </td>
+                {/* Stage: label + stepper (click a step to move the project) */}
+                <td style={td}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: accent, whiteSpace: 'nowrap' }}>{stageIcon(p.status, 14)}{st?.label || p.status || '—'}</span>
+                    {idx >= 0 && <span style={{ fontSize: 10, color: C.text3 }}>{idx + 1}/{stages.length}</span>}
+                  </div>
+                  <div style={{ display: 'flex', gap: 3, marginTop: 8 }}>
+                    {stages.map((s, i) => {
+                      const cur = i === idx; const done = idx >= 0 && i < idx;
+                      return (
+                        <button key={s.value} type="button" disabled={!canEdit || cur} title={canEdit && !cur ? `Move to ${s.label}` : s.label}
+                          onClick={() => onSave(p, { status: s.value }, `Stage → ${s.label}`)}
+                          style={{ flex: 1, height: 6, borderRadius: 999, border: 0, padding: 0, cursor: canEdit && !cur ? 'pointer' : 'default',
+                            background: cur ? s.color : done ? `${s.color}88` : C.bg2, transition: 'transform 0.1s' }}
+                          onMouseEnter={(e) => { if (canEdit && !cur) e.currentTarget.style.transform = 'scaleY(1.7)'; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }} />
+                      );
+                    })}
+                  </div>
+                </td>
+                {/* Progress vs plan + health */}
+                <td style={td}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <span style={{ fontSize: 15, fontWeight: 800, color: C.text, lineHeight: 1 }}>{h.actual}%</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: look.bg, color: look.fg, whiteSpace: 'nowrap' }} title="Project health (progress vs plan)">{look.label}</span>
+                  </div>
+                  <div style={{ position: 'relative', height: 6, borderRadius: 999, background: C.bg2, marginTop: 8 }} title={`Actual ${h.actual}% · plan today ${h.planned}%`}>
+                    <div style={{ position: 'absolute', inset: 0, width: `${Math.min(100, h.actual)}%`, borderRadius: 999, background: look.dot }} />
+                    {h.planned > 0 && <span style={{ position: 'absolute', top: -3, left: `calc(${Math.min(100, h.planned)}% - 1px)`, width: 2, height: 12, borderRadius: 1, background: C.text }} />}
+                  </div>
+                  <div style={{ fontSize: 10, color: C.text3, marginTop: 4 }}>plan {h.planned}%</div>
+                </td>
+                {/* Timeline: dates (edit in place) + bar with today */}
+                <td style={td}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <EditableDate value={p.startDate} canEdit={canEdit} label="Start date" onSave={(v) => onSave(p, { startDate: v }, 'Start date')} />
+                    <ArrowRight size={12} color={C.text3} style={{ flexShrink: 0 }} />
+                    <EditableDate value={p.endDate} canEdit={canEdit} label="Go-live / end date" align="right" onSave={(v) => onSave(p, { endDate: v }, 'End date')} />
+                  </div>
+                  <div style={{ position: 'relative', height: 6, borderRadius: 999, background: C.bg2, marginTop: 8 }}>
+                    <div style={{ position: 'absolute', inset: 0, width: `${timePct}%`, borderRadius: 999, background: `linear-gradient(90deg, ${accent}55, ${accent})` }} />
+                    {total > 0 && timePct > 0 && timePct < 100 && <span title={`Today ${format(today, 'dd/MM/yyyy')}`} style={{ position: 'absolute', top: -3, left: `calc(${timePct}% - 1px)`, width: 2, height: 12, borderRadius: 1, background: C.text }} />}
+                  </div>
+                  <div style={{ fontSize: 10, marginTop: 4, fontWeight: 600, color: daysLeft == null ? C.text3 : daysLeft < 0 ? C.red : daysLeft <= 14 ? C.amber : C.text3 }}>
+                    {daysLeft == null ? 'No end date' : daysLeft < 0 ? `${-daysLeft} days over` : daysLeft === 0 ? 'Ends today' : `${daysLeft} days left`}
+                  </div>
+                </td>
+                {/* Module */}
+                <td style={td}>
+                  {canEdit ? (
+                    <select value={p.softwareVersion || ''} onChange={(e) => onSave(p, { softwareVersion: e.target.value as Project['softwareVersion'] }, 'Module')} aria-label={`${p.code} module`}
+                      style={{ border: 0, background: 'transparent', fontFamily: F, fontSize: 13, fontWeight: 600, color: C.text, cursor: 'pointer', padding: 0, maxWidth: '100%' }}>
+                      <option value="">—</option><option value="Workplaze">Workplaze</option><option value="Humatrix">Humatrix</option>
+                    </select>
+                  ) : <span style={{ fontWeight: 600 }}>{p.softwareVersion || '—'}</span>}
+                </td>
+                {/* Actions */}
+                <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
+                    {canEdit && <>
+                      <IconBtn title="All settings" onClick={() => onEditFull(p)}><Pencil size={14} /></IconBtn>
+                      <IconBtn title="Delete project" danger onClick={() => onDelete(p)}><Trash2 size={14} /></IconBtn>
+                    </>}
+                    <button type="button" onClick={() => onOpen(p)}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 30, padding: '0 10px', marginLeft: 4, borderRadius: 999, border: 0, cursor: 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600, background: C.primaryBg, color: C.primary }}>
+                      Open <ArrowRight size={13} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
             );
           })}
-        </div>
-      </div>
-
-      {/* Progress ring + timeline */}
-      <div style={{ padding: '16px 16px 4px', display: 'grid', gridTemplateColumns: '84px 1fr', gap: 14, alignItems: 'center' }}>
-        <Ring actual={health.actual} planned={health.planned} color={look.dot} />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: C.text3, marginBottom: 6 }}>
-            <span>Timeline</span>
-            <span style={{ fontWeight: 700, color: daysLeft == null ? C.text3 : daysLeft < 0 ? C.red : daysLeft <= 14 ? C.amber : C.text2 }}>
-              {daysLeft == null ? 'No end date' : daysLeft < 0 ? `${-daysLeft} days over` : daysLeft === 0 ? 'Ends today' : `${daysLeft} days left`}
-            </span>
-          </div>
-          <div style={{ position: 'relative', height: 8, borderRadius: 999, background: C.bg2 }}>
-            <div style={{ position: 'absolute', inset: 0, width: `${timePct}%`, borderRadius: 999, background: `linear-gradient(90deg, ${accent}55, ${accent})` }} />
-            {total > 0 && timePct > 0 && timePct < 100 && <span title={`Today ${format(today, 'dd/MM/yyyy')}`} style={{ position: 'absolute', top: -4, left: `calc(${timePct}% - 2px)`, width: 4, height: 16, borderRadius: 2, background: C.text }} />}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, marginTop: 6 }}>
-            <EditableDate value={p.startDate} canEdit={canEdit} label="Start" onSave={(v) => onSave({ startDate: v }, 'Start date')} />
-            <EditableDate value={p.endDate} canEdit={canEdit} label="Go-live / end" align="right" onSave={(v) => onSave({ endDate: v }, 'End date')} />
-          </div>
-        </div>
-      </div>
-
-      {/* Module + actions */}
-      <div style={{ marginTop: 'auto', padding: '12px 16px 14px', display: 'flex', alignItems: 'center', gap: 8, borderTop: `1px solid ${C.border}`, marginInline: 0 }}>
-        <span style={{ fontSize: 11, color: C.text3 }}>Module</span>
-        {canEdit ? (
-          <select value={p.softwareVersion || ''} onChange={(e) => onSave({ softwareVersion: e.target.value as Project['softwareVersion'] }, 'Module')} aria-label="Module"
-            style={{ border: 0, background: 'transparent', fontFamily: F, fontSize: 12, fontWeight: 600, color: C.text, cursor: 'pointer', padding: 0 }}>
-            <option value="">—</option><option value="Workplaze">Workplaze</option><option value="Humatrix">Humatrix</option>
-          </select>
-        ) : <span style={{ fontSize: 12, fontWeight: 600, color: C.text }}>{p.softwareVersion || '—'}</span>}
-        <span style={{ flex: 1 }} />
-        {canEdit && <>
-          <IconBtn title="All settings" onClick={onEditFull}><Pencil size={14} /></IconBtn>
-          <IconBtn title="Delete project" danger onClick={onDelete}><Trash2 size={14} /></IconBtn>
-        </>}
-        <button type="button" onClick={onOpen}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', borderRadius: 999, border: 0, cursor: 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600, background: C.primaryBg, color: C.primary }}>
-          Open <ArrowRight size={14} />
-        </button>
-      </div>
-    </article>
-  );
-}
-
-/** Progress ring: actual % (filled) with a tick at the planned %. */
-function Ring({ actual, planned, color }: { actual: number; planned: number; color: string }) {
-  const r = 34; const c = 2 * Math.PI * r;
-  const a = Math.min(100, Math.max(0, actual)); const pl = Math.min(100, Math.max(0, planned));
-  const tick = (pl / 100) * 2 * Math.PI - Math.PI / 2;
-  return (
-    <div style={{ position: 'relative', width: 84, height: 84 }} title={`Actual ${actual}% · plan today ${planned}%`}>
-      <svg width={84} height={84} viewBox="0 0 84 84" aria-hidden="true">
-        <circle cx={42} cy={42} r={r} fill="none" stroke={C.bg2} strokeWidth={8} />
-        <circle cx={42} cy={42} r={r} fill="none" stroke={color} strokeWidth={8} strokeLinecap="round"
-          strokeDasharray={`${(a / 100) * c} ${c}`} transform="rotate(-90 42 42)" />
-        {pl > 0 && <line x1={42 + (r - 7) * Math.cos(tick)} y1={42 + (r - 7) * Math.sin(tick)} x2={42 + (r + 7) * Math.cos(tick)} y2={42 + (r + 7) * Math.sin(tick)} stroke={C.text} strokeWidth={2.5} strokeLinecap="round" />}
-      </svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center', lineHeight: 1.1 }}>
-        <div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: C.text }}>{actual}%</div>
-          <div style={{ fontSize: 10, color: C.text3 }}>plan {planned}%</div>
-        </div>
-      </div>
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -375,63 +404,10 @@ function EditableText({ value, placeholder, canEdit, onSave, style }: {
 
 /** A date that opens a date picker on click and saves when picked. */
 function EditableDate({ value, canEdit, label, align = 'left', onSave }: { value: string; canEdit: boolean; label: string; align?: 'left' | 'right'; onSave: (v: string) => void }) {
+  if (!canEdit) return <span style={{ fontSize: 12, fontWeight: 600, color: C.text }}>{fmtDate(value) || '—'}</span>;
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', alignItems: align === 'right' ? 'flex-end' : 'flex-start', fontSize: 10, color: C.text3, minWidth: 0 }}>
-      {label}
-      {canEdit ? (
-        <input type="date" value={(value || '').slice(0, 10)} onChange={(e) => { if (e.target.value && e.target.value !== value) onSave(e.target.value); }}
-          aria-label={label} style={{ border: 0, padding: 0, background: 'transparent', fontFamily: F, fontSize: 12, fontWeight: 600, color: C.text, cursor: 'pointer', textAlign: align, maxWidth: 130 }} />
-      ) : <span style={{ fontSize: 12, fontWeight: 600, color: C.text }}>{fmtDate(value) || '—'}</span>}
-    </label>
-  );
-}
-
-/* ── Table view (same in-place editing) ─────────────────────────────── */
-function ProjectTable({ projects, tasksBy, stages, canEdit, onOpen, onEditFull, onDelete, onSave }: {
-  projects: Project[]; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: boolean;
-  onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void; onSave: (p: Project, patch: Partial<Project>, what: string) => void;
-}) {
-  const th: React.CSSProperties = { textAlign: 'left', padding: '10px 12px', fontSize: 11, fontWeight: 700, color: C.text2, background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' };
-  const td: React.CSSProperties = { padding: '8px 12px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'middle' };
-  return (
-    <div style={{ overflowX: 'auto', background: C.white, borderRadius: 14, border: `1px solid ${C.border}` }}>
-      <table style={{ width: '100%', minWidth: 980, borderCollapse: 'collapse', fontFamily: F }}>
-        <thead><tr>{['Project', 'Name', 'Client', 'Stage', 'Health', 'Start', 'End', ''].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-        <tbody>
-          {projects.map((p) => {
-            const h = projectHealth(tasksBy.get(p.id) || []);
-            const look = HEALTH_LOOK[healthLevel(h, p.startDate)];
-            const st = stages.find((s) => s.value === p.status);
-            return (
-              <tr key={p.id}>
-                <td style={{ ...td, whiteSpace: 'nowrap' }}>
-                  <button type="button" onClick={() => onOpen(p)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 700, color: C.primary }}>
-                    <FolderKanban size={14} color={st?.color || C.primary} />{p.code}
-                  </button>
-                  <EditableText value={p.customerAbbreviation || ''} placeholder="Abbreviation" canEdit={canEdit} onSave={(v) => onSave(p, { customerAbbreviation: v }, 'Abbreviation')} style={{ fontSize: 11, color: C.text3 }} />
-                </td>
-                <td style={td}><EditableText value={p.name} placeholder="Project name" canEdit={canEdit} onSave={(v) => v && onSave(p, { name: v }, 'Name')} style={{ fontWeight: 600 }} /></td>
-                <td style={td}><EditableText value={p.client} placeholder="Client" canEdit={canEdit} onSave={(v) => onSave(p, { client: v }, 'Client')} style={{ color: C.text2 }} /></td>
-                <td style={td}>
-                  {canEdit ? (
-                    <select value={p.status} onChange={(e) => onSave(p, { status: e.target.value }, 'Stage')} aria-label={`${p.code} stage`}
-                      style={{ height: 30, border: 0, borderRadius: 999, padding: '0 10px', fontFamily: F, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: `${st?.color || C.text3}1A`, color: st?.color || C.text2 }}>
-                      {!st && <option value={p.status}>{p.status || '—'}</option>}
-                      {stages.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                    </select>
-                  ) : <span style={{ fontSize: 12, fontWeight: 700, color: st?.color || C.text2 }}>{st?.label || p.status}</span>}
-                </td>
-                <td style={td}><span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: look.bg, color: look.fg, whiteSpace: 'nowrap' }}>{look.label} · {h.actual}%</span></td>
-                <td style={td}><EditableDate value={p.startDate} canEdit={canEdit} label="" onSave={(v) => onSave(p, { startDate: v }, 'Start date')} /></td>
-                <td style={td}><EditableDate value={p.endDate} canEdit={canEdit} label="" onSave={(v) => onSave(p, { endDate: v }, 'End date')} /></td>
-                <td style={{ ...td, whiteSpace: 'nowrap', width: 90 }}>
-                  {canEdit && <><IconBtn title="All settings" onClick={() => onEditFull(p)}><Pencil size={14} /></IconBtn><IconBtn title="Delete project" danger onClick={() => onDelete(p)}><Trash2 size={14} /></IconBtn></>}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <input type="date" value={(value || '').slice(0, 10)} onChange={(e) => { if (e.target.value && e.target.value !== value) onSave(e.target.value); }}
+      aria-label={label} title={label}
+      style={{ border: 0, padding: 0, background: 'transparent', fontFamily: F, fontSize: 12, fontWeight: 600, color: C.text, cursor: 'pointer', textAlign: align, width: 112, minWidth: 0 }} />
   );
 }
