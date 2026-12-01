@@ -4,7 +4,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
 import { Check, Trash2 } from 'lucide-react';
-import { Btn, Card, C, FormRow, TH, TD } from '../Common';
+import { StatStrip, Btn, Card, C, FormRow, TH, TD } from '../Common';
 import { fmtDate, getHalfMonthSnapshotDates, computeBaselineProgress } from '../../utils';
 import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Project, ProjectProgressSnapshot } from '../../types';
@@ -381,9 +381,8 @@ export default function ProjectSummaryTab({ project }: Props) {
 
   return (
     <div style={{ padding: 24, background: C.bg2, minHeight: '100%', fontFamily: 'Poppins, sans-serif' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 18, alignItems: 'center', padding: 18, borderRadius: 18, background: '#EFF6FF' }}>
-        <h3 style={{ margin: 0, fontSize: 16, color: C.text }}>Project Summary</h3>
-        <span style={{ color: C.text2, fontSize: 13 }}>15-day baseline progress with actual tracking and snapshot persistence.</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10, alignItems: 'center', padding: '8px 12px', borderRadius: 12, background: '#EFF6FF' }}>
+        <h3 title="15-day baseline progress with actual tracking and snapshot persistence." style={{ margin: 0, fontSize: 14, color: C.text }}>Project Summary</h3>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Btn variant="outline" onClick={refreshBaseline} small disabled={refreshing || savingSnapshot !== null}>
             {refreshing ? 'Recalculating…' : 'Recalculate baseline'}
@@ -403,41 +402,16 @@ export default function ProjectSummaryTab({ project }: Props) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
-        <Card style={{ padding: 18 }}>
-          <div style={{ fontSize: 13, color: C.text2, marginBottom: 10 }}>Baseline snapshots</div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 160 }}>
-              <div style={{ color: C.text3, fontSize: 11 }}>Snapshots</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: C.text }}>{rows.length}</div>
-            </div>
-            <div style={{ flex: 1, minWidth: 160 }}>
-              <div style={{ color: C.text3, fontSize: 11 }}>Most recent baseline</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: C.primary }}>{rows[rows.length - 1]?.baselinePercent ?? 0}%</div>
-            </div>
-          </div>
-        </Card>
-        <Card style={{ padding: 18 }}>
-          <div style={{ fontSize: 13, color: C.text2, marginBottom: 10 }}>Latest actual progress</div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 160 }}>
-              <div style={{ color: C.text3, fontSize: 11 }}>Last actual</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: C.green }}>{rows[rows.length - 1]?.actualPercent ?? 0}%</div>
-            </div>
-            <div style={{ flex: 1, minWidth: 160 }}>
-              <div style={{ color: C.text3, fontSize: 11 }}>Changes pending</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: C.primary }}>{rows.filter((r) => r.dirty).length}</div>
-            </div>
-          </div>
-        </Card>
-      </div>
+      <StatStrip items={[
+        { label: 'Snapshots',            value: rows.length,                                      color: C.text },
+        { label: 'Most recent baseline', value: `${rows[rows.length - 1]?.baselinePercent ?? 0}%`, color: C.primary },
+        { label: 'Last actual',          value: `${rows[rows.length - 1]?.actualPercent ?? 0}%`,   color: C.green },
+        { label: 'Changes pending',      value: rows.filter((r) => r.dirty).length,                color: C.primary },
+      ]} />
 
-      <Card style={{ padding: 18, marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
-          <div>
-            <div style={{ fontSize: 13, color: C.text2 }}>Progress graph</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Baseline vs Actual</div>
-          </div>
+      <Card style={{ padding: 14, marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 8 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Baseline vs Actual</div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: C.text2 }}>
               <span style={{ width: 12, height: 12, borderRadius: 999, background: C.primary, display: 'inline-block' }} /> Baseline

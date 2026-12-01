@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import ExternalFields from './ExternalFields';
 import { fmtDate, PROCESS_STATUS_STYLE, todayISO } from '../../utils';
 import type { Issue } from '../../types';
@@ -55,19 +55,11 @@ export default function IssuesTab({ projectId }: Props) {
   return (
     <div style={{ padding: 24 }}>
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 18 }}>
-        {[
-          { label: 'Total Issues', value: issues.length,                                       color: C.primary, bg: C.primaryBg, icon: '🔴' },
-          { label: 'Open',         value: openCount,                                            color: openCount > 0 ? C.red : C.green, bg: openCount > 0 ? C.redBg : C.greenBg, icon: '⚠️' },
-          { label: 'Resolved',     value: issues.filter(i => i.status === 'Resolved').length,  color: C.green, bg: C.greenBg, icon: '✅' },
-        ].map(s => (
-          <Card key={s.label} style={{ padding: '14px 18px' }}>
-            <div style={{ fontSize: 20, marginBottom: 4 }}>{s.icon}</div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: s.color }}>{s.value}</div>
-            <div style={{ fontSize: 11, color: C.text2, marginTop: 2 }}>{s.label}</div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip items={[
+        { label: 'Total Issues', value: issues.length,                                      color: C.primary, icon: '🔴' },
+        { label: 'Open',         value: openCount,                                           color: openCount > 0 ? C.red : C.green, icon: '⚠️' },
+        { label: 'Resolved',     value: issues.filter(i => i.status === 'Resolved').length, color: C.green, icon: '✅' },
+      ]} />
 
       {/* Toolbar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>

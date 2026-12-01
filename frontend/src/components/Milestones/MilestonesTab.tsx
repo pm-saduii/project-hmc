@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, ProgressBar, C, TH, TD, MILESTONE_STATUS } from '../Common';
+import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, ProgressBar, C, TH, TD, MILESTONE_STATUS } from '../Common';
 import { compareWbs, fmtDate, fmtMoney, isoToDmy, dmyToIso } from '../../utils';
 import type { Milestone } from '../../types';
 
@@ -110,40 +110,27 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
   return (
     <div style={{ padding: isMobile ? 16 : 24, width: '100%', margin: '0 auto' }}>
       {/* Summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 18 }}>
-        {[
-          { label: 'Total Contract', value: `฿${fmtMoney(total)}`,             color: C.primary, bg: C.primaryBg, icon: '💰' },
-          { label: 'Paid',           value: `฿${fmtMoney(paid)}`,              color: C.green,   bg: C.greenBg,   icon: '✅' },
-          { label: 'Billed',         value: `฿${fmtMoney(billed)}`,            color: C.blue,    bg: C.blueBg,    icon: '📄' },
-          { label: 'Remaining',      value: `฿${fmtMoney(total-paid-billed)}`, color: C.amber,   bg: C.amberBg,   icon: '⏳' },
-        ].map(s => (
-          <Card key={s.label} style={{ padding: '14px 18px' }}>
-            <div style={{ fontSize: 20, marginBottom: 5 }}>{s.icon}</div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: s.color }}>{s.value}</div>
-            <div style={{ fontSize: 11, color: C.text2, marginTop: 2 }}>{s.label}</div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip items={[
+        { label: 'Total Contract', value: `฿${fmtMoney(total)}`,             color: C.primary, icon: '💰' },
+        { label: 'Paid',           value: `฿${fmtMoney(paid)}`,              color: C.green,   icon: '✅' },
+        { label: 'Billed',         value: `฿${fmtMoney(billed)}`,            color: C.blue,    icon: '📄' },
+        { label: 'Remaining',      value: `฿${fmtMoney(total-paid-billed)}`, color: C.amber,   icon: '⏳' },
+      ]} />
 
-      {/* Payment progress */}
-      <Card style={{ padding: 16, marginBottom: 18 }}>
-        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', fontSize: 13, gap: 10, marginBottom: 8 }}>
-          <span style={{ fontWeight: 600, color: C.text }}>Payment Progress</span>
-          <span style={{ color: C.text2 }}>{total > 0 ? Math.round((paid / total) * 100) : 0}% Collected</span>
-        </div>
-        <div style={{ display: 'flex', height: 12, borderRadius: 6, overflow: 'hidden', background: C.bg2 }}>
+      {/* Payment progress — one compact line: label · bar · legend · % */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: isMobile ? 'wrap' : 'nowrap', marginBottom: 14, fontSize: 11 }}>
+        <span style={{ fontWeight: 600, color: C.text2, whiteSpace: 'nowrap' }}>Payment Progress</span>
+        <div style={{ flex: 1, minWidth: 80, display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: C.bg2 }}>
           <div style={{ width: `${total > 0 ? (paid   / total) * 100 : 0}%`, background: C.green, transition: 'width 0.4s' }} />
           <div style={{ width: `${total > 0 ? (billed / total) * 100 : 0}%`, background: C.blue,  transition: 'width 0.4s' }} />
         </div>
-        <div style={{ display: 'flex', gap: 16, marginTop: 8, fontSize: 11 }}>
-          {[{ c: C.green, l: 'Paid' }, { c: C.blue, l: 'Billed' }, { c: C.bg2, l: 'Pending' }].map(x => (
-            <div key={x.l} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <div style={{ width: 10, height: 10, borderRadius: 2, background: x.c, border: `1px solid ${C.border}` }} />
-              <span style={{ color: C.text2 }}>{x.l}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+        {[{ c: C.green, l: 'Paid' }, { c: C.blue, l: 'Billed' }, { c: C.bg2, l: 'Pending' }].map(x => (
+          <span key={x.l} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', color: C.text2 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 2, background: x.c, border: `1px solid ${C.border}` }} />{x.l}
+          </span>
+        ))}
+        <span style={{ fontWeight: 700, color: C.text, whiteSpace: 'nowrap' }}>{total > 0 ? Math.round((paid / total) * 100) : 0}% Collected</span>
+      </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14, flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 10 : 0, alignItems: isMobile ? 'stretch' : 'center' }}>
         {extraActions}

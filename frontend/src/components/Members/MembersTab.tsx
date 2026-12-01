@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, RefreshCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { Card, Btn, Badge, Avatar, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Badge, Avatar, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import { roleColor } from '../../utils';
 import { imageFileToPng } from '../../utils/imagePng';
 import type { Member, Profile, UserRole } from '../../types';
@@ -214,18 +214,10 @@ export default function MembersTab({ projectId, extraActions }: Props) {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, marginBottom: 20 }}>
-        {[
-          { label: 'Internal Team', count: internal.length, icon: '👥', bg: C.primaryBg, color: C.primary },
-          { label: 'Client Members', count: client.length, icon: '🏢', bg: C.amberBg, color: C.amber },
-        ].map(s => (
-          <Card key={s.label} style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ fontSize: 24 }}>{s.icon}</div>
-            <div><div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.count}</div>
-              <div style={{ fontSize: 13, color: C.text2 }}>{s.label}</div></div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip items={[
+        { label: 'Internal Team',  value: internal.length, color: C.primary, icon: '👥' },
+        { label: 'Client Members', value: client.length,   color: C.amber,   icon: '🏢' },
+      ]} />
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div style={{ display: 'flex', gap: 6 }}>

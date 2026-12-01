@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
-import { Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
 import { fmtMoney, fmtMonth } from '../../utils';
 import type { Effort } from '../../types';
 import { STANDARD_LINES, reportedEfforts, standardLineOf } from '../../utils/budgetControl';
@@ -221,31 +221,23 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   return (
     <div style={{ padding: 24 }}>
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4,1fr)', gap: 12, marginBottom: 18 }}>
-        {[
-          { label: 'Budget Amount', value: `฿${fmtMoney(displayBudgetAmt)}`, color: C.primary, bg: C.primaryBg,                 icon: '💼' },
-          { label: 'Budget Manday', value: `${tBudMD} MD`,            color: C.blue,    bg: C.blueBg,                    icon: '📅' },
-          { label: 'Used Manday',   value: `${tUsedMD} MD`,           color: C.amber,   bg: C.amberBg,                   icon: '⚡' },
-          { label: 'Remaining',     value: `${tRem} MD`,              color: tRem < 0 ? C.red : C.green, bg: tRem < 0 ? C.redBg : C.greenBg, icon: tRem < 0 ? '⚠️' : '✅' },
-        ].map(s => (
-          <Card key={s.label} style={{ padding: '14px 18px' }}>
-            <div style={{ fontSize: 20, marginBottom: 5 }}>{s.icon}</div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: s.color }}>{s.value}</div>
-            <div style={{ fontSize: 11, color: C.text2, marginTop: 2 }}>{s.label}</div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip items={[
+        { label: 'Budget Amount', value: `฿${fmtMoney(displayBudgetAmt)}`, color: C.primary, icon: '💼' },
+        { label: 'Budget Manday', value: `${tBudMD} MD`,  color: C.blue,  icon: '📅' },
+        { label: 'Used Manday',   value: `${tUsedMD} MD`, color: C.amber, icon: '⚡' },
+        { label: 'Remaining',     value: `${tRem} MD`,    color: tRem < 0 ? C.red : C.green, icon: tRem < 0 ? '⚠️' : '✅' },
+      ]} />
 
-      {/* Utilization bar */}
-      <Card style={{ padding: 16, marginBottom: 18 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>Manday Utilization</span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: pct > 90 ? C.red : pct > 70 ? C.amber : C.primary }}>
-            {pct}% — {tUsedMD} / {tBudMD} MD
-          </span>
+      {/* Utilization bar — one compact line */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, fontSize: 11 }}>
+        <span style={{ fontWeight: 600, color: C.text2, whiteSpace: 'nowrap' }}>Manday Utilization</span>
+        <div style={{ flex: 1, minWidth: 80 }}>
+          <ProgressBar value={pct} color={pct > 90 ? C.red : pct > 70 ? C.amber : C.primary} height={6} />
         </div>
-        <ProgressBar value={pct} color={pct > 90 ? C.red : pct > 70 ? C.amber : C.primary} height={10} />
-      </Card>
+        <span style={{ fontWeight: 700, whiteSpace: 'nowrap', color: pct > 90 ? C.red : pct > 70 ? C.amber : C.primary }}>
+          {pct}% — {tUsedMD} / {tBudMD} MD
+        </span>
+      </div>
 
       <div style={{ marginBottom: 24 }}>
         <BudgetLinesSection

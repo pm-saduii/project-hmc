@@ -161,6 +161,21 @@ export const Select: React.FC<{
   </select>
 );
 
+export interface StatItem { label: string; value: React.ReactNode; color: string; icon?: React.ReactNode }
+
+/** Compact one-line summary chips (icon · value · label) used at the top of project tabs. */
+export const StatStrip: React.FC<{ items: StatItem[]; style?: React.CSSProperties }> = ({ items, style }) => (
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12, ...style }}>
+    {items.map((s) => (
+      <div key={s.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: C.white, border: `1px solid ${C.border}`, borderRadius: 10, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>
+        {s.icon != null && <span aria-hidden="true" style={{ fontSize: 13, lineHeight: 1 }}>{s.icon}</span>}
+        <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
+        <span style={{ fontSize: 11, color: C.text2 }}>{s.label}</span>
+      </div>
+    ))}
+  </div>
+);
+
 export const Badge: React.FC<{ children: React.ReactNode; bg: string; color: string }> = ({ children, bg, color }) => (
   <span style={{ background: bg, color, fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 20, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>
     {children}

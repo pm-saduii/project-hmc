@@ -4,7 +4,7 @@ import CrFormModal from '../Documents/CrFormModal';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import { fmtDate, fmtMoney, PROCESS_STATUS_STYLE, todayISO } from '../../utils';
 import type { ChangeRequest, CRItem } from '../../types';
 
@@ -59,19 +59,11 @@ export default function ChangeRequestTab({ projectId }: Props) {
   return (
     <div style={{ padding: 24 }}>
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 12, marginBottom: 18 }}>
-        {[
-          { label: 'Total CRs',       value: changeRequests.length, color: C.primary, bg: C.primaryBg, icon: '📝' },
-          { label: 'Total Manday',    value: `${totalMD} MD`,       color: C.amber,   bg: C.amberBg,   icon: '⚡' },
-          { label: 'Open / Pending',  value: openCount,              color: openCount > 0 ? C.red : C.green, bg: openCount > 0 ? C.redBg : C.greenBg, icon: '🔄' },
-        ].map(s => (
-          <Card key={s.label} style={{ padding: '14px 18px' }}>
-            <div style={{ fontSize: 20, marginBottom: 4 }}>{s.icon}</div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: s.color }}>{s.value}</div>
-            <div style={{ fontSize: 11, color: C.text2, marginTop: 2 }}>{s.label}</div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip items={[
+        { label: 'Total CRs',      value: changeRequests.length, color: C.primary, icon: '📝' },
+        { label: 'Total Manday',   value: `${totalMD} MD`,       color: C.amber,   icon: '⚡' },
+        { label: 'Open / Pending', value: openCount,             color: openCount > 0 ? C.red : C.green, icon: '🔄' },
+      ]} />
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
         <Btn onClick={() => setModal({})} small><Plus size={14} /> Add CR</Btn>
