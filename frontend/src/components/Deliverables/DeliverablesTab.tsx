@@ -223,9 +223,16 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                                   {statusesFor(d).map((s) => <option key={s} value={s}>{STATUS_INFO[s].label}</option>)}
                                 </select>
                               ) : <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: info.bg, color: info.fg }}>{info.label}</span>}
+                              {taskOf(d) && status !== 'not_required' && (
+                                <span style={{ display: 'block', fontSize: 11, color: C.text3, marginTop: 2 }}
+                                  title="Follows the linked task: 0% Planned · 1–99% Draft · Done Final / Signed. Client review and Not required are kept.">
+                                  auto from task
+                                </span>
+                              )}
                             </td>
                             <td style={cell}>
-                              <TaskCell task={taskOf(d)} tasks={tasks} editable={canWrite} label={d.name} onChange={(taskId) => void save(d, { taskId })} />
+                              {/* Linking sets the status from the task (database trigger): reload to show it. */}
+                              <TaskCell task={taskOf(d)} tasks={tasks} editable={canWrite} label={d.name} onChange={(taskId) => void save(d, { taskId }).then((ok) => { if (ok) void load(); })} />
                             </td>
                             <td style={cell}>
                               {taskOf(d)?.endDate
