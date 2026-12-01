@@ -4,7 +4,7 @@
  * from the project's tasks, milestones, issues and risks, so the HTML, PDF and PowerPoint look like the company sample.
  */
 import { addMonths, endOfMonth, format, isValid, parseISO, startOfMonth } from 'date-fns';
-import { projectHealth } from './projectHealth';
+import { HEALTH_LOOK, healthLevel, projectHealth } from './projectHealth';
 import { computeBaselineProgress } from './index';
 import { internalTaskIds, type Issue, type Member, type Milestone, type Project, type ProjectProgressSnapshot, type Risk, type Task } from '../types';
 import type { StatusReport } from '../services/statusReports';
@@ -194,7 +194,7 @@ export function buildRaw(input: ExternalInput) {
     'Current Project Phase': input.phaseName || '',
     'Go-Live Date': project.endDate || '',
     'Assessment Rationale': record?.rationale || '',
-    'Overall Status Override': record?.overallStatus || '',
+    'Overall Status Override': '', // overall status always follows project health
     'Client Logo URL': project.logo && project.logo.startsWith('data:image/') ? project.logo : '',
   };
   return { raw: { kv, phases, milestones: [...structural, ...keyMs], activities, highlights, issues: issueRows, billing: [], warnings: [], format: 'plan', kickoff: null }, rd, rdDate };
@@ -207,9 +207,10 @@ export function computeModel(psr: PsrApi, input: ExternalInput): PsrModel {
   // Overall progress = the project's progress used everywhere else (Dashboard, One Page)
   const health = projectHealth(input.tasks, format(rdDate, 'yyyy-MM-dd'));
   const ov = health.actual / 100; const pl = health.planned / 100;
-  const auto: Rag = ov >= 1 ? 'Completed' : pl - ov > 2 * TOL ? 'Delayed' : pl - ov > TOL ? 'At Risk' : ov === 0 ? 'Not Started' : 'On Track';
-  const override = String(input.record?.overallStatus || '');
-  Object.assign(M.P, { overall: ov, overallPlanned: pl, overallAuto: auto, overallStatus: (STATUS as readonly string[]).includes(override) ? override : auto,
+  // Overall status = project health (same rule and words as the Project page and One Page); no manual override.
+  const auto = HEALTH_LOOK[healthLevel(health, input.project.startDate, format(rdDate, 'yyyy-MM-dd'))].label as Rag | 'Plan N/A';
+  const overall: Rag = auto === 'Plan N/A' ? 'On Track' : auto;
+  Object.assign(M.P, { overall: ov, overallPlanned: pl, overallAuto: overall, overallStatus: overall,
     projectSummary: lines(String(input.record?.projectSummary || '')), ...splitSummary(String(input.record?.projectSummary || '')) });
   // Key milestones: progress from the linked task (or billed/paid = done)
   M.milestones.forEach((m) => {

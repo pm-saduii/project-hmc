@@ -7,8 +7,7 @@ import type { MonthlyReport, ReportStatus } from '../../types';
 import { AREAS, STATUS_LOOK, statusReason, type AreaKey } from './MonthlyReportView';
 
 const F = 'Poppins, sans-serif';
-/** Overall and schedule can be any of the five; budget, scope and payment are only on track / at risk / delayed. */
-const ALL: ReportStatus[] = ['completed', 'on_track', 'at_risk', 'off_track', 'not_started'];
+/** Overall and schedule come from project health (read-only); budget, scope and payment are on track / at risk / delayed. */
 const AREA_ONLY: ReportStatus[] = ['on_track', 'at_risk', 'off_track'];
 
 export interface ReportDraft {
@@ -25,8 +24,9 @@ export function draftFrom(record: MonthlyReport | null): ReportDraft {
   return {
     summary: record?.summary || '',
     decisions: record?.decisions || '',
-    overallStatus: record?.overallStatus ?? null,
-    scheduleStatus: record?.scheduleStatus ?? null,
+    // Overall and Schedule follow project health; a value saved earlier is cleared on the next save.
+    overallStatus: null,
+    scheduleStatus: null,
     budgetStatus: record?.budgetStatus ?? null,
     scopeStatus: record?.scopeStatus ?? null,
     paymentStatus: record?.paymentStatus ?? null,
@@ -72,6 +72,21 @@ export default function MonthlyReportEditor({ data, record, previousSummary, bus
     const field = fieldOf(key);
     const suggested = data.suggested[key];
     const chosen = (draft[field] as ReportStatus | null) ?? suggested;
+    if (key === 'overall' || key === 'schedule') {
+      // Read-only: the same status as the Project page and the External report.
+      const look = STATUS_LOOK[suggested];
+      return (
+        <div key={key} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 12px', background: '#F8FAFC' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>{label}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: look.bg, color: look.fg }}>
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: look.dot }} />{look.label}
+            </span>
+          </div>
+          <div style={{ fontSize: 11, color: C.text3, marginTop: 6 }}>From project health{reason ? ` · ${reason}` : ''} — same as the Project page and the External report.</div>
+        </div>
+      );
+    }
     return (
       <div key={key} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
@@ -79,7 +94,7 @@ export default function MonthlyReportEditor({ data, record, previousSummary, bus
           <span style={{ fontSize: 11, color: C.text3 }}>Suggested: {STATUS_LOOK[suggested].label}</span>
         </div>
         <div role="radiogroup" aria-label={`${label} status`} style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-          {(key === 'overall' || key === 'schedule' ? ALL : AREA_ONLY).map((option) => {
+          {AREA_ONLY.map((option) => {
             const look = STATUS_LOOK[option];
             const on = chosen === option;
             return (
@@ -126,8 +141,8 @@ export default function MonthlyReportEditor({ data, record, previousSummary, bus
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600 }}>Status <span style={{ fontWeight: 400, color: C.text3 }}>· suggested from the numbers; pick another to override</span></span>
-          {picker('overall', 'Overall', '')}
+          <span style={{ fontSize: 13, fontWeight: 600 }}>Status <span style={{ fontWeight: 400, color: C.text3 }}>· Overall = project health; the other areas are for information and can be changed</span></span>
+          {picker('overall', 'Overall', statusReason(data, 'schedule'))}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
             {AREAS.map((a) => picker(a.key, a.label, statusReason(data, a.key)))}
           </div>

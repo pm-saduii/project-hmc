@@ -267,7 +267,7 @@ function EditReport({ record, period, busy, suggestion, onClose, onSave }: { rec
   // Saved text wins; a field never saved (empty) starts from the auto text.
   const initial = (k: TextKey) => (record?.[k]?.trim() ? record[k] || '' : suggestion?.[k] || '');
   const [f, setF] = React.useState<StatusReportPatch>({
-    reportDate: record?.reportDate || '', overallStatus: record?.overallStatus || '', rationale: initial('rationale'),
+    reportDate: record?.reportDate || '', overallStatus: '', rationale: initial('rationale'), // overall status follows project health
     accomplishments: initial('accomplishments'), nextSteps: initial('nextSteps'), projectSummary: initial('projectSummary'),
   });
   const [auto, setAuto] = React.useState<Record<TextKey, boolean>>(() => ({
@@ -294,11 +294,9 @@ function EditReport({ record, period, busy, suggestion, onClose, onSave }: { rec
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <label style={fieldLabel}>Report date<input type="date" value={f.reportDate || ''} onChange={(e) => set('reportDate', e.target.value)} style={input} />
           <span style={hint}>Empty = end of the half-month (today while it runs).</span></label>
-        <label style={fieldLabel}>Overall status
-          <select value={f.overallStatus || ''} onChange={(e) => set('overallStatus', e.target.value)} style={{ ...input, padding: '0 10px' }}>
-            <option value="">Automatic (from progress vs plan)</option>
-            {['On Track', 'At Risk', 'Delayed', 'Completed', 'Not Started'].map((s) => <option key={s} value={s}>{s}</option>)}
-          </select></label>
+        <div style={fieldLabel}>Overall status
+          <div style={{ ...input, display: 'flex', alignItems: 'center', background: '#F8FAFC', color: C.text2 }}>From project health</div>
+          <span style={hint}>Same status as the Project page and One Page.</span></div>
       </div>
       <label style={fieldLabel}>{head('projectSummary', 'Project summary')}<textarea rows={9} value={f.projectSummary || ''} onChange={(e) => set('projectSummary', e.target.value)} style={area}
           placeholder={'Part 1 · Executive summary (3–5 sentences): status, progress vs plan, key achievements, current work, dependencies/risks, next focus\n\nPart 2 · Key highlights & attention required, one per line:\nAchieved: …\nIn progress: …\nAttention required: …'} />

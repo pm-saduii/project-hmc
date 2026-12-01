@@ -4,7 +4,7 @@
  */
 import { addDays, differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import { internalTaskIds, type ChangeRequest, type Issue, type Member, type Milestone, type Project, type Risk, type Task } from '../types';
-import { projectHealth } from './projectHealth';
+import { HEALTH_LOOK, healthLevel, projectHealth } from './projectHealth';
 import type PptxGenJSType from 'pptxgenjs';
 
 type Slide = ReturnType<PptxGenJSType['addSlide']>;
@@ -13,8 +13,6 @@ const NAVY = '13284C';
 const INK = '14233A';
 const MUTED = '5B6B82';
 const LINE = 'DBE3EE';
-const STATUS_COLOR: Record<string, string> = { 'On Track': '2E9E6B', Delay: 'E0A100', Stoper: 'D64545', 'Plan N/A': '94A3B8' };
-const STATUS_TEXT: Record<string, string> = { 'On Track': 'On track', Delay: 'At risk', Stoper: 'Off track', 'Plan N/A': 'No plan' };
 
 const toDate = (v?: string | null) => { if (!v) return null; const d = parseISO(v); return isValid(d) ? d : null; };
 const fd = (v?: string | null) => { const d = toDate(v); return d ? format(d, 'dd/MM/yyyy') : '—'; };
@@ -34,6 +32,7 @@ export async function downloadWeeklyStatus(input: StatusInput) {
   const weekStart = addDays(asOf, -6);
   const horizon = addDays(asOf, 14);
   const health = projectHealth(tasks);
+  const look = HEALTH_LOOK[healthLevel(health, project.startDate)]; // same status as the Project page / One Page
   const parents = new Set(tasks.map((t) => t.parentId).filter(Boolean));
   const hidden = internalTaskIds(tasks);   // internal tasks never reach the customer
   const leaves = tasks.filter((t) => !parents.has(t.id) && !hidden.has(t.id));
@@ -89,8 +88,8 @@ export async function downloadWeeklyStatus(input: StatusInput) {
   const s2 = pres.addSlide();
   heading(s2, 'Status summary', format(asOf, 'dd/MM/yyyy'));
   const kpis: [string, string, string, string][] = [
-    ['Progress', `${health.actual}%`, `Plan ${health.planned}%`, STATUS_COLOR[health.status] || NAVY],
-    ['Schedule', STATUS_TEXT[health.status] || health.status, health.planned > health.actual ? `${health.planned - health.actual} pts behind plan` : 'On or ahead of plan', STATUS_COLOR[health.status] || NAVY],
+    ['Progress', `${health.actual}%`, `Plan ${health.planned}%`, look.dot.replace('#', '').toUpperCase()],
+    ['Schedule', look.label, health.planned > health.actual ? `${health.planned - health.actual} pts behind plan` : 'On or ahead of plan', look.dot.replace('#', '').toUpperCase()],
     ['Go-live', goLive ? format(goLive, 'dd/MM/yyyy') : '—', daysToGoLive == null ? '' : daysToGoLive >= 0 ? `${daysToGoLive} days to go` : 'Past plan end', NAVY],
     ['Open items', `${openIssues.length} issue${openIssues.length === 1 ? '' : 's'} · ${openRisks.length} risk${openRisks.length === 1 ? '' : 's'}`, `${overdue.length} overdue task${overdue.length === 1 ? '' : 's'}`, overdue.length ? 'D64545' : NAVY],
   ];

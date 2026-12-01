@@ -8,7 +8,7 @@ import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { issueApi, memberApi, riskApi } from '../../services/api';
 import { C, ProgressBar } from '../Common';
 import { fmtDate, fmtMoney } from '../../utils';
-import { isClosedStatus, isHyperCareStatus, projectHealth, type ProjectHealth } from '../../utils/projectHealth';
+import { HEALTH_LOOK, healthLevel, isClosedStatus, isHyperCareStatus, projectHealth, type ProjectHealth } from '../../utils/projectHealth';
 import { isMyTask, myIdentityNames } from '../../utils/myTasks';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Issue, Member, Milestone, Project, Risk, Task } from '../../types';
@@ -253,7 +253,6 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       {attention.length === 0 ? empty('All projects are on track. Nothing overdue.') : (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {attention.slice(0, 8).map((r) => {
-            const hs = HEALTH_STYLE[r.health.status];
             const id = r.project.id;
             return (
               <div key={id} role="link" tabIndex={0} onClick={() => navigate(projectPath(id))}
@@ -280,7 +279,9 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
                   {r.finished ? (
                     <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.bg2, color: C.text2 }}>Finished · {statusLabel(r.project)}</span>
                   ) : <>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: hs.bg, color: hs.color }}>{r.health.status}</span>
+                    {(() => { const look = HEALTH_LOOK[healthLevel(r.health, r.project.startDate)]; return (
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: look.bg, color: look.fg }}>{look.label}</span>
+                    ); })()}
                     <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{r.health.actual}% of {r.health.planned}% planned</div>
                   </>}
                 </div>
@@ -304,9 +305,10 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       {chartRows.length === 0 ? empty('No active projects.') : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {chartRows.map((r) => {
-            const hs = HEALTH_STYLE[r.health.status];
+            const look = HEALTH_LOOK[healthLevel(r.health, r.project.startDate)];
+            const hs = { color: look.dot };
             return (
-              <Link key={r.project.id} to={projectPath(r.project.id)} title={`${r.project.name}: ${r.health.actual}% actual, ${r.health.planned}% planned (${statusLabel(r.project)})`}
+              <Link key={r.project.id} to={projectPath(r.project.id)} title={`${r.project.name}: ${look.label} · ${r.health.actual}% actual, ${r.health.planned}% planned (${statusLabel(r.project)})`}
                 style={{ display: 'grid', gridTemplateColumns: isMobile ? '130px 1fr 64px' : 'minmax(110px, 160px) 1fr 76px', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {r.project.code || r.project.name}{r.project.customerAbbreviation ? ` (${r.project.customerAbbreviation})` : ''}

@@ -6,15 +6,17 @@ import { periodLabel, shiftPeriod, type MonthlyReportData } from '../../utils/mo
 import type { MonthlyReport, ReportStatus } from '../../types';
 import { MethodologyStages, PhaseTimeline, ProgressOverview } from './ReportSections';
 import { splitSummary } from '../../utils/externalStatus';
+import { HEALTH_LOOK } from '../../utils/projectHealth';
 
 const F = 'Poppins, sans-serif';
 
+// Same words and colours as the Project page (utils/projectHealth).
 export const STATUS_LOOK: Record<ReportStatus, { label: string; bg: string; fg: string; dot: string }> = {
-  completed: { label: 'Completed', bg: '#DBE7FB', fg: '#1E4FA8', dot: '#2f6fde' },
-  on_track: { label: 'On Track', bg: '#D6F0E3', fg: '#1F7A51', dot: '#2e9e6b' },
-  at_risk: { label: 'At Risk', bg: '#FBF0CC', fg: '#8A6400', dot: '#e0a100' },
-  off_track: { label: 'Delayed', bg: '#F8DADA', fg: '#B02E2E', dot: '#d64545' },
-  not_started: { label: 'Not Started', bg: '#E6EBF2', fg: '#475569', dot: '#94a3b8' },
+  completed: HEALTH_LOOK.completed,
+  on_track: HEALTH_LOOK.on_track,
+  at_risk: HEALTH_LOOK.at_risk,
+  off_track: HEALTH_LOOK.off_track,
+  not_started: HEALTH_LOOK.not_started,
 };
 
 export type AreaKey = 'schedule' | 'budget' | 'scope' | 'payment';
@@ -25,10 +27,15 @@ export const AREAS: { key: AreaKey; label: string; field: keyof MonthlyReport }[
   { key: 'payment', label: 'Payment', field: 'paymentStatus' },
 ];
 
-/** Status the report shows: the PM's choice, else the suggestion from the numbers. */
+/**
+ * Status the report shows. Overall and Schedule always follow project health (no override);
+ * a published report keeps the values stored when it was published. Other areas: the PM's choice, else the suggestion.
+ */
 export function effectiveStatus(record: MonthlyReport | null, data: MonthlyReportData, key: AreaKey | 'overall'): ReportStatus {
   const field = key === 'overall' ? 'overallStatus' : AREAS.find((a) => a.key === key)!.field;
-  return ((record?.[field] as ReportStatus | null) ?? data.suggested[key]);
+  const stored = record?.[field] as ReportStatus | null | undefined;
+  if (key === 'overall' || key === 'schedule') return (record?.state === 'published' && stored) || data.suggested[key];
+  return stored ?? data.suggested[key];
 }
 
 /** One line on why the numbers suggest a status. */

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Copy, Download, Home, Plus, Save, Trash2 } f
 import toast from 'react-hot-toast';
 import { Badge, Tabs, C, PROJECT_STATUS, ProgressBar, Btn, Modal, FormRow, Select, Input } from '../Common';
 import { fmtDate } from '../../utils';
-import { projectHealth } from '../../utils/projectHealth';
+import { HEALTH_LOOK, healthLevel, projectHealth } from '../../utils/projectHealth';
 import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Project } from '../../types';
 import ProjectModal from './ProjectModal';
@@ -624,22 +624,13 @@ export default function ProjectDetail({ project }: Props) {
   const statusCode = masterCodes.find((code) => code.codeType === 'project_status' && code.active && code.codeValue === project.status);
   const s = statusCode ? { bg: statusCode.bgColor, color: statusCode.textColor, label: statusCode.label } : { bg: C.bg2, color: C.text, label: project.status || 'Unknown' };
   const projectTasks = tasks.filter((t) => t.projectId === project.id);
-  const { actual: overallProgress, planned: plannedPercent, status: scheduleStatus } = projectHealth(projectTasks);
-  const scheduleColor = scheduleStatus === 'Stoper'
-    ? C.red
-    : scheduleStatus === 'Delay'
-      ? C.amber
-      : scheduleStatus === 'Plan N/A'
-        ? C.text3
-        : C.green;
-  const scheduleBg = scheduleStatus === 'Stoper'
-    ? C.redBg
-    : scheduleStatus === 'Delay'
-      ? C.amberBg
-      : scheduleStatus === 'Plan N/A'
-        ? C.bg2
-        : C.greenBg;
-  const scheduleLabel = scheduleStatus === 'Plan N/A' ? 'Plan N/A' : `Project Health : ${scheduleStatus}`;
+  const health = projectHealth(projectTasks);
+  const { actual: overallProgress, planned: plannedPercent } = health;
+  // Same status, words and colours as One Page and the External report.
+  const healthLook = HEALTH_LOOK[healthLevel(health, project.startDate)];
+  const scheduleColor = healthLook.fg;
+  const scheduleBg = healthLook.bg;
+  const scheduleLabel = `Project Health : ${healthLook.label}`;
 
   const copyTabLabel: Record<CopyScope, string> = {
     tasks: 'Task',

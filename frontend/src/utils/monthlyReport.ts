@@ -6,7 +6,7 @@
 import { addMonths, differenceInCalendarDays, endOfMonth, format, isValid, parseISO, startOfMonth } from 'date-fns';
 import type { ChangeRequest, Effort, Issue, Milestone, Project, ProjectProgressSnapshot, ReportStatus, Risk, Task } from '../types';
 import { compareWbs, fmtDate } from './index';
-import { projectHealth } from './projectHealth';
+import { healthLevel, healthToReport, projectHealth } from './projectHealth';
 import { reportedEfforts } from './budgetControl';
 
 export const REPORT_DATA_VERSION = 1;
@@ -166,9 +166,8 @@ export function buildMonthlyReport(input: ReportInputs): MonthlyReportData {
   const pendingCr = changeRequests.filter((c) => ['Submitted', 'Under Review'].includes(c.status));
 
   // ── Suggested statuses (the PM can change them) ─────────────────────────
-  const notStartedYet = health.actual === 0 && (toDate(project.startDate)?.getTime() ?? 0) > (toDate(asOf)?.getTime() ?? 0);
-  const schedule: ReportStatus = health.actual >= 100 ? 'completed' : notStartedYet ? 'not_started'
-    : health.status === 'Stoper' ? 'off_track' : health.status === 'Delay' ? 'at_risk' : 'on_track';
+  // Schedule (and Overall) = project health, the same status the Project page and the External report show.
+  const schedule: ReportStatus = healthToReport(healthLevel(health, project.startDate, asOf));
   const usedPct = budget > 0 ? (used / budget) * 100 : 0;
   const burnGap = usedPct - health.actual;
   const budgetStatus: ReportStatus = budget <= 0 ? 'on_track' : burnGap > 15 ? 'off_track' : burnGap > 5 ? 'at_risk' : 'on_track';
@@ -247,7 +246,8 @@ export function buildMonthlyReport(input: ReportInputs): MonthlyReportData {
       pending: pendingCr.length,
       delivered: changeRequests.filter((c) => c.status === 'Implemented' || c.status === 'Close').length,
     },
-    suggested: { schedule, budget: budgetStatus, scope, payment: paymentStatus, overall: worstStatus(schedule, budgetStatus, scope, paymentStatus) },
+    // Overall follows project health only; budget, scope and payment are shown for information.
+    suggested: { schedule, budget: budgetStatus, scope, payment: paymentStatus, overall: schedule },
     timeline: {
       months,
       phases: roots.map((t) => ({

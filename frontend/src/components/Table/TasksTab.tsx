@@ -13,6 +13,7 @@ import { flattenTree, hasChildren, calcDuration, fmtDate, fmtDatePdf, fmtMonth, 
 import SuggestMilestonesModal from './SuggestMilestonesModal';
 import GanttChart, { ZOOM_LEVELS } from '../Gantt/GanttChart';
 import { ensureThaiFont } from '../../utils/pdfFont';
+import { HEALTH_LOOK, healthLevel } from '../../utils/projectHealth';
 import { internalTaskIds, type Task, type ViewMode } from '../../types';
 
 interface Props {
@@ -2069,18 +2070,15 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     const todayBaseline = computeBaselineProgress(all, [todayIso]);
     const plannedPercent = todayBaseline[0]?.baselinePercent ?? 0;
     const scheduleGap = plannedPercent - overallProgress;
-    const scheduleStatus = !todayBaseline.length ? 'Plan N/A'
-      : scheduleGap > 20 ? 'Block'
-      : scheduleGap > 3 ? 'Delay'
-      : 'On Track';
-    const scheduleColor = scheduleStatus === 'Block' ? [239, 68, 68] as [number, number, number]
-      : scheduleStatus === 'Delay' ? [245, 158, 11] as [number, number, number]
-      : scheduleStatus === 'Plan N/A' ? colMuted
-      : [16, 185, 129] as [number, number, number];
-    const scheduleBg = scheduleStatus === 'Block' ? [254, 242, 242] as [number, number, number]
-      : scheduleStatus === 'Delay' ? [254, 252, 232] as [number, number, number]
-      : scheduleStatus === 'Plan N/A' ? [241, 245, 249] as [number, number, number]
-      : [240, 253, 250] as [number, number, number];
+    // Same status, words and colours as the Project page, One Page and the External report.
+    const healthLook = HEALTH_LOOK[healthLevel({
+      actual: overallProgress, planned: plannedPercent, gap: scheduleGap,
+      status: !todayBaseline.length ? 'Plan N/A' : scheduleGap > 20 ? 'Stoper' : scheduleGap > 3 ? 'Delay' : 'On Track',
+    }, activeProject?.startDate, todayIso)];
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+    const scheduleStatus = healthLook.label;
+    const scheduleColor = rgb(healthLook.fg);
+    const scheduleBg = rgb(healthLook.bg);
 
     // ── Render pages ──
     for (let pg = 0; pg < totalPages; pg++) {
