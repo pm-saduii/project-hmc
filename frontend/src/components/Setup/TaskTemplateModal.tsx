@@ -52,11 +52,21 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
   const [itemsDraft, setItemsDraft] = useState<TaskTemplateItem[]>([]);
   // Methodology names for the link column (phase of a top-level row / deliverable of a task)
   const [methodNames, setMethodNames] = useState<{ phases: Record<string, string>; deliverables: Record<string, string> }>({ phases: {}, deliverables: {} });
+  // Methodology lists for the link column: phases (top-level rows) and deliverables grouped by phase (task rows)
+  const [methodLists, setMethodLists] = useState<{ phases: { id: string; name: string }[]; deliverables: { id: string; phaseId: string; name: string }[] }>({ phases: [], deliverables: [] });
   useEffect(() => {
-    void methodologyApi.load().then((m) => setMethodNames({
-      phases: Object.fromEntries(m.phases.map((p) => [p.id, p.name])),
-      deliverables: Object.fromEntries(m.deliverables.map((d) => [d.id, d.shortName || d.name])),
-    })).catch(() => undefined);
+    void methodologyApi.load().then((m) => {
+      setMethodNames({
+        phases: Object.fromEntries(m.phases.map((p) => [p.id, p.name])),
+        deliverables: Object.fromEntries(m.deliverables.map((d) => [d.id, d.shortName || d.name])),
+      });
+      const phases = m.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder);
+      setMethodLists({
+        phases: phases.map((p) => ({ id: p.id, name: p.name })),
+        deliverables: m.deliverables.filter((d) => d.active).sort((a, b) => phases.findIndex((p) => p.id === a.phaseId) - phases.findIndex((p) => p.id === b.phaseId) || a.sortOrder - b.sortOrder)
+          .map((d) => ({ id: d.id, phaseId: d.phaseId, name: d.shortName || d.name })),
+      });
+    }).catch(() => undefined);
   }, []);
   const [itemsSavedSnapshot, setItemsSavedSnapshot] = useState('');
   const [itemsDraftId, setItemsDraftId] = useState('');
@@ -505,7 +515,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                     {/* Header */}
                     <div style={{
                       display: 'grid',
-                      gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 120px 60px 70px 56px',
+                      gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 190px 60px 70px 56px',
                       background: C.bg2,
                       height: 32,
                       borderBottom: `1px solid ${C.border}`,
@@ -529,7 +539,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                           key={item.id || `draft-${index}`}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 120px 60px 70px 56px',
+                            gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 190px 60px 70px 56px',
                             height: 36,
                             borderBottom: `1px solid ${C.border}`,
                             background: index % 2 === 1 ? C.bg2 : C.white,
@@ -549,10 +559,47 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                             <input type="checkbox" checked={item.visibility === 'internal'} disabled={!isAdmin} onChange={(e) => updateItemFlag(index, { visibility: e.target.checked ? 'internal' : 'external' })} style={{ accentColor: '#B45309' }} />
                             {item.visibility === 'internal' ? '🔒' : ''}
                           </label>
-                          <div title={item.methodologyPhaseId ? 'Phase gate links to this task' : item.deliverableId ? 'Deliverable produced by this task' : ''}
-                            style={{ display: 'flex', alignItems: 'center', padding: '0 6px', borderLeft: `1px solid ${C.border}`, fontSize: 10.5, color: item.methodologyPhaseId ? C.primary : '#047857', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {item.methodologyPhaseId ? `Phase · ${methodNames.phases[item.methodologyPhaseId] || '…'}` : item.deliverableId ? `📄 ${methodNames.deliverables[item.deliverableId] || '…'}` : ''}
-                          </div>
+                          {Number(item.level || 0) === 0 ? (
+                            // Top-level row = a methodology phase: its phase gate links to this task
+                            <select aria-label={`Methodology phase of ${item.taskName || 'row'}`} title="Methodology phase (the phase gate links to this task)"
+                              value={item.methodologyPhaseId || ''} disabled={!isAdmin}
+                              onChange={(e) => {
+                                const id = e.target.value || null;
+                                // One top-level row per phase: picking it here clears it from any other row.
+                                setItemsDraft((prev) => prev.map((x, k) => (k === index ? { ...x, methodologyPhaseId: id, deliverableId: null } : id && x.methodologyPhaseId === id ? { ...x, methodologyPhaseId: null } : x)));
+                              }}
+                              style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, padding: '0 2px', color: item.methodologyPhaseId ? C.primary : C.text3, fontWeight: item.methodologyPhaseId ? 600 : 400 }}>
+                              <option value="">— no phase —</option>
+                              {methodLists.phases.map((p) => <option key={p.id} value={p.id}>Phase · {p.name}</option>)}
+                              {item.methodologyPhaseId && !methodLists.phases.some((p) => p.id === item.methodologyPhaseId) && <option value={item.methodologyPhaseId}>{methodNames.phases[item.methodologyPhaseId] || 'Inactive phase'}</option>}
+                            </select>
+                          ) : (
+                            // Task row: the deliverable this task produces (linked to the task when the template is applied)
+                            <select aria-label={`Deliverable of ${item.taskName || 'row'}`} title="Deliverable produced by this task"
+                              value={item.deliverableId || ''} disabled={!isAdmin}
+                              onChange={(e) => {
+                                const id = e.target.value || null;
+                                // One task produces a deliverable: picking it here moves it from any other row.
+                                const other = id ? itemsDraft.find((x, k) => k !== index && x.deliverableId === id) : undefined;
+                                setItemsDraft((prev) => prev.map((x, k) => (k === index ? { ...x, deliverableId: id, methodologyPhaseId: null } : id && x.deliverableId === id ? { ...x, deliverableId: null } : x)));
+                                if (other) toast(`Moved from ${other.wbs || 'another row'} ${other.taskName}`.trim());
+                              }}
+                              style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, padding: '0 2px', color: item.deliverableId ? '#047857' : C.text3, fontWeight: item.deliverableId ? 600 : 400 }}>
+                              <option value="">— no deliverable —</option>
+                              {methodLists.phases.map((p) => {
+                                const list = methodLists.deliverables.filter((d) => d.phaseId === p.id);
+                                return list.length ? (
+                                  <optgroup key={p.id} label={p.name}>
+                                    {list.map((d) => {
+                                      const usedBy = itemsDraft.find((x, k) => k !== index && x.deliverableId === d.id);
+                                      return <option key={d.id} value={d.id}>📄 {d.name}{usedBy ? ` (used by ${usedBy.wbs || 'another row'})` : ''}</option>;
+                                    })}
+                                  </optgroup>
+                                ) : null;
+                              })}
+                              {item.deliverableId && !methodLists.deliverables.some((d) => d.id === item.deliverableId) && <option value={item.deliverableId}>{methodNames.deliverables[item.deliverableId] || 'Inactive deliverable'}</option>}
+                            </select>
+                          )}
                           <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, textAlign: 'right' }} type="number" value={item.duration || 0} onChange={(e) => updateItemField(index, 'duration', e.target.value)} />
                           <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, textAlign: 'right' }} type="number" value={item.effortManday || 0} onChange={(e) => updateItemField(index, 'effortManday', e.target.value)} />
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: `1px solid ${C.border}` }}>
