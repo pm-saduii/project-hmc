@@ -75,7 +75,7 @@ export default function MembersTab({ projectId, extraActions }: Props) {
   const accountOf = (email: string) => people.find((p) => p.email === String(email || '').trim().toLowerCase());
   const invite = async (mb: Member) => {
     try {
-      await adminUsersApi.invite(mb.email.trim().toLowerCase(), mb.name, 'member');
+      await adminUsersApi.invite(mb.email.trim().toLowerCase(), mb.name, 'member', undefined, useStore.getState().activeProject?.teamId || undefined);
       toast.success(`Invitation sent to ${mb.email}`);
       await loadPeople();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not send the invitation'); }
@@ -344,6 +344,16 @@ function AccessChip({ m }: { m: Member }) {
 
 const ACCESS_FROM_POSITION: Record<string, ProjectRole> = { 'Project Manager': 'pm', 'Project Advisor': 'advisor', 'Project Leader': 'lead' };
 
+/** A labelled field of the member dialog (module level so inputs keep focus while typing). */
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}{required && <span style={{ color: C.red, marginLeft: 2 }}>*</span>}</span>
+      {children}
+    </label>
+  );
+}
+
 function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>; people: { email: string; name: string; active: boolean }[]; onClose: () => void; onSave: (f: Partial<Member>) => void }) {
   const [form, setForm] = useState<Partial<Member>>({ name: '', thaiName: '', nickname: '', role: '', position: '', email: '', tel: '', ext: '', type: 'internal', notes: '', ...data });
   const up = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
@@ -352,87 +362,106 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
     if (!file) return;
     try { up('signature', await imageFileToPng(file, 600, 200)); } catch { toast.error('That image could not be read'); }
   };
+  const internal = form.type !== 'client';
+  const section: React.CSSProperties = { border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 };
+  const head: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: C.text };
+  const row2: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 };
   return (
-    <Modal title={form.id ? 'Edit Member' : 'Add Member'} onClose={onClose} width={520}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        {!form.id && form.type !== 'client' && people.length > 0 && (
-          <div style={{ gridColumn: '1 / -1' }}>
-            <FormRow label="Pick a person (people who can sign in)">
+    <Modal title={form.id ? 'Edit Member' : 'Add Member'} onClose={onClose} width={960}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16, alignItems: 'start' }}>
+        {/* Left: who */}
+        <div style={section}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <span style={head}>Person</span>
+            <span role="radiogroup" aria-label="Type" style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden' }}>
+              {([['internal', 'Internal team'], ['client', 'Client']] as const).map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={form.type === v} onClick={() => up('type', v)}
+                  style={{ height: 28, padding: '0 12px', border: 0, cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'Poppins, sans-serif',
+                    background: form.type === v ? C.primary : C.white, color: form.type === v ? '#fff' : C.text2 }}>{l}</button>
+              ))}
+            </span>
+          </div>
+          {!form.id && internal && people.length > 0 && (
+            <Field label="Pick a person (people who can sign in)">
               <Select value="" onChange={(v) => { const p = people.find((x) => x.email === v); if (p) setForm((f) => ({ ...f, email: p.email, name: f.name || p.name })); }}
-                options={[{ value: '', label: 'Choose… (or type the details below)' }, ...people.filter((p) => p.active).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
+                options={[{ value: '', label: 'Choose… or type the details below' }, ...people.filter((p) => p.active).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
                   .map((p) => ({ value: p.email, label: `${p.name || p.email} · ${p.email}` }))]} />
-            </FormRow>
+            </Field>
+          )}
+          <div style={row2}>
+            <Field label="Full name" required><Input autoFocus value={form.name ?? ''} onChange={v => up('name', v)} placeholder="e.g. John Smith" /></Field>
+            <Field label="Thai name"><Input value={form.thaiName ?? ''} onChange={v => up('thaiName', v)} placeholder="Thai name" /></Field>
           </div>
-        )}
-        <FormRow label="Full Name" required>
-          <Input autoFocus value={form.name ?? ''} onChange={v => up('name', v)} placeholder="e.g. John Smith" />
-        </FormRow>
-        <FormRow label="Thai Name">
-          <Input value={form.thaiName ?? ''} onChange={v => up('thaiName', v)} placeholder="Thai name" />
-        </FormRow>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <FormRow label="Nickname"><Input value={form.nickname ?? ''} onChange={v => up('nickname', v)} placeholder="e.g. John" /></FormRow>
-        <FormRow label="Type">
-          <Select value={form.type ?? 'internal'} onChange={v => up('type', v)}
-            options={[{ value: 'internal', label: 'Internal Team' }, { value: 'client', label: 'Client' }]} />
-        </FormRow>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <FormRow label="Role">
-          <Select value={form.role ?? ''} onChange={v => setForm(p => ({ ...p, role: v, ...(p.type !== 'client' && !p.id ? { projectRole: ACCESS_FROM_POSITION[v] || 'member', canViewBudget: ['pm', 'advisor'].includes(ACCESS_FROM_POSITION[v] || ''), canEditEffort: ACCESS_FROM_POSITION[v] === 'pm' } : {}) }))}
-            options={[{ value: '', label: 'Select role…' }, ...ROLES.map(r => ({ value: r, label: r }))]}
-          />
-        </FormRow>
-        <FormRow label="Position"><Input value={form.position ?? ''} onChange={v => up('position', v)} placeholder="e.g. Senior Developer" /></FormRow>
-      </div>
-      {form.type !== 'client' && (
-        <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 12px', margin: '0 0 12px', display: 'grid', gap: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 600 }}>Access in this project</div>
-          <Select value={form.projectRole || 'member'} onChange={v => setForm(p => ({ ...p, projectRole: v as ProjectRole, ...(v === 'pm' ? { canViewBudget: true, canEditEffort: true } : v === 'advisor' ? { canViewBudget: true } : {}) }))}
-            options={(['pm', 'advisor', 'lead', 'member'] as ProjectRole[]).map((r) => ({ value: r, label: PROJECT_ROLE_LABEL[r] }))} />
-          <div style={{ fontSize: 11, color: C.text3 }}>
-            {form.projectRole === 'pm' ? 'Everything in the project; adds members; prepares Budget Control.'
-              : form.projectRole === 'advisor' ? 'Reviews and approves Budget Control; works on tasks, issues, risks, CR.'
-              : form.projectRole === 'lead' ? 'Tasks, issues, risks, CR, activities, checklist, program URL.'
-              : 'Tasks, issues, activities, checklist.'}
+          <div style={row2}>
+            <Field label="Nickname"><Input value={form.nickname ?? ''} onChange={v => up('nickname', v)} placeholder="e.g. John" /></Field>
+            <Field label="Email"><Input type="email" value={form.email ?? ''} onChange={v => up('email', v)} placeholder="email@example.com" /></Field>
           </div>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-            <input type="checkbox" checked={!!form.canViewBudget || form.projectRole === 'pm' || form.projectRole === 'advisor'} disabled={form.projectRole === 'pm' || form.projectRole === 'advisor'}
-              onChange={e => setForm(p => ({ ...p, canViewBudget: e.target.checked }))} style={{ accentColor: C.primary }} />
-            Can view budget <span style={{ fontSize: 11, color: C.text3 }}>(amounts, milestones & billing, Budget Control)</span>
-          </label>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-            <input type="checkbox" checked={!!form.canEditEffort || form.projectRole === 'pm'} disabled={form.projectRole === 'pm'}
-              onChange={e => setForm(p => ({ ...p, canEditEffort: e.target.checked }))} style={{ accentColor: C.primary }} />
-            Can edit effort <span style={{ fontSize: 11, color: C.text3 }}>(man-days)</span>
-          </label>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
+            <Field label="Tel"><Input type="tel" value={form.tel ?? ''} onChange={v => up('tel', formatPhoneNumber(v))} placeholder="+66-81-234-5678" /></Field>
+            <Field label="Ext"><Input value={form.ext ?? ''} onChange={v => up('ext', v.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="123" /></Field>
+          </div>
+          <Field label="Notes"><Textarea value={form.notes ?? ''} onChange={v => up('notes', v)} rows={2} placeholder="Additional remarks…" /></Field>
         </div>
-      )}
-      <FormRow label="Email"><Input type="email" value={form.email ?? ''} onChange={v => up('email', v)} placeholder="email@example.com" /></FormRow>
-      <FormRow label="Tel"><Input type="tel" value={form.tel ?? ''} onChange={v => up('tel', formatPhoneNumber(v))} placeholder="+66-81-234-5678" /></FormRow>
-      <FormRow label="Ext"><Input value={form.ext ?? ''} onChange={v => up('ext', v.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="e.g. 123" /></FormRow>
-      <FormRow label="Notes"><Textarea value={form.notes ?? ''} onChange={v => up('notes', v)} rows={2} placeholder="Additional remarks…" /></FormRow>
-      {isPm && (
-        <FormRow label="Signature">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 180, height: 60, border: `1px dashed ${C.border2}`, borderRadius: 8, background: '#fff', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
-              {form.signature
-                ? <img src={form.signature} alt="Signature" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-                : <span style={{ fontSize: 11, color: C.text3 }}>No signature</span>}
-            </div>
-            <label style={{ fontSize: 13, color: C.primary, fontWeight: 600, cursor: 'pointer' }}>
-              {form.signature ? 'Change' : 'Upload'}
-              <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={(e) => { void pickSignature(e.target.files?.[0]); e.target.value = ''; }} />
-            </label>
-            {form.signature && <button type="button" onClick={() => up('signature', '')} style={{ border: 0, background: 'transparent', color: C.text2, fontSize: 13, cursor: 'pointer', padding: 0 }}>Remove</button>}
+
+        {/* Right: role in the project */}
+        <div style={section}>
+          <span style={head}>Role in this project</span>
+          <div style={row2}>
+            <Field label="Role">
+              <Select value={form.role ?? ''} onChange={v => setForm(p => ({ ...p, role: v, ...(p.type !== 'client' && !p.id ? { projectRole: ACCESS_FROM_POSITION[v] || 'member', canViewBudget: ['pm', 'advisor'].includes(ACCESS_FROM_POSITION[v] || ''), canEditEffort: ACCESS_FROM_POSITION[v] === 'pm' } : {}) }))}
+                options={[{ value: '', label: 'Select role…' }, ...ROLES.map(r => ({ value: r, label: r }))]} />
+            </Field>
+            <Field label="Position"><Input value={form.position ?? ''} onChange={v => up('position', v)} placeholder="e.g. Senior Consultant" /></Field>
           </div>
-          <div style={{ fontSize: 11, color: C.text3, marginTop: 6 }}>Shown under "Prepared By" on the Budget Control report. A PNG with a transparent background looks best.</div>
-        </FormRow>
-      )}
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+          {internal ? (
+            <div style={{ background: C.bg, borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Field label="Access in this project">
+                <Select value={form.projectRole || 'member'} onChange={v => setForm(p => ({ ...p, projectRole: v as ProjectRole, ...(v === 'pm' ? { canViewBudget: true, canEditEffort: true } : v === 'advisor' ? { canViewBudget: true } : {}) }))}
+                  options={(['pm', 'advisor', 'lead', 'member'] as ProjectRole[]).map((r) => ({ value: r, label: PROJECT_ROLE_LABEL[r] }))} />
+              </Field>
+              <div style={{ fontSize: 11, color: C.text2, lineHeight: 1.5 }}>
+                {form.projectRole === 'pm' ? 'Everything in the project; adds members; prepares Budget Control.'
+                  : form.projectRole === 'advisor' ? 'Reviews and approves Budget Control; works on tasks, issues, risks, CR.'
+                  : form.projectRole === 'lead' ? 'Tasks, issues, risks, CR, activities, checklist, program URL.'
+                  : 'Tasks, issues, activities, checklist.'}
+              </div>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+                  <input type="checkbox" checked={!!form.canViewBudget || form.projectRole === 'pm' || form.projectRole === 'advisor'} disabled={form.projectRole === 'pm' || form.projectRole === 'advisor'}
+                    onChange={e => setForm(p => ({ ...p, canViewBudget: e.target.checked }))} style={{ accentColor: C.primary }} />
+                  Can view budget
+                </label>
+                <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+                  <input type="checkbox" checked={!!form.canEditEffort || form.projectRole === 'pm'} disabled={form.projectRole === 'pm'}
+                    onChange={e => setForm(p => ({ ...p, canEditEffort: e.target.checked }))} style={{ accentColor: C.primary }} />
+                  Can edit effort
+                </label>
+              </div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12, color: C.text2, background: C.bg, borderRadius: 10, padding: '10px 12px' }}>Customer contact: shown in the project and reports; no access to this system.</div>
+          )}
+          {isPm && (
+            <Field label="Signature (Budget Control · Prepared By)">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 170, height: 54, border: `1px dashed ${C.border2}`, borderRadius: 8, background: '#fff', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+                  {form.signature
+                    ? <img src={form.signature} alt="Signature" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                    : <span style={{ fontSize: 11, color: C.text3 }}>No signature</span>}
+                </div>
+                <span style={{ fontSize: 13, color: C.primary, fontWeight: 600, cursor: 'pointer', position: 'relative' }}>
+                  {form.signature ? 'Change' : 'Upload'}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} onChange={(e) => { void pickSignature(e.target.files?.[0]); e.target.value = ''; }} />
+                </span>
+                {form.signature && <button type="button" onClick={() => up('signature', '')} style={{ border: 0, background: 'transparent', color: C.text2, fontSize: 13, cursor: 'pointer', padding: 0 }}>Remove</button>}
+              </div>
+            </Field>
+          )}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
-        <Btn onClick={() => { if (!form.name?.trim()) return; onSave(form); }}>Save</Btn>
+        <Btn onClick={() => { if (!form.name?.trim()) { toast.error('Enter the name'); return; } onSave(form); }}>Save</Btn>
       </div>
     </Modal>
   );

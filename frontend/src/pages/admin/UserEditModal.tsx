@@ -45,15 +45,17 @@ function describeAudit(action: string, d: Record<string, unknown>): string {
   }
 }
 
-interface Draft { fullName: string; email: string; isSuperAdmin: boolean; isSponsor: boolean; leadTeamId: string }
-const draftOf = (u: AdminUser): Draft => ({ fullName: u.fullName, email: u.email, isSuperAdmin: u.isSuperAdmin, isSponsor: u.isSponsor, leadTeamId: u.leadTeamId });
+interface Draft { fullName: string; email: string; isSuperAdmin: boolean; isSponsor: boolean; leadTeamId: string; teamId: string }
+const draftOf = (u: AdminUser): Draft => ({ fullName: u.fullName, email: u.email, isSuperAdmin: u.isSuperAdmin, isSponsor: u.isSponsor, leadTeamId: u.leadTeamId, teamId: u.teamId });
 
 /**
  * Edit one user (opened from the Users list, /admin/users/:userId): profile, the roles they hold
  * (Super Admin, Team Lead of a team, Project Sponsor; everyone is Staff), their projects, password and status. Closes only from × or Close.
  */
 export default function UserEditModal({ userId, onClose, onChanged }: { userId: string; onClose: () => void; onChanged: () => void }) {
-  const { user: me } = useAuth();
+  const { user: me, profile: myProfile } = useAuth();
+  // Team Lead (acting): views their team's people and can only deactivate / activate Staff.
+  const leadView = myProfile?.role === 'team_lead';
   const projects = useStore((s) => s.projects);
   const [user, setUser] = React.useState<AdminUser | null>(null);
   const [signIn, setSignIn] = React.useState<SignInInfo | null>(null);
@@ -116,6 +118,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       if (draft.isSuperAdmin !== user.isSuperAdmin) patch.is_super_admin = draft.isSuperAdmin;
       if (draft.isSponsor !== user.isSponsor) patch.is_sponsor = draft.isSponsor;
       if (draft.leadTeamId !== user.leadTeamId) patch.lead_team_id = draft.leadTeamId || null;
+      if (draft.teamId !== user.teamId && !draft.leadTeamId) patch.team_id = draft.teamId || null;
       if (Object.keys(patch).length) await adminUsersApi.update(user.id, patch);
       toast.success('Changes saved');
       onChanged();
@@ -167,18 +170,32 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
           {dirty && <span style={{ fontSize: 13, color: '#B45309', fontWeight: 600 }}>Unsaved changes</span>}
           <span style={{ marginLeft: 'auto' }} />
           <Btn variant="ghost" onClick={onClose} disabled={saving}>Close</Btn>
-          <Btn onClick={() => void save()} disabled={saving || !dirty}>{saving ? 'Saving…' : 'Save changes'}</Btn>
+          {!leadView && <Btn onClick={() => void save()} disabled={saving || !dirty}>{saving ? 'Saving…' : 'Save changes'}</Btn>}
         </>}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 16, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
             {block('Profile', <>
-              <label style={fieldLabel}>Full name<input value={draft.fullName} onChange={(e) => set('fullName', e.target.value)} style={input} /></label>
-              <label style={fieldLabel}>Email<input type="email" value={draft.email} onChange={(e) => set('email', e.target.value)} style={input} />
-                <span style={hint}>Changing the email changes how they sign in.</span>
+              <label style={fieldLabel}>Full name<input value={draft.fullName} readOnly={leadView} onChange={(e) => set('fullName', e.target.value)} style={input} /></label>
+              <label style={fieldLabel}>Email<input type="email" value={draft.email} readOnly={leadView} onChange={(e) => set('email', e.target.value)} style={input} />
+                {!leadView && <span style={hint}>Changing the email changes how they sign in.</span>}
               </label>
-            </>, <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} style={{ marginRight: 6 }} />Set password</Btn>)}
+            </>, leadView ? undefined : <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} style={{ marginRight: 6 }} />Set password</Btn>)}
 
-            {block('Roles', <>
+            {leadView ? block('Roles', (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {heldRoles(user).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}
+                <span style={{ ...hint, width: '100%' }}>Only a Super Admin gives the Team Lead, Sponsor or Super Admin role.</span>
+              </div>
+            )) : block('Roles', <>
+              {!draft.leadTeamId && (
+                <label style={fieldLabel}>Team (belongs to)
+                  <select value={draft.teamId} onChange={(e) => set('teamId', e.target.value)} style={input}>
+                    <option value="">No team</option>
+                    {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                  <span style={hint}>Their Team Lead sees and manages them. They still see only the projects they are assigned to.</span>
+                </label>
+              )}
               <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>A person can hold several roles and switches between them from their user menu. They start as the lowest one after signing in.</div>
               <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: isSelf ? 'default' : 'pointer' }}>
                 <input type="checkbox" checked={draft.isSuperAdmin} disabled={isSelf} onChange={(e) => set('isSuperAdmin', e.target.checked)} style={{ marginTop: 3, accentColor: C.primary }} />
@@ -232,7 +249,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
               </div>
             ))}
 
-            {!user.isSuperAdmin && !isSelf && (
+            {!user.isSuperAdmin && !isSelf && (!leadView || (!user.leadTeamId && !user.isSponsor && user.teamId === myProfile?.leadTeamId)) && (
               <section style={{ border: '1px solid #FECACA', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 220px' }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#B91C1C' }}>{user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>
@@ -244,7 +261,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
                   ? <Btn variant="outline" onClick={() => setConfirm('deactivate')} style={{ color: '#B91C1C', borderColor: '#FCA5A5' }}>Deactivate</Btn>
                   : <>
                     <Btn variant="outline" onClick={() => setConfirm('activate')}>Activate</Btn>
-                    <Btn variant="danger" onClick={() => setConfirm('delete')}>Delete user</Btn>
+                    {!leadView && <Btn variant="danger" onClick={() => setConfirm('delete')}>Delete user</Btn>}
                   </>}
               </section>
             )}

@@ -8,7 +8,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell      from './components/Layout/AppShell';
 import Dashboard     from './components/Dashboard/Dashboard';
 import AuthPage      from './components/Auth/AuthPage';
-import { AdminOnly, PageBody } from './pages/AdminPages';
+import { AdminOnly, PageBody, UsersGuard } from './pages/AdminPages';
 import { ForbiddenPage, NotFoundPage } from './pages/StatusPages';
 import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
@@ -140,10 +140,10 @@ export default function App() {
           <Route path="projects/:projectId/*" element={page(<ProjectPage />)} />
           <Route path="my-tasks" element={page(<MyTasksPage />)} />
           <Route path="timesheet" element={page(<PageBody><TimesheetModal inline onClose={noop} /></PageBody>)} />
+          {/* One route so the list stays mounted while the edit dialog opens and closes. Team Leads see their team. */}
+          <Route path="admin/users/:userId?" element={<UsersGuard>{page(<UsersPage />)}</UsersGuard>} />
           <Route path="admin" element={<AdminOnly />}>
             <Route index element={<Navigate to="/admin/users" replace />} />
-            {/* One route so the list stays mounted while the edit dialog opens and closes. */}
-            <Route path="users/:userId?" element={page(<UsersPage />)} />
             <Route path="settings/*" element={page(<SettingsLayout />)} />
             <Route path="email-logs" element={page(<div style={{ height: '100%', overflowY: 'auto' }}><EmailLogsPage /></div>)} />
             <Route path="system-notes" element={page(<PageBody><SystemNotesModal inline onClose={noop} /></PageBody>)} />

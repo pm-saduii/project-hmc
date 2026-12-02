@@ -44,6 +44,8 @@ const WORKSPACE_ITEMS: NavItem[] = [
   { to: '/timesheet', label: 'Timesheet', icon: <Clock3 size={18} /> },
 ];
 
+/** Team Lead (acting): the people of their team. */
+const TEAM_ITEMS = [{ to: '/admin/users', label: 'Team members', icon: <Users size={18} /> }];
 const ADMIN_ITEMS: NavItem[] = [
   { to: '/admin/users', label: 'Users', icon: <Users size={18} /> },
   { to: '/admin/settings', label: 'System Settings', icon: <Settings size={18} /> },
@@ -87,6 +89,7 @@ export default function AppShell() {
     setTip({ label, x: r.right + 10, y: r.top + r.height / 2 });
   };
   const isAdmin = profile?.role === 'admin';
+  const isTeamLead = profile?.role === 'team_lead';
   const permissions = useRolePermissions();
   // One Page follows the project "onepage" screen permission.
   const accessMap = useProjectsAccess();
@@ -94,7 +97,7 @@ export default function AppShell() {
   const workspaceItems = WORKSPACE_ITEMS.filter((item) => (!['/one-page', '/external-status'].includes(item.to) || permissions.isTabVisible('onepage')) && (!['/budget', '/notifications'].includes(item.to) || canBudget));
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const searchPages = React.useMemo(
-    () => [...workspaceItems, ...(isAdmin ? ADMIN_ITEMS : [])].map(({ to, label }) => ({ to, label })),
+    () => [...workspaceItems, ...(isAdmin ? ADMIN_ITEMS : isTeamLead ? TEAM_ITEMS : [])].map(({ to, label }) => ({ to, label })),
     [isAdmin, workspaceItems.length], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
@@ -135,7 +138,7 @@ export default function AppShell() {
 
   const groups: { label: string; fixed?: boolean; items: NavItem[] }[] = [
     { label: 'Workspace', fixed: true, items: workspaceItems },
-    ...(isAdmin ? [{ label: 'Admin', items: ADMIN_ITEMS }] : []),
+    ...(isAdmin ? [{ label: 'Admin', items: ADMIN_ITEMS }] : isTeamLead ? [{ label: 'Team', items: TEAM_ITEMS }] : []),
   ];
   const isActivePath = (item: NavItem) => (item.end ? location.pathname === item.to : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   // The group of the current page starts open; other foldable groups start closed.

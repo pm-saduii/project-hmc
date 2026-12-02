@@ -20,6 +20,8 @@ export interface AdminUser {
   isSponsor: boolean;
   /** Main team this person leads ('' = none). */
   leadTeamId: string;
+  /** Main team this person belongs to ('' = none). */
+  teamId: string;
   isClient: boolean;
   createdAt: string;
 }
@@ -35,6 +37,8 @@ export interface UserPatch {
   is_sponsor?: boolean;
   /** Team the person leads; null = not a Team Lead. */
   lead_team_id?: string | null;
+  /** Team the person belongs to. */
+  team_id?: string | null;
 }
 
 export const ROLE_INFO: Record<HeldRole, { label: string; description: string; bg: string; fg: string }> = {
@@ -65,7 +69,10 @@ const ERROR_TEXT: Record<string, string> = {
   CANNOT_REMOVE_OWN_SUPER_ADMIN: 'You cannot remove your own Super Admin role.',
   INVALID_TEAM: 'Pick a valid team.',
   EMAIL_NOT_ALLOWED: 'This email is not in any project member list. Add the person to a project first.',
-  NOT_IN_YOUR_TEAM: 'This person is not a member of a project in your team.',
+  NOT_IN_YOUR_TEAM: 'This person is not Staff of your team.',
+  TEAM_LEAD_STAFF_ONLY: 'A Team Lead can add Staff only.',
+  TEAM_LEAD_STATUS_ONLY: 'A Team Lead can only deactivate or activate people of their team.',
+  USER_EXISTS: 'This email already has an account.',
   ROLE_TYPE_MISMATCH: 'This role does not match the member type (customer contacts can only be clients).',
   ADMIN_ACCESS_IS_FIXED: 'Admins always have full access.',
   CANNOT_DEACTIVATE_SELF: 'You cannot deactivate your own account.',
@@ -96,7 +103,7 @@ async function call(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', body?: Record<s
 export const adminUsersApi = {
   list: async (): Promise<AdminUser[]> => {
     const [{ data, error }, leads] = await Promise.all([
-      supabase.from('profiles').select('id,email,full_name,role,is_active,is_super_admin,is_sponsor,created_at').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('id,email,full_name,role,is_active,is_super_admin,is_sponsor,team_id,created_at').order('created_at', { ascending: false }),
       supabase.from('team_leads').select('team_id,user_id'),
     ]);
     if (error) throw new Error(error.message);
@@ -110,6 +117,7 @@ export const adminUsersApi = {
       isSuperAdmin: !!row.is_super_admin,
       isSponsor: !!row.is_sponsor,
       leadTeamId: leadOf.get(String(row.id)) || '',
+      teamId: String(row.team_id || ''),
       isClient: row.role === 'client',
       createdAt: String(row.created_at || ''),
     }));
@@ -148,7 +156,7 @@ export const adminUsersApi = {
   },
 
   update: (userId: string, patch: UserPatch) => call('PATCH', { userId, ...patch }),
-  invite: (email: string, fullName: string, role: HeldRole, leadTeamId?: string) => call('POST', { email, fullName, role, leadTeamId }),
+  invite: (email: string, fullName: string, role: HeldRole, leadTeamId?: string, teamId?: string) => call('POST', { email, fullName, role, leadTeamId, teamId }),
   /** Deletes an inactive, non-admin user and their sign-in account (database function checks the rules). */
   remove: async (userId: string) => {
     const { error } = await supabase.rpc('admin_delete_inactive_user', { p_user_id: userId });

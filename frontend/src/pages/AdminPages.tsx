@@ -10,6 +10,13 @@ export function AdminOnly() {
   return <Outlet />;
 }
 
+/** /admin/users: Super Admins, and Team Leads for the people of their own team. */
+export function UsersGuard({ children }: { children: React.ReactNode }) {
+  const { profile } = useAuth();
+  if (profile?.role !== 'admin' && profile?.role !== 'team_lead') return <ForbiddenPage />;
+  return <>{children}</>;
+}
+
 /** Scrollable page body used by the routed screens. */
 export function PageBody({ children }: { children: React.ReactNode }) {
   return <div style={{ height: '100%', overflowY: 'auto', padding: 24, boxSizing: 'border-box' }}>{children}</div>;

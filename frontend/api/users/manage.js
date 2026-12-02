@@ -30,9 +30,15 @@ export default async function handler(req, res) {
   if (callerError) return res.status(500).json({ error: callerError.message });
   if (!caller || caller.is_active === false) return res.status(403).json({ error: 'FORBIDDEN' });
   const isSuper = caller.role === 'admin' && caller.is_super_admin;
-  // A Team Lead (acting) may invite Staff who are already in a member list; everything else is for a Super Admin.
-  const teamLeadInvite = caller.role === 'team_lead' && req.method === 'POST' && req.body?.role === 'member';
-  if (!isSuper && !teamLeadInvite) return res.status(403).json({ error: 'FORBIDDEN' });
+  // A Team Lead (acting) manages the Staff of their own team: add (invite), deactivate / activate, see sign-in dates.
+  let leadTeam = null;
+  if (!isSuper && caller.role === 'team_lead') {
+    const { data: lead } = await supabase.from('team_leads').select('team_id').eq('user_id', callerId).maybeSingle();
+    leadTeam = lead?.team_id || null;
+  }
+  const isLead = !!leadTeam;
+  if (!isSuper && !isLead) return res.status(403).json({ error: 'FORBIDDEN' });
+  if (isLead && req.method === 'DELETE') return res.status(403).json({ error: 'FORBIDDEN' });
 
   // GET: sign-in activity for the Users page (only the auth admin API can read it).
   if (req.method === 'GET') {
@@ -44,6 +50,11 @@ export default async function handler(req, res) {
       batch.forEach((u) => users.push({ id: u.id, lastSignInAt: u.last_sign_in_at || null, invitedAt: u.invited_at || null, confirmedAt: u.email_confirmed_at || null }));
       if (batch.length < 1000) break;
     }
+    if (isLead) {
+      const { data: mine } = await supabase.from('profiles').select('id').eq('team_id', leadTeam);
+      const ids = new Set((mine || []).map((r) => r.id));
+      return res.status(200).json({ users: users.filter((u) => ids.has(u.id)) });
+    }
     return res.status(200).json({ users });
   }
 
@@ -53,23 +64,17 @@ export default async function handler(req, res) {
     const role = req.body?.role;
     const leadTeamId = req.body?.leadTeamId || null;
     if (!email || !fullName || !INVITE_ROLES.includes(role)) return res.status(400).json({ error: 'INVALID_INVITE_DETAILS' });
+    // A Team Lead adds Staff only, always into their own team.
+    if (isLead && role !== 'member') return res.status(403).json({ error: 'TEAM_LEAD_STAFF_ONLY' });
+    const teamId = isLead ? leadTeam : role === 'team_lead' ? leadTeamId : (isUuid(req.body?.teamId) ? req.body.teamId : null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'INVALID_EMAIL' });
     if (role === 'team_lead' && !isUuid(leadTeamId)) return res.status(400).json({ error: 'INVALID_TEAM' });
-    // Staff must already be in a project member list (as internal staff); the other roles need not.
-    if (role === 'member') {
-      const { data: member, error: memberError } = await supabase.from('members').select('type').ilike('email', email).limit(1).maybeSingle();
-      if (memberError) return res.status(500).json({ error: memberError.message });
-      if (!member) return res.status(400).json({ error: 'EMAIL_NOT_ALLOWED' });
-      if (member.type === 'client') return res.status(400).json({ error: 'ROLE_TYPE_MISMATCH' });
-      if (teamLeadInvite) {
-        // only people in a project of the Team Lead's own team
-        const { data: lead } = await supabase.from('team_leads').select('team_id').eq('user_id', callerId).maybeSingle();
-        const { data: inTeam } = lead
-          ? await supabase.from('members').select('id, projects!inner(team_id)').ilike('email', email).eq('type', 'internal').eq('projects.team_id', lead.team_id).limit(1)
-          : { data: [] };
-        if (!inTeam || !inTeam.length) return res.status(403).json({ error: 'NOT_IN_YOUR_TEAM' });
-      }
-    }
+    // Customer contacts cannot become staff accounts.
+    const { data: contact } = await supabase.from('members').select('type').ilike('email', email).eq('type', 'client').limit(1).maybeSingle();
+    const { data: staffRow } = await supabase.from('members').select('type').ilike('email', email).eq('type', 'internal').limit(1).maybeSingle();
+    if (contact && !staffRow) return res.status(400).json({ error: 'ROLE_TYPE_MISMATCH' });
+    const { data: existing } = await supabase.from('profiles').select('id').ilike('email', email).maybeSingle();
+    if (existing) return res.status(400).json({ error: 'USER_EXISTS' });
     const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, role: 'member' },
       ...(req.headers.origin ? { redirectTo: `${req.headers.origin}/` } : {}),
@@ -79,7 +84,7 @@ export default async function handler(req, res) {
       const { error: profileError } = await supabase.from('profiles').upsert({
         id: data.user.id, email, full_name: fullName, is_active: true,
         role: role === 'admin' ? 'admin' : role === 'sponsor' ? 'sponsor' : role === 'team_lead' ? 'team_lead' : 'member',
-        is_super_admin: role === 'admin', is_sponsor: role === 'sponsor',
+        is_super_admin: role === 'admin', is_sponsor: role === 'sponsor', team_id: teamId,
         project_access_scope: 'member', screen_permissions: null,
       }, { onConflict: 'id' });
       const { error: leadError } = role === 'team_lead'
@@ -96,9 +101,19 @@ export default async function handler(req, res) {
   const userId = req.body?.userId;
   if (!userId || typeof userId !== 'string') return res.status(400).json({ error: 'INVALID_USER_ID' });
 
-  const { data: target, error: targetError } = await supabase.from('profiles').select('id,role,is_active,is_super_admin,is_sponsor').eq('id', userId).maybeSingle();
+  const { data: target, error: targetError } = await supabase.from('profiles').select('id,role,is_active,is_super_admin,is_sponsor,team_id').eq('id', userId).maybeSingle();
   if (targetError) return res.status(500).json({ error: targetError.message });
   if (!target) return res.status(404).json({ error: 'USER_NOT_FOUND' });
+  if (isLead) {
+    // Team Lead: only Staff of their own team, and only deactivate / activate.
+    const { data: targetLead } = await supabase.from('team_leads').select('user_id').eq('user_id', userId).maybeSingle();
+    if (target.team_id !== leadTeam || target.is_super_admin || target.is_sponsor || targetLead || userId === callerId) return res.status(403).json({ error: 'NOT_IN_YOUR_TEAM' });
+    const keys = Object.keys(req.body || {}).filter((k) => k !== 'userId');
+    if (!keys.length || keys.some((k) => k !== 'is_active') || typeof req.body.is_active !== 'boolean') return res.status(403).json({ error: 'TEAM_LEAD_STATUS_ONLY' });
+    const { error } = await supabase.from('profiles').update({ is_active: req.body.is_active }).eq('id', userId);
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json({ ok: true });
+  }
   if (req.method === 'PATCH') {
     const updates = {};
     const authUpdates = {};
@@ -112,6 +127,10 @@ export default async function handler(req, res) {
     }
     if (typeof req.body?.is_super_admin === 'boolean') updates.is_super_admin = req.body.is_super_admin;
     if (typeof req.body?.is_sponsor === 'boolean') updates.is_sponsor = req.body.is_sponsor;
+    if (req.body?.team_id !== undefined) {
+      if (req.body.team_id !== null && !isUuid(req.body.team_id)) return res.status(400).json({ error: 'INVALID_TEAM' });
+      updates.team_id = req.body.team_id;
+    }
     let leadChange;   // undefined = unchanged, null = remove, uuid = lead of that team
     if (req.body?.lead_team_id !== undefined) {
       if (req.body.lead_team_id !== null && !isUuid(req.body.lead_team_id)) return res.status(400).json({ error: 'INVALID_TEAM' });

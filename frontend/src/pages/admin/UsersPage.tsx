@@ -10,6 +10,7 @@ import {
   type AdminUser, type HeldRole, type SignInInfo,
 } from '../../services/adminUsers';
 import { teamsApi, type TeamsData } from '../../services/teams';
+import { useAuth } from '../../contexts/AuthContext';
 import UserEditModal from './UserEditModal';
 
 const PAGE_SIZE = 25;
@@ -48,7 +49,13 @@ export default function UsersPage() {
   React.useEffect(() => { void load(); }, [load]);
   React.useEffect(() => { setPage(0); }, [search, role, status]);
 
-  const byStatus = users.filter((u) => status === 'all' || (status === 'active' ? u.isActive : !u.isActive));
+  const { profile } = useAuth();
+  // Team Lead (acting): only the people of their own team; adds Staff, deactivates / activates them.
+  const isLead = profile?.role === 'team_lead';
+  const myTeam = profile?.leadTeamId || '';
+  const myTeamName = teams?.teams.find((t) => t.id === myTeam)?.name || 'your team';
+  const visibleUsers = isLead ? users.filter((u) => u.teamId === myTeam) : users;
+  const byStatus = visibleUsers.filter((u) => status === 'all' || (status === 'active' ? u.isActive : !u.isActive));
   const counts = Object.fromEntries(ROLE_ORDER.map((r) => [r, byStatus.filter((u) => heldRoles(u).includes(r)).length])) as Record<HeldRole, number>;
   const q = search.trim().toLowerCase();
   const rows = byStatus
@@ -78,14 +85,15 @@ export default function UsersPage() {
     return n ? `${n} project${n > 1 ? 's' : ''}` : 'None';
   };
   const teamLabel = (u: AdminUser) => {
-    if (!u.leadTeamId) return '—';
-    return `Lead · ${teams?.teams.find((t) => t.id === u.leadTeamId)?.name || '…'}`;
+    const name = (id: string) => teams?.teams.find((t) => t.id === id)?.name || '…';
+    if (u.leadTeamId) return `${name(u.leadTeamId)} · Lead`;
+    return u.teamId ? name(u.teamId) : '—';
   };
 
   return (
     <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
       <AdminHeader
-        title="Users"
+        title={isLead ? `Team members · ${myTeamName}` : 'Users'}
         description="People who can sign in and the roles they hold. What they do in a project comes from their role in it (Members page)."
         actions={<>
           <Btn variant="ghost" onClick={() => void load()} disabled={loading} title="Refresh"><RefreshCw size={14} /></Btn>
@@ -94,8 +102,8 @@ export default function UsersPage() {
       />
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {chip('all', 'All', byStatus.length)}
-        {ROLE_ORDER.map((r) => chip(r, ROLE_INFO[r].label, counts[r]))}
+        {!isLead && chip('all', 'All', byStatus.length)}
+        {!isLead && ROLE_ORDER.map((r) => chip(r, ROLE_INFO[r].label, counts[r]))}
       </div>
 
       <section style={{ ...panel, overflow: 'hidden' }}>
@@ -164,26 +172,27 @@ export default function UsersPage() {
       </section>
 
       {userId && <UserEditModal key={userId} userId={userId} onClose={() => navigate('/admin/users')} onChanged={() => void load()} />}
-      {inviting && <InvitePanel teams={teams} onClose={() => setInviting(false)} onDone={() => { setInviting(false); void load(); }} />}
+      {inviting && <InvitePanel teams={teams} leadTeam={isLead ? myTeam : ''} onClose={() => setInviting(false)} onDone={() => { setInviting(false); void load(); }} />}
     </div>
   );
 }
 
-function InvitePanel({ teams, onClose, onDone }: { teams: TeamsData | null; onClose: () => void; onDone: () => void }) {
+function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | null; /** Team Lead inviting into their team ('' = Super Admin) */ leadTeam: string; onClose: () => void; onDone: () => void }) {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [role, setRole] = React.useState<HeldRole>('member');
-  const [teamId, setTeamId] = React.useState('');
+  const [teamId, setTeamId] = React.useState(leadTeam);
   const [busy, setBusy] = React.useState(false);
+  const roles: HeldRole[] = leadTeam ? ['member'] : ROLE_ORDER;
 
   const send = async () => {
     const clean = email.normalize('NFC').replace(/\p{Cf}/gu, '').trim().toLowerCase();
     if (!name.trim() || !clean) { toast.error('Enter the name and email'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error('Enter a valid email address'); return; }
-    if (role === 'team_lead' && !teamId) { toast.error('Pick the team they lead'); return; }
+    if (!teamId && (role === 'team_lead' || role === 'member')) { toast.error(role === 'team_lead' ? 'Pick the team they lead' : 'Pick their team'); return; }
     setBusy(true);
     try {
-      await adminUsersApi.invite(clean, name.trim(), role, role === 'team_lead' ? teamId : undefined);
+      await adminUsersApi.invite(clean, name.trim(), role, role === 'team_lead' ? teamId : undefined, teamId || undefined);
       toast.success(`Invitation sent to ${clean}`);
       onDone();
     } catch (error) {
@@ -192,7 +201,7 @@ function InvitePanel({ teams, onClose, onDone }: { teams: TeamsData | null; onCl
   };
 
   return (
-    <FormModal title="Invite user" subtitle="They get an email with a link to set their password." onClose={onClose} busy={busy}
+    <FormModal title={leadTeam ? 'Add a team member' : 'Invite user'} subtitle="They get an email with a link to set their password." onClose={onClose} busy={busy}
       footer={<>
         <span style={{ marginLeft: 'auto' }} />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
@@ -200,20 +209,20 @@ function InvitePanel({ teams, onClose, onDone }: { teams: TeamsData | null; onCl
       </>}>
       <label style={fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} style={input} autoFocus /></label>
       <label style={fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
-        <span style={hint}>Staff must already be in a project's member list. Other roles can be added later in the user's page too.</span>
+        <span style={hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>
       </label>
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <legend style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>Role</legend>
-        {ROLE_ORDER.map((r) => (
+        {roles.map((r) => (
           <label key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
             border: role === r ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: role === r ? C.primaryBg : C.white }}>
             <input type="radio" name="invite-role" checked={role === r} onChange={() => setRole(r)} style={{ marginTop: 3, accentColor: C.primary }} />
             <span><span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{ROLE_INFO[r].label}</span><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO[r].description}</span></span>
           </label>
         ))}
-        {role === 'team_lead' && (
+        {!leadTeam && role !== 'admin' && role !== 'sponsor' && (
           <select value={teamId} onChange={(e) => setTeamId(e.target.value)} style={input} aria-label="Team">
-            <option value="">Pick the team they lead</option>
+            <option value="">{role === 'team_lead' ? 'Pick the team they lead' : 'Pick their team'}</option>
             {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         )}
