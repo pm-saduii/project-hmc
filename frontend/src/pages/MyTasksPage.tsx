@@ -126,7 +126,7 @@ export default function MyTasksPage() {
               <button key={item.key} type="button" aria-pressed={active} onClick={() => setFilter(item.key)}
                 style={{
                   height: 30, padding: '0 12px', borderRadius: 999, fontSize: 13, fontWeight: active ? 600 : 500, cursor: 'pointer', fontFamily: 'Poppins, sans-serif',
-                  border: `1px solid ${active ? '#C7D2FE' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? C.primary : C.text2,
+                  border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? C.primary : C.text2,
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                 }}>
                 {item.label}

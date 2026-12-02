@@ -185,9 +185,9 @@ export function MethodologyStages({ stages, asOf, startDate }: { stages: NonNull
           const done = st.items.filter((x) => x.state === 'done').length;
           const total = st.items.filter((x) => x.state !== 'na').length;
           const pct = total ? Math.round((done / total) * 100) : 0;
-          const tone = st.state === 'passed' ? { bg: '#F0FDF4', label: 'Completed', fg: '#047857' } : st.state === 'current' ? { bg: '#F8FAFF', label: 'In progress', fg: '#4338CA' } : { bg: C.white, label: 'Upcoming', fg: C.text3 };
+          const tone = st.state === 'passed' ? { bg: '#F0FDF4', label: 'Completed', fg: '#047857' } : st.state === 'current' ? { bg: '#F8FAFF', label: 'In progress', fg: '#0A3F68' } : { bg: C.white, label: 'Upcoming', fg: C.text3 };
           return (
-            <div key={i} style={{ border: `1px solid ${st.state === 'current' ? '#C7D2FE' : C.border}`, borderRadius: 10, padding: 12, background: tone.bg, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+            <div key={i} style={{ border: `1px solid ${st.state === 'current' ? '#B8D3EA' : C.border}`, borderRadius: 10, padding: 12, background: tone.bg, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <PhaseIconBadge phase={{ icon: st.icon, color: st.color }} index={i} size={30} />
                 <div style={{ minWidth: 0, flex: 1 }}>

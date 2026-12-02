@@ -19,7 +19,7 @@ function NumInput({ value, onCommit, label, highlight }: { value: number; onComm
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => { const v = Number(draft) || 0; if (v !== value) onCommit(v); }}
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-      style={{ ...NUM_STYLE, background: value > 0 ? (highlight ? '#EEF2FF' : '#FFFBEB') : C.white }} />
+      style={{ ...NUM_STYLE, background: value > 0 ? (highlight ? '#E8F1F8' : '#FFFBEB') : C.white }} />
   );
 }
 

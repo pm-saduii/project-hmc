@@ -14,7 +14,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import UserEditModal from './UserEditModal';
 
 const PAGE_SIZE = 25;
-const AVATAR = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#F97316', '#14B8A6'];
+const AVATAR = ['#0C4C7D', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#F97316', '#14B8A6'];
 const avatarColor = (s: string) => AVATAR[[...s].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVATAR.length];
 const initials = (u: AdminUser) => (u.fullName || u.email).split(/[\s@.]+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const when = (v?: string | null) => { if (!v) return ''; const d = parseISO(v); return isValid(d) ? format(d, 'dd/MM/yyyy') : ''; };
@@ -71,9 +71,9 @@ export default function UsersPage() {
     return (
       <button key={key} type="button" aria-pressed={active} onClick={() => setRole(key)}
         style={{ height: 32, padding: '0 12px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: F, fontSize: 13, cursor: 'pointer',
-          border: `1px solid ${active ? '#C7D2FE' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? '#4338CA' : C.text2, fontWeight: active ? 600 : 500 }}>
+          border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? '#0A3F68' : C.text2, fontWeight: active ? 600 : 500 }}>
         {label}
-        <span style={{ fontSize: 11, fontWeight: 700, padding: '0 6px', borderRadius: 999, background: active ? '#C7D2FE' : C.bg2 }}>{count}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, padding: '0 6px', borderRadius: 999, background: active ? '#B8D3EA' : C.bg2 }}>{count}</span>
       </button>
     );
   };

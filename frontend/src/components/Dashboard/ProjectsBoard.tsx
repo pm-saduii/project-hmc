@@ -14,7 +14,7 @@ import { teamsApi, type TeamsData } from '../../services/teams';
 const F = 'Poppins, sans-serif';
 
 /** One colour per stage (in stage order), used by the journey and the table. */
-const STAGE_COLORS = ['#6366F1', '#0EA5E9', '#F59E0B', '#8B5CF6', '#10B981', '#EC4899', '#14B8A6', '#F97316'];
+const STAGE_COLORS = ['#2F77B0', '#0EA5E9', '#F59E0B', '#8B5CF6', '#10B981', '#EC4899', '#14B8A6', '#F97316'];
 const DEFAULT_STAGES = ['Planning', 'Req & Design', 'Setup', 'Testing', 'Go Live', 'Hyper Care'];
 
 function stageIcon(status: string, size = 20) {
@@ -189,7 +189,7 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen, dimmed 
   return (
     <section aria-label="Project journey by stage" style={{
       position: 'relative', borderRadius: 20, padding: isMobile ? '18px 14px' : '20px 22px 18px', overflow: 'hidden', color: '#fff',
-      background: 'linear-gradient(135deg, #2E2A6E 0%, #4338CA 55%, #6366F1 100%)', boxShadow: '0 12px 32px rgba(67, 56, 202, 0.25)',
+      background: 'linear-gradient(135deg, #0C4C7D 0%, #0A3F68 55%, #2F77B0 100%)', boxShadow: '0 12px 32px rgba(67, 56, 202, 0.25)',
     }}>
       {/* soft decoration */}
       <span aria-hidden="true" style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', background: 'rgb(255 255 255 / 0.07)' }} />

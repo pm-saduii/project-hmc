@@ -51,7 +51,7 @@ export default function SettingsLayout() {
               <NavLink key={s.path} to={`/admin/settings/${s.path}`}
                 style={({ isActive }) => ({
                   height: 36, padding: '0 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderRadius: 8,
-                  fontSize: 13, textDecoration: 'none', color: isActive ? '#4338CA' : C.text, fontWeight: isActive ? 600 : 400,
+                  fontSize: 13, textDecoration: 'none', color: isActive ? '#0A3F68' : C.text, fontWeight: isActive ? 600 : 400,
                   background: isActive ? C.white : 'transparent', boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
                 })}>
                 <span>{s.label}</span>

@@ -93,7 +93,7 @@ export default function LookupListPage({ section }: { section: LookupSection & {
         codeValue,
         codeKey: String(editing.codeKey || '').trim() || codeValue.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'CODE',
         textColor: editing.textColor || '#0F172A',
-        bgColor: editing.bgColor || '#EEF2FF',
+        bgColor: editing.bgColor || '#E8F1F8',
         active: editing.active ?? true,
       };
       if (editing.id) await updateMasterCode(editing.id, payload);
@@ -123,7 +123,7 @@ export default function LookupListPage({ section }: { section: LookupSection & {
   return (
     <>
       <AdminHeader eyebrow={`Settings › ${section.group}`} title={section.label} description={section.description}
-        actions={<Btn onClick={() => setEditing({ active: true, textColor: '#0F172A', bgColor: '#EEF2FF' })}><Plus size={14} style={{ marginRight: 6 }} />Add {section.noun}</Btn>} />
+        actions={<Btn onClick={() => setEditing({ active: true, textColor: '#0F172A', bgColor: '#E8F1F8' })}><Plus size={14} style={{ marginRight: 6 }} />Add {section.noun}</Btn>} />
 
       <section style={{ ...panel, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -199,9 +199,9 @@ export default function LookupListPage({ section }: { section: LookupSection & {
                 <input type="color" value={editing.textColor || '#0F172A'} onChange={(e) => setEditing({ ...editing, textColor: e.target.value })} style={{ width: 36, height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: 2 }} />
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2 }}>Background
-                <input type="color" value={editing.bgColor || '#EEF2FF'} onChange={(e) => setEditing({ ...editing, bgColor: e.target.value })} style={{ width: 36, height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: 2 }} />
+                <input type="color" value={editing.bgColor || '#E8F1F8'} onChange={(e) => setEditing({ ...editing, bgColor: e.target.value })} style={{ width: 36, height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: 2 }} />
               </label>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: editing.bgColor || '#EEF2FF', color: editing.textColor || '#0F172A' }}>{editing.label || 'Preview'}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: editing.bgColor || '#E8F1F8', color: editing.textColor || '#0F172A' }}>{editing.label || 'Preview'}</span>
             </div>
           </div>
           <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 12, border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 13 }}>

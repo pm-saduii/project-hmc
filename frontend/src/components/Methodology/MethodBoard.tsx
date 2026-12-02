@@ -26,7 +26,7 @@ export const PHASE_ICONS: Record<string, { label: string; Icon: LucideIcon }> = 
   presentation: { label: 'Presentation', Icon: Presentation },
   lifebuoy: { label: 'Support', Icon: LifeBuoy },
 };
-const FALLBACK_COLORS = ['#22C5DC', '#14B8A6', '#0EA5B7', '#38BDF8', '#2563EB', '#1E3A8A', '#6366F1', '#0F766E'];
+const FALLBACK_COLORS = ['#22C5DC', '#14B8A6', '#0EA5B7', '#38BDF8', '#2563EB', '#1E3A8A', '#2F77B0', '#0F766E'];
 const FALLBACK_ICONS = ['calendar', 'monitor', 'settings', 'clipboard', 'rocket', 'headset', 'flag', 'target'];
 export const phaseColor = (p: Pick<MethodPhase, 'color'>, i: number) => (p.color && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : FALLBACK_COLORS[i % FALLBACK_COLORS.length]);
 export const phaseIcon = (p: Pick<MethodPhase, 'icon'>, i: number) => (PHASE_ICONS[p.icon || ''] || PHASE_ICONS[FALLBACK_ICONS[i % FALLBACK_ICONS.length]]).Icon;

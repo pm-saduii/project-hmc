@@ -9,7 +9,7 @@ import { imageFileToPng } from '../../utils/imagePng';
 import { useAuth } from '../../contexts/AuthContext';
 import { teamsApi, type TeamsData } from '../../services/teams';
 
-const COLORS = ['#4F46E5','#0EA5E9','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#F97316'];
+const COLORS = ['#0C4C7D','#0EA5E9','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#F97316'];
 
 interface Props { project?: Project; onClose: () => void; /** Render as the Project Info › Settings page instead of a popup. */ inline?: boolean; }
 
@@ -68,7 +68,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
     startDate:                   project?.startDate                   ?? '',
     endDate:                     project?.endDate                     ?? '',
     description:                 normalizeDescription(project?.description ?? ''),
-    color:                       project?.color                       ?? '#4F46E5',
+    color:                       project?.color                       ?? '#0C4C7D',
     emailNotificationEnabled:    project?.emailNotificationEnabled    ?? false,
     emailNotificationMode:       project?.emailNotificationMode       ?? 'task',
     emailNotificationRecipients: project?.emailNotificationRecipients ?? '',

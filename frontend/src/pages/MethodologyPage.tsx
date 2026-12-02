@@ -103,7 +103,7 @@ export default function MethodologyPage() {
             <div key={c.what} style={{ padding: '12px 14px', borderRight: `1px solid ${C.border}`, borderTop: `1px solid ${C.border}`, background: c.hot ? '#FFFBEB' : C.white }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{c.what}</div>
               <div style={{ fontSize: 11, color: C.text2, margin: '2px 0 6px' }}>{c.note}</div>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 8px', borderRadius: 999, background: c.hot ? '#DC2626' : '#4338CA', color: '#FFFFFF' }}>{c.when}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 8px', borderRadius: 999, background: c.hot ? '#DC2626' : '#0A3F68', color: '#FFFFFF' }}>{c.when}</span>
             </div>
           ))}
         </div>

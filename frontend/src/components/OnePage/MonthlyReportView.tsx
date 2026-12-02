@@ -244,7 +244,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <h3 style={h3}>Timeline</h3>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11, color: C.text2 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 8, borderRadius: 4, background: '#C7D2FE' }} />Plan</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 8, borderRadius: 4, background: '#B8D3EA' }} />Plan</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 8, borderRadius: 4, background: C.primary }} />Actual</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 8, height: 8, transform: 'rotate(45deg)', background: C.text }} />Milestone</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 2, height: 12, background: C.red }} />{published ? 'Report date' : 'Today'}</span>
@@ -270,7 +270,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
                     <div key={`${ph.name}-${index}`} style={{ display: 'grid', gridTemplateColumns: '160px 1fr', alignItems: 'center', height: 26 }}>
                       <span title={`${ph.name} · ${ph.percent}%`} style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingRight: 8 }}>{ph.name}</span>
                       <span style={{ position: 'relative', height: '100%' }}>
-                        {ps != null && pe != null && <span style={{ position: 'absolute', top: 4, height: 8, borderRadius: 4, background: '#C7D2FE', left: `${ps}%`, width: `${Math.max(0.5, pe - ps)}%` }} />}
+                        {ps != null && pe != null && <span style={{ position: 'absolute', top: 4, height: 8, borderRadius: 4, background: '#B8D3EA', left: `${ps}%`, width: `${Math.max(0.5, pe - ps)}%` }} />}
                         {as != null && actualEnd != null && ph.percent > 0 && <span style={{ position: 'absolute', top: 14, height: 8, borderRadius: 4, background: late ? C.amber : C.primary, left: `${as}%`, width: `${Math.max(0.5, actualEnd - as)}%` }} />}
                       </span>
                     </div>
@@ -324,7 +324,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
                 <div key={`${p.name}-${index}`} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: done ? '#F0FDF4' : C.white }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <span style={{ fontSize: 13, fontWeight: 700 }}>{p.name}</span>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: '0 8px', borderRadius: 999, whiteSpace: 'nowrap', background: done ? C.greenBg : started ? C.primaryBg : C.bg2, color: done ? '#047857' : started ? '#4338CA' : C.text2 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: '0 8px', borderRadius: 999, whiteSpace: 'nowrap', background: done ? C.greenBg : started ? C.primaryBg : C.bg2, color: done ? '#047857' : started ? '#0A3F68' : C.text2 }}>
                       {done ? `Completed ${p.finishedOn ? format(parseISO(p.finishedOn), 'dd/MM/yyyy') : ''}` : started ? 'In progress' : 'Not started'}
                     </span>
                   </div>

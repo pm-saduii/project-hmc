@@ -273,7 +273,7 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
                         title={`${projectLabel(entry.projectKey)} · ${entry.description} · ${displayHours(Number(entry.hours))} h · Click to edit`}
                         style={{
                           width: '100%', overflow: 'hidden', textAlign: 'left', cursor: 'pointer', border: '1px solid #D9E2FF',
-                          borderRadius: 5, padding: '3px 5px', background: '#EEF2FF', color: C.primary, fontSize: 11,
+                          borderRadius: 5, padding: '3px 5px', background: '#E8F1F8', color: C.primary, fontSize: 11,
                           whiteSpace: 'nowrap', textOverflow: 'ellipsis',
                         }}
                       >

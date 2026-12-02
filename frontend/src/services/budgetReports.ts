@@ -14,7 +14,7 @@ export const BUDGET_STATUS: Record<BudgetStatus | 'none', { label: string; bg: s
   none: { label: 'Not started', bg: '#F1F5F9', fg: '#475569' },
   draft: { label: 'Draft', bg: '#F1F5F9', fg: '#475569' },
   submitted: { label: 'Submitted', bg: '#DBEAFE', fg: '#1D4ED8' },
-  reviewed: { label: 'Reviewed', bg: '#E0E7FF', fg: '#4338CA' },
+  reviewed: { label: 'Reviewed', bg: '#D3E4F2', fg: '#0A3F68' },
   approved: { label: 'Approved', bg: '#D1FAE5', fg: '#047857' },
   returned: { label: 'Returned', bg: '#FEE2E2', fg: '#B91C1C' },
 };

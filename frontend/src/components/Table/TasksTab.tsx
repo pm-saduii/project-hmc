@@ -3810,7 +3810,7 @@ function DeliverablesMark({ list }: { list: { deliverableId: string; name: strin
         onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
         onClick={(e) => { e.stopPropagation(); setPinned((p) => !p); show(); }}
         style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2, height: 20, padding: '0 5px', border: 0, borderRadius: 999, cursor: 'pointer',
-          background: done === list.length ? '#D1FAE5' : '#EEF2FF', color: done === list.length ? '#047857' : '#4338CA', fontSize: 10.5, fontWeight: 700, fontFamily: 'Poppins, sans-serif' }}>
+          background: done === list.length ? '#D1FAE5' : '#E8F1F8', color: done === list.length ? '#047857' : '#0A3F68', fontSize: 10.5, fontWeight: 700, fontFamily: 'Poppins, sans-serif' }}>
         <FileCheck2 size={12} />{list.length > 1 ? list.length : ''}
       </button>
       {pos && (

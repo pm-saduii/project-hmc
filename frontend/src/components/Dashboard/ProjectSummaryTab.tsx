@@ -315,7 +315,7 @@ export default function ProjectSummaryTab({ project }: Props) {
       doc.line(graphLeft, y, graphLeft + graphW, y);
     }
 
-    doc.setDrawColor(79, 70, 229);
+    doc.setDrawColor(12, 76, 125);
     doc.setLineWidth(1.6);
     const baselinePoints = rows.map((row, index) => {
       const x = graphLeft + (graphW * index) / Math.max(rows.length - 1, 1);
@@ -329,7 +329,7 @@ export default function ProjectSummaryTab({ project }: Props) {
       }
       doc.circle(pt.x, pt.y, 1.5, 'F');
       doc.setFontSize(7);
-      doc.setTextColor(79, 70, 229);
+      doc.setTextColor(12, 76, 125);
       doc.text(`${pt.percent}%`, pt.x, pt.y - 4, { align: 'center' });
     });
 

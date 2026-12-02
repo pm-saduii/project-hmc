@@ -245,7 +245,7 @@ export const fmtMoney = (n: number): string =>
   new Intl.NumberFormat('en', { minimumFractionDigits: 0 }).format(n || 0);
 
 // ── Avatar ────────────────────────────────────────────────────────────────────
-const AVT_COLORS = ['#4F46E5','#0EA5E9','#10B981','#F59E0B','#EC4899','#8B5CF6','#EF4444','#F97316'];
+const AVT_COLORS = ['#0C4C7D','#0EA5E9','#10B981','#F59E0B','#EC4899','#8B5CF6','#EF4444','#F97316'];
 export const avatarColor = (name: string): string => {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
@@ -295,8 +295,8 @@ export const formatNameWithLastInitial = (name: string): string => {
 
 // ── Role colors ───────────────────────────────────────────────────────────────
 const ROLE_COLORS: Record<string, string> = {
-  'Project Sponsor': '#8B5CF6', 'Project Advisor': '#6366F1',
-  'Project Leader': '#4F46E5',  'Project Manager': '#4F46E5',
+  'Project Sponsor': '#8B5CF6', 'Project Advisor': '#2F77B0',
+  'Project Leader': '#0C4C7D',  'Project Manager': '#0C4C7D',
   'Project Consultants': '#0EA5E9', 'Business Analyst': '#0EA5E9',
   'Business Process Owner': '#F97316', 'UI/UX Designer': '#EC4899',
   'Full-Stack Developer': '#F59E0B',   'Frontend Developer': '#F59E0B',

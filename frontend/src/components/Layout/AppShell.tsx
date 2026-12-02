@@ -20,14 +20,14 @@ const F = 'Poppins, sans-serif';
 const SIDEBAR_KEY = 'hmc-sidebar-collapsed';
 
 /**
- * Sidebar colours (layout as in project-home "Sage"; project-hmc's indigo brand).
+ * Sidebar colours (layout as in project-home "Sage"; project-hmc brand blue #0C4C7D).
  * For project-home's sage green use bg '#4a5652', deep '#414c48', accent '#d6a531'.
  */
 const SIDE = {
-  bg: '#2E2A6E',
-  deep: '#25225C',
+  bg: '#0C4C7D',
+  deep: '#093A60',
   accent: '#F5B83D',
-  activeText: (isDark: boolean) => (isDark ? '#C7D2FE' : C.primary),
+  activeText: (isDark: boolean) => (isDark ? '#B8D3EA' : C.primary),
 };
 
 type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean };
@@ -203,7 +203,7 @@ export default function AppShell() {
       <div style={{ display: 'flex', flexDirection: rail ? 'column' : 'row', alignItems: 'center', gap: 10 }}>
         <button type="button" onClick={() => navigate('/')} title="Dashboard" aria-label="Project Tracking System – Dashboard"
           style={{ display: 'flex', alignItems: 'center', gap: 10, flex: rail ? undefined : 1, minWidth: 0, border: 0, background: 'transparent', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
-          <span style={{ width: 40, height: 40, borderRadius: 11, background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14, fontFamily: F, flexShrink: 0, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.15)' }}>PT</span>
+          <span style={{ width: 40, height: 40, borderRadius: 11, background: `linear-gradient(135deg, ${C.primary}, #5E99C9)`, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14, fontFamily: F, flexShrink: 0, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.15)' }}>PT</span>
           {!rail && (
             <span style={{ minWidth: 0, fontFamily: F }}>
               <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#fff', lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Project Tracking</span>
@@ -271,7 +271,7 @@ export default function AppShell() {
               <Menu size={20} />
             </button>
             <button type="button" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: '#fff', fontFamily: F }}>
-              <span style={{ width: 30, height: 30, borderRadius: 8, background: `linear-gradient(135deg, ${C.primary}, #818CF8)`, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12 }}>PT</span>
+              <span style={{ width: 30, height: 30, borderRadius: 8, background: `linear-gradient(135deg, ${C.primary}, #5E99C9)`, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12 }}>PT</span>
               <span style={{ fontSize: 13, fontWeight: 700 }}>Project Tracking</span>
             </button>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>

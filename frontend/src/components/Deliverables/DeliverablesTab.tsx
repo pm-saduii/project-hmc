@@ -262,7 +262,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Project methodology</div>
-          <div style={{ fontSize: 13, color: C.text2 }}>{current ? <>Now in <strong style={{ color: '#4338CA' }}>{current.name}</strong>{hasGate(current) && !passed(current.id) && gateReady(current.id) && <span style={{ color: '#047857', fontWeight: 600 }}> · gate ready to pass</span>}</> : 'All phases passed'}</div>
+          <div style={{ fontSize: 13, color: C.text2 }}>{current ? <>Now in <strong style={{ color: '#0A3F68' }}>{current.name}</strong>{hasGate(current) && !passed(current.id) && gateReady(current.id) && <span style={{ color: '#047857', fontWeight: 600 }}> · gate ready to pass</span>}</> : 'All phases passed'}</div>
         </div>
         {canWrite && (
           <Btn small variant="outline" onClick={() => setCreating(true)} title="Add tasks to the plan for the methodology phases, steps and deliverables"><ListPlus size={14} style={{ marginRight: 6 }} />Create tasks</Btn>
@@ -284,7 +284,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
         {tools.filter((t) => t.show !== false).map((t) => (
           <button key={t.key} type="button" onClick={t.run}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', textAlign: 'left', fontFamily: F }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#C7D2FE'; e.currentTarget.style.background = '#F8FAFF'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#B8D3EA'; e.currentTarget.style.background = '#F8FAFF'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.background = C.white; }}>
             <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10, background: C.primaryBg, color: C.primary, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{t.icon}</span>
             <span style={{ minWidth: 0 }}>
@@ -394,7 +394,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
             <button key={p.id} type="button" onClick={() => setOpen((o) => ({ ...o, [p.id]: true }))}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: F,
                 border: `1px solid ${isCurrent ? C.primary : C.border}`, background: isPassed ? '#F0FDF4' : isCurrent ? C.primaryBg : C.white }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: isPassed ? '#047857' : isCurrent ? '#4338CA' : C.text3 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: isPassed ? '#047857' : isCurrent ? '#0A3F68' : C.text3 }}>
                 {isPassed ? 'PASSED' : isCurrent ? 'CURRENT PHASE' : `PHASE ${i + 1}`}
               </div>
               <div style={{ fontSize: 13, fontWeight: 700, color: C.text, margin: '2px 0 6px' }}>{p.name}</div>
@@ -414,7 +414,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
         const gate = gateOf(p.id);
         const expanded = !!open[p.id];
         return (
-          <section key={p.id} style={{ background: C.white, border: `1px solid ${current?.id === p.id ? '#C7D2FE' : C.border}`, borderRadius: 12, overflow: 'hidden' }}>
+          <section key={p.id} style={{ background: C.white, border: `1px solid ${current?.id === p.id ? '#B8D3EA' : C.border}`, borderRadius: 12, overflow: 'hidden' }}>
             <button type="button" onClick={() => setOpen((o) => ({ ...o, [p.id]: !expanded }))} aria-expanded={expanded}
               style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: F, textAlign: 'left' }}>
               {expanded ? <ChevronDown size={16} color={C.text2} /> : <ChevronRight size={16} color={C.text2} />}
@@ -624,7 +624,7 @@ const taskOption = (t: Task) => {
   const depth = Math.max(0, String(t.wbs || '').split('.').filter(Boolean).length - 1);
   return <option key={t.id} value={t.id}>{'\u00A0\u00A0\u00A0'.repeat(depth)}{taskLabel(t)}</option>;
 };
-const TASK_STATUS_COLOR: Record<string, string> = { Done: '#047857', 'In Progress': '#4338CA', 'Block/Delay': '#B91C1C', Todo: '#64748B' };
+const TASK_STATUS_COLOR: Record<string, string> = { Done: '#047857', 'In Progress': '#0A3F68', 'Block/Delay': '#B91C1C', Todo: '#64748B' };
 
 /** Pick the task a deliverable is produced by; shows the task's progress under it. */
 function TaskCell({ task, tasks, editable, label, onChange }: { task: Task | null; tasks: Task[]; editable: boolean; label: string; onChange: (taskId: string | null) => void }) {

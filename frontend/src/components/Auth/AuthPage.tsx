@@ -104,13 +104,13 @@ export default function AuthPage() {
     width: '100%', height: 44, padding: '0 14px', fontSize: 13, borderRadius: 10, border: `1.5px solid ${t.border}`,
     background: t.field, color: t.text, fontFamily: F, outline: 'none', boxSizing: 'border-box',
   };
-  const focus = (e: React.FocusEvent<HTMLInputElement>) => { e.currentTarget.style.borderColor = '#4F46E5'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(79,70,229,0.15)'; };
+  const focus = (e: React.FocusEvent<HTMLInputElement>) => { e.currentTarget.style.borderColor = '#0C4C7D'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(12, 76, 125,0.15)'; };
   const blur = (e: React.FocusEvent<HTMLInputElement>) => { e.currentTarget.style.borderColor = t.border; e.currentTarget.style.boxShadow = 'none'; };
 
   const logo = (light: boolean) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <span style={{ width: 40, height: 40, borderRadius: 11, display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 16,
-        background: light ? '#FFFFFF' : '#4F46E5', color: light ? '#312E81' : '#FFFFFF' }}>PT</span>
+        background: light ? '#FFFFFF' : '#0C4C7D', color: light ? '#062842' : '#FFFFFF' }}>PT</span>
       <span style={{ fontSize: 16, fontWeight: 800, color: light ? '#FFFFFF' : t.text, letterSpacing: '-0.2px' }}>Project Tracking System</span>
     </div>
   );
@@ -119,7 +119,7 @@ export default function AuthPage() {
     <div style={{ minHeight: '100vh', display: 'flex', background: t.page, fontFamily: F }}>
       {/* Brand panel */}
       {wide && (
-        <aside style={{ flex: '0 0 46%', maxWidth: 640, background: '#312E81', color: '#E0E7FF', padding: '48px 56px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+        <aside style={{ flex: '0 0 46%', maxWidth: 640, background: '#062842', color: '#D3E4F2', padding: '48px 56px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
           <div aria-hidden="true" style={{ position: 'absolute', right: -120, top: -120, width: 420, height: 420, borderRadius: '50%', border: '1px solid rgba(199,210,254,0.18)' }} />
           <div aria-hidden="true" style={{ position: 'absolute', right: -40, top: -40, width: 260, height: 260, borderRadius: '50%', border: '1px solid rgba(199,210,254,0.18)' }} />
           {logo(true)}
@@ -127,7 +127,7 @@ export default function AuthPage() {
             <h1 style={{ margin: '0 0 12px', fontSize: 24, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.35, maxWidth: 440 }}>
               Every project, task and report in one place.
             </h1>
-            <p style={{ margin: '0 0 32px', fontSize: 13, lineHeight: 1.7, color: '#C7D2FE', maxWidth: 440 }}>
+            <p style={{ margin: '0 0 32px', fontSize: 13, lineHeight: 1.7, color: '#B8D3EA', maxWidth: 440 }}>
               Plan the work, follow progress against the baseline, and share a clear monthly picture with management.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -136,13 +136,13 @@ export default function AuthPage() {
                   <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.12)', color: '#FFFFFF', display: 'grid', placeItems: 'center', flexShrink: 0 }}>{f.icon}</span>
                   <span>
                     <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#FFFFFF' }}>{f.title}</span>
-                    <span style={{ display: 'block', fontSize: 13, color: '#C7D2FE', lineHeight: 1.6 }}>{f.text}</span>
+                    <span style={{ display: 'block', fontSize: 13, color: '#B8D3EA', lineHeight: 1.6 }}>{f.text}</span>
                   </span>
                 </div>
               ))}
             </div>
           </div>
-          <div style={{ fontSize: 11, color: '#A5B4FC', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: 11, color: '#8DB8DD', display: 'flex', alignItems: 'center', gap: 6 }}>
             <ShieldCheck size={14} aria-hidden="true" /> Access is limited to people added to a project.
           </div>
         </aside>
@@ -168,7 +168,7 @@ export default function AuthPage() {
                   We sent a confirmation link to <strong style={{ color: t.text }}>{email}</strong>. Open it, then sign in here.
                 </p>
                 <button type="button" onClick={() => { switchMode('login'); setSignupSuccess(false); }}
-                  style={{ width: '100%', height: 44, borderRadius: 10, border: 'none', background: '#4F46E5', color: '#fff', fontSize: 13, fontWeight: 700, fontFamily: F, cursor: 'pointer' }}>
+                  style={{ width: '100%', height: 44, borderRadius: 10, border: 'none', background: '#0C4C7D', color: '#fff', fontSize: 13, fontWeight: 700, fontFamily: F, cursor: 'pointer' }}>
                   Back to sign in
                 </button>
               </div>
@@ -220,7 +220,7 @@ export default function AuthPage() {
                     {mode === 'login' && <div style={{ marginTop: 6, fontSize: 11, color: t.muted }}>Forgot your password? Ask an administrator to set a new one.</div>}
                   </div>
                   <button type="submit" disabled={loading}
-                    style={{ height: 44, borderRadius: 10, border: 'none', background: '#4F46E5', color: '#fff', fontSize: 13, fontWeight: 700, fontFamily: F, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, marginTop: 4 }}>
+                    style={{ height: 44, borderRadius: 10, border: 'none', background: '#0C4C7D', color: '#fff', fontSize: 13, fontWeight: 700, fontFamily: F, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, marginTop: 4 }}>
                     {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
                   </button>
                 </form>
@@ -228,7 +228,7 @@ export default function AuthPage() {
                 <p style={{ margin: '24px 0 0', fontSize: 13, color: t.muted, textAlign: 'center' }}>
                   {mode === 'login' ? 'New here? ' : 'Already have an account? '}
                   <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                    style={{ border: 0, background: 'transparent', padding: 0, color: '#4F46E5', fontWeight: 700, fontSize: 13, fontFamily: F, cursor: 'pointer' }}>
+                    style={{ border: 0, background: 'transparent', padding: 0, color: '#0C4C7D', fontWeight: 700, fontSize: 13, fontFamily: F, cursor: 'pointer' }}>
                     {mode === 'login' ? 'Create an account' : 'Sign in'}
                   </button>
                 </p>

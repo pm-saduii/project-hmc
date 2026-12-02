@@ -42,7 +42,7 @@ export interface UserPatch {
 }
 
 export const ROLE_INFO: Record<HeldRole, { label: string; description: string; bg: string; fg: string }> = {
-  admin: { label: 'Super Admin', description: 'Every team and project; settings, teams and users', bg: '#EEF2FF', fg: '#4338CA' },
+  admin: { label: 'Super Admin', description: 'Every team and project; settings, teams and users', bg: '#E8F1F8', fg: '#0A3F68' },
   team_lead: { label: 'Team Lead', description: 'Creates and runs the projects of their team; assigns people', bg: '#E0F2FE', fg: '#0369A1' },
   sponsor: { label: 'Project Sponsor', description: 'Sees every project and report; view only', bg: '#F3E8FF', fg: '#6B21A8' },
   member: { label: 'Staff', description: 'The projects they are assigned to, by their role in each', bg: '#F1F5F9', fg: '#334155' },

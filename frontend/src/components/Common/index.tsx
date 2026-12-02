@@ -6,7 +6,7 @@ export const C = {
   white: '#FFFFFF', bg: '#F5F7FA', bg2: '#EEF1F6',
   border: '#E2E8F0', border2: '#CBD5E1',
   text: '#0F172A', text2: '#475569', text3: '#94A3B8',
-  primary: '#4F46E5', primaryHov: '#4338CA', primaryBg: '#EEF2FF',
+  primary: '#0C4C7D', primaryHov: '#0A3F68', primaryBg: '#E8F1F8',
   green: '#10B981', greenBg: '#D1FAE5',
   amber: '#F59E0B', amberBg: '#FEF3C7',
   red: '#EF4444', redBg: '#FEE2E2',

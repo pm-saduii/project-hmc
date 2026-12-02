@@ -59,7 +59,7 @@ export default function NotificationsPage() {
   const tabBtn = (key: typeof tab, label: string) => (
     <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
       style={{ height: 32, padding: '0 14px', borderRadius: 999, fontFamily: F, fontSize: 13, cursor: 'pointer', fontWeight: tab === key ? 600 : 500,
-        border: `1px solid ${tab === key ? '#C7D2FE' : C.border}`, background: tab === key ? C.primaryBg : C.white, color: tab === key ? '#4338CA' : C.text2 }}>{label}</button>
+        border: `1px solid ${tab === key ? '#B8D3EA' : C.border}`, background: tab === key ? C.primaryBg : C.white, color: tab === key ? '#0A3F68' : C.text2 }}>{label}</button>
   );
 
   return (

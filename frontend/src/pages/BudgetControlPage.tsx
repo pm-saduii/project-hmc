@@ -312,7 +312,7 @@ function ReportModal({ row, period, role, projectRole, isTeamLead, onClose, onCh
           <thead>
             <tr>
               <th style={{ ...head, textAlign: 'left' }}>Activity</th><th style={head}>Budget</th>
-              {months.map((m) => <th key={m} style={{ ...head, color: m === period ? '#4338CA' : C.text2 }}>{format(new Date(`${m}-01T00:00:00`), 'MMM yy')}</th>)}
+              {months.map((m) => <th key={m} style={{ ...head, color: m === period ? '#0A3F68' : C.text2 }}>{format(new Date(`${m}-01T00:00:00`), 'MMM yy')}</th>)}
               <th style={head}>Used</th><th style={head}>Balance</th>
             </tr>
           </thead>

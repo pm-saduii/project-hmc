@@ -159,7 +159,7 @@ export default function MonthlyReportEditor({ data, record, previousSummary, bus
           {textarea(draft.decisions, (v) => set('decisions', v), 3, 'e.g. Approve moving UAT start to 15 Dec', 'mr-decisions')}
         </div>
 
-        <div style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 10, background: C.primaryBg, fontSize: 13, color: '#3730A3', lineHeight: 1.5 }}>
+        <div style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 10, background: C.primaryBg, fontSize: 13, color: '#083354', lineHeight: 1.5 }}>
           Publishing freezes this month's numbers, lists and text so the report shows the same thing at every later meeting. You can unpublish to correct it.
         </div>
 
