@@ -65,6 +65,7 @@ const ERROR_TEXT: Record<string, string> = {
   CANNOT_REMOVE_OWN_SUPER_ADMIN: 'You cannot remove your own Super Admin role.',
   INVALID_TEAM: 'Pick a valid team.',
   EMAIL_NOT_ALLOWED: 'This email is not in any project member list. Add the person to a project first.',
+  NOT_IN_YOUR_TEAM: 'This person is not a member of a project in your team.',
   ROLE_TYPE_MISMATCH: 'This role does not match the member type (customer contacts can only be clients).',
   ADMIN_ACCESS_IS_FIXED: 'Admins always have full access.',
   CANNOT_DEACTIVATE_SELF: 'You cannot deactivate your own account.',

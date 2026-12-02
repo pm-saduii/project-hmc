@@ -19,6 +19,32 @@ import type { ProjectRole } from '../../types';
 
 const when = (v?: string | null) => { if (!v) return ''; const d = parseISO(v); return isValid(d) ? format(d, 'dd/MM/yyyy') : ''; };
 
+const ROLE_TEXT: Record<string, string> = { pm: 'PM', advisor: 'Project Advisor', lead: 'Project Lead', member: 'Member' };
+/** One line for an audit-log entry. */
+function describeAudit(action: string, d: Record<string, unknown>): string {
+  const to = (d.to || {}) as Record<string, unknown>; const from = (d.from || {}) as Record<string, unknown>;
+  switch (action) {
+    case 'member.add': return `Added to the project as ${ROLE_TEXT[String(d.projectRole)] || 'member'}`;
+    case 'member.remove': return 'Removed from the project';
+    case 'member.access': {
+      const parts: string[] = [];
+      if (to.projectRole !== from.projectRole) parts.push(`role ${ROLE_TEXT[String(from.projectRole)] || '—'} → ${ROLE_TEXT[String(to.projectRole)] || '—'}`);
+      if (to.canViewBudget !== from.canViewBudget) parts.push(to.canViewBudget ? 'can view budget' : 'cannot view budget');
+      if (to.canEditEffort !== from.canEditEffort) parts.push(to.canEditEffort ? 'can edit effort' : 'cannot edit effort');
+      return `Project access: ${parts.join(', ') || 'changed'}`;
+    }
+    case 'team_lead.add': return `Made Team Lead of ${String(d.team || 'a team')}`;
+    case 'team_lead.remove': return `No longer Team Lead of ${String(d.team || 'a team')}`;
+    case 'super_admin.add': return 'Made Super Admin';
+    case 'super_admin.remove': return 'Super Admin removed';
+    case 'sponsor.add': return 'Made Project Sponsor';
+    case 'sponsor.remove': return 'Project Sponsor removed';
+    case 'account.activate': return 'Account activated';
+    case 'account.deactivate': return 'Account deactivated';
+    default: return action;
+  }
+}
+
 interface Draft { fullName: string; email: string; isSuperAdmin: boolean; isSponsor: boolean; leadTeamId: string }
 const draftOf = (u: AdminUser): Draft => ({ fullName: u.fullName, email: u.email, isSuperAdmin: u.isSuperAdmin, isSponsor: u.isSponsor, leadTeamId: u.leadTeamId });
 
@@ -34,6 +60,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   const [projectIds, setProjectIds] = React.useState<string[]>([]);
   const [projectRoles, setProjectRoles] = React.useState<Record<string, ProjectRole | null>>({});
   const [teams, setTeams] = React.useState<TeamsData | null>(null);
+  const [history, setHistory] = React.useState<{ at: string; actor_name: string; action: string; project_id: string | null; detail: Record<string, unknown> }[]>([]);
   const [draft, setDraft] = React.useState<Draft | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -53,6 +80,8 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       setTeams(await teamsApi.load(true));
       if (found) {
         const { data } = await supabase.from('members').select('project_id,project_role').ilike('email', found.email);
+        const log = await supabase.from('audit_log').select('at,actor_name,action,project_id,detail').ilike('target_email', found.email).order('at', { ascending: false }).limit(30);
+        setHistory((log.data || []) as typeof history);
         setProjectRoles(Object.fromEntries(((data || []) as { project_id: string; project_role: ProjectRole | null }[]).map((r) => [r.project_id, r.project_role])));
       }
     } catch (error) {
@@ -187,6 +216,21 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
               ))}
               <div style={hint}>The Team Lead or the PM assigns people and their role in each project's Members page.</div>
             </>)}
+
+            {block('History', history.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No changes recorded yet.</div> : (
+              <div style={{ display: 'flex', flexDirection: 'column', maxHeight: 220, overflowY: 'auto' }}>
+                {history.map((h, i) => {
+                  const proj = h.project_id ? projects.find((p) => p.id === h.project_id) : null;
+                  return (
+                    <div key={i} style={{ display: 'flex', gap: 10, fontSize: 12, padding: '6px 0', borderBottom: `1px solid ${C.bg2}` }}>
+                      <span style={{ color: C.text3, whiteSpace: 'nowrap' }}>{when(h.at)}</span>
+                      <span style={{ flex: 1 }}>{describeAudit(h.action, h.detail)}{proj ? ` · ${proj.code}` : ''}</span>
+                      <span style={{ color: C.text2, whiteSpace: 'nowrap' }}>{h.actor_name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
 
             {!user.isSuperAdmin && !isSelf && (
               <section style={{ border: '1px solid #FECACA', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

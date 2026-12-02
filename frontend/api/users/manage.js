@@ -28,8 +28,11 @@ export default async function handler(req, res) {
   const callerId = authData.user.id;
   const { data: caller, error: callerError } = await supabase.from('profiles').select('role,is_active,is_super_admin').eq('id', callerId).maybeSingle();
   if (callerError) return res.status(500).json({ error: callerError.message });
-  // Acting as Super Admin
-  if (caller?.role !== 'admin' || !caller.is_super_admin || caller.is_active === false) return res.status(403).json({ error: 'FORBIDDEN' });
+  if (!caller || caller.is_active === false) return res.status(403).json({ error: 'FORBIDDEN' });
+  const isSuper = caller.role === 'admin' && caller.is_super_admin;
+  // A Team Lead (acting) may invite Staff who are already in a member list; everything else is for a Super Admin.
+  const teamLeadInvite = caller.role === 'team_lead' && req.method === 'POST' && req.body?.role === 'member';
+  if (!isSuper && !teamLeadInvite) return res.status(403).json({ error: 'FORBIDDEN' });
 
   // GET: sign-in activity for the Users page (only the auth admin API can read it).
   if (req.method === 'GET') {
@@ -58,6 +61,14 @@ export default async function handler(req, res) {
       if (memberError) return res.status(500).json({ error: memberError.message });
       if (!member) return res.status(400).json({ error: 'EMAIL_NOT_ALLOWED' });
       if (member.type === 'client') return res.status(400).json({ error: 'ROLE_TYPE_MISMATCH' });
+      if (teamLeadInvite) {
+        // only people in a project of the Team Lead's own team
+        const { data: lead } = await supabase.from('team_leads').select('team_id').eq('user_id', callerId).maybeSingle();
+        const { data: inTeam } = lead
+          ? await supabase.from('members').select('id, projects!inner(team_id)').ilike('email', email).eq('type', 'internal').eq('projects.team_id', lead.team_id).limit(1)
+          : { data: [] };
+        if (!inTeam || !inTeam.length) return res.status(403).json({ error: 'NOT_IN_YOUR_TEAM' });
+      }
     }
     const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, role: 'member' },

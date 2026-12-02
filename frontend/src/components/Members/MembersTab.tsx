@@ -8,6 +8,8 @@ import { imageFileToPng } from '../../utils/imagePng';
 import type { Member, ProjectRole } from '../../types';
 import { PROJECT_ROLE_LABEL, clearProjectsAccess } from '../../services/access';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
+import { useAuth } from '../../contexts/AuthContext';
+import { adminUsersApi } from '../../services/adminUsers';
 import { supabase } from '../../services/supabase';
 
 export const ROLES = [
@@ -60,6 +62,24 @@ export default function MembersTab({ projectId, extraActions }: Props) {
   const { members, fetchMembers, createMember, updateMember, deleteMember } = useStore();
   // The PM of the project, the team's lead and Super Admins manage the member list (database rule "members" write).
   const canEdit = useRolePermissions().getScreenAccess('members') === 'full';
+  const { profile: me } = useAuth();
+  // Team Leads and Super Admins (acting) can send a sign-in invitation to staff who have no account yet.
+  const canInvite = me?.role === 'admin' || me?.role === 'team_lead';
+  const [people, setPeople] = useState<{ email: string; name: string; active: boolean }[]>([]);
+  const loadPeople = React.useCallback(async () => {
+    const { data } = await supabase.from('profiles').select('email,full_name,is_active,role');
+    setPeople(((data || []) as { email: string; full_name: string; is_active: boolean; role: string }[])
+      .filter((p) => p.role !== 'client').map((p) => ({ email: String(p.email || '').toLowerCase(), name: p.full_name || '', active: p.is_active !== false })));
+  }, []);
+  React.useEffect(() => { void loadPeople(); }, [loadPeople]);
+  const accountOf = (email: string) => people.find((p) => p.email === String(email || '').trim().toLowerCase());
+  const invite = async (mb: Member) => {
+    try {
+      await adminUsersApi.invite(mb.email.trim().toLowerCase(), mb.name, 'member');
+      toast.success(`Invitation sent to ${mb.email}`);
+      await loadPeople();
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not send the invitation'); }
+  };
   const [filter, setFilter]     = useState<'all' | 'internal' | 'client'>('all');
   const [modal, setModal]       = useState<Partial<Member> | null>(null);
   const [deleting, setDeleting] = useState<Member | null>(null);
@@ -274,6 +294,12 @@ export default function MembersTab({ projectId, extraActions }: Props) {
                   <td style={TD}>
                     <span style={{ fontSize: 11, fontWeight: 600, color: roleColor(mb.role || ''), background: roleColor(mb.role || '') + '18', padding: '3px 10px', borderRadius: 20 }}>{mb.role || '—'}</span>
                     {mb.type === 'internal' && <AccessChip m={mb} />}
+                    {mb.type === 'internal' && mb.email && !accountOf(mb.email) && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 10.5, color: '#B45309' }}>
+                        No account yet
+                        {canInvite && <button type="button" onClick={() => void invite(mb)} style={{ border: 0, background: 'transparent', color: C.primary, fontSize: 10.5, fontWeight: 700, cursor: 'pointer', padding: 0 }}>Invite</button>}
+                      </div>
+                    )}
                   </td>
                   <td style={{ ...TD, color: C.text2, fontSize: 11 }}>{mb.position || '—'}</td>
                   <td style={{ ...TD, color: C.blue }}>{mb.email}</td>
@@ -299,7 +325,7 @@ export default function MembersTab({ projectId, extraActions }: Props) {
         {shown.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: C.text3 }}>No members yet.</div>}
       </Card>
 
-      {modal !== null && <MemberModal data={modal} onClose={() => setModal(null)} onSave={handleSave} />}
+      {modal !== null && <MemberModal data={modal} people={people} onClose={() => setModal(null)} onSave={handleSave} />}
       {deleting && <ConfirmModal message={`Remove ${deleting.name}?`} onConfirm={handleDelete} onCancel={() => setDeleting(null)} />}
     </div>
   );
@@ -318,7 +344,7 @@ function AccessChip({ m }: { m: Member }) {
 
 const ACCESS_FROM_POSITION: Record<string, ProjectRole> = { 'Project Manager': 'pm', 'Project Advisor': 'advisor', 'Project Leader': 'lead' };
 
-function MemberModal({ data, onClose, onSave }: { data: Partial<Member>; onClose: () => void; onSave: (f: Partial<Member>) => void }) {
+function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>; people: { email: string; name: string; active: boolean }[]; onClose: () => void; onSave: (f: Partial<Member>) => void }) {
   const [form, setForm] = useState<Partial<Member>>({ name: '', thaiName: '', nickname: '', role: '', position: '', email: '', tel: '', ext: '', type: 'internal', notes: '', ...data });
   const up = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
   const isPm = /project manager/i.test(form.role ?? '') && form.type !== 'client';
@@ -329,6 +355,15 @@ function MemberModal({ data, onClose, onSave }: { data: Partial<Member>; onClose
   return (
     <Modal title={form.id ? 'Edit Member' : 'Add Member'} onClose={onClose} width={520}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        {!form.id && form.type !== 'client' && people.length > 0 && (
+          <div style={{ gridColumn: '1 / -1' }}>
+            <FormRow label="Pick a person (people who can sign in)">
+              <Select value="" onChange={(v) => { const p = people.find((x) => x.email === v); if (p) setForm((f) => ({ ...f, email: p.email, name: f.name || p.name })); }}
+                options={[{ value: '', label: 'Choose… (or type the details below)' }, ...people.filter((p) => p.active).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
+                  .map((p) => ({ value: p.email, label: `${p.name || p.email} · ${p.email}` }))]} />
+            </FormRow>
+          </div>
+        )}
         <FormRow label="Full Name" required>
           <Input autoFocus value={form.name ?? ''} onChange={v => up('name', v)} placeholder="e.g. John Smith" />
         </FormRow>

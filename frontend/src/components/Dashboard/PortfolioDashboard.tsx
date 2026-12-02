@@ -12,6 +12,7 @@ import { HEALTH_LOOK, healthLevel, isClosedStatus, isHyperCareStatus, projectHea
 import { isMyTask, myIdentityNames } from '../../utils/myTasks';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Issue, Member, Milestone, Project, Risk, Task } from '../../types';
+import { teamsApi, type TeamsData } from '../../services/teams';
 
 const F = 'Poppins, sans-serif';
 
@@ -56,13 +57,25 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const showRisks = permissions.isTabVisible('risks');
   const showMs = permissions.isTabVisible('ms');
   const canSeeBilling = showMs && permissions.getMaskedAmount(1) !== 0;
-  const projects = useStore((s) => s.projects);
-  const tasks = useStore((s) => s.tasks);
-  const milestones = useStore((s) => s.milestones);
+  // Team filter (Super Admin and Sponsors see every team; others usually one)
+  const [teamId, setTeamId] = React.useState('');
+  const [teams, setTeams] = React.useState<TeamsData | null>(null);
+  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
+  const allProjects = useStore((s) => s.projects);
+  const projects = React.useMemo(() => (teamId ? allProjects.filter((p) => p.teamId === teamId) : allProjects), [allProjects, teamId]);
+  const inTeam = React.useMemo(() => new Set(projects.map((p) => p.id)), [projects]);
+  const allTasks = useStore((s) => s.tasks);
+  const allMilestones = useStore((s) => s.milestones);
+  const tasks = React.useMemo(() => allTasks.filter((t) => inTeam.has(t.projectId)), [allTasks, inTeam]);
+  const milestones = React.useMemo(() => allMilestones.filter((m) => inTeam.has(m.projectId)), [allMilestones, inTeam]);
+  const teamsInUse = (teams?.teams || []).filter((t) => allProjects.some((p) => p.teamId === t.id));
   const masterCodes = useStore((s) => s.masterCodes);
-  const [issues, setIssues] = React.useState<Issue[]>([]);
-  const [risks, setRisks] = React.useState<Risk[]>([]);
-  const [members, setMembers] = React.useState<Member[]>([]);
+  const [allIssues, setIssues] = React.useState<Issue[]>([]);
+  const [allRisks, setRisks] = React.useState<Risk[]>([]);
+  const [allMembers, setMembers] = React.useState<Member[]>([]);
+  const issues = React.useMemo(() => allIssues.filter((x) => inTeam.has(x.projectId)), [allIssues, inTeam]);
+  const risks = React.useMemo(() => allRisks.filter((x) => inTeam.has(x.projectId)), [allRisks, inTeam]);
+  const members = React.useMemo(() => allMembers.filter((x) => inTeam.has(x.projectId)), [allMembers, inTeam]);
 
   // Cross-project lists the store does not hold; RLS limits them to the user's projects.
   React.useEffect(() => {
@@ -401,9 +414,18 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
 
   return (
     <div style={{ padding: isMobile ? '18px 14px' : '28px 32px', fontFamily: F }}>
-      <div style={{ marginBottom: 20 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 6px' }}>Dashboard</h2>
-        <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>{format(today, 'EEEE dd/MM/yyyy')} · what needs attention across your projects</p>
+      <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 6px' }}>Dashboard</h2>
+          <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>{format(today, 'EEEE dd/MM/yyyy')} · what needs attention across your projects</p>
+        </div>
+        {teamsInUse.length > 1 && (
+          <select value={teamId} onChange={(e) => setTeamId(e.target.value)} aria-label="Team"
+            style={{ height: 34, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 10px', fontFamily: F, fontSize: 13, background: C.white, color: C.text }}>
+            <option value="">All teams</option>
+            {teamsInUse.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : `repeat(${kpis.length}, minmax(0, 1fr))`, gap: 12, marginBottom: 16 }}>
