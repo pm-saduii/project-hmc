@@ -23,6 +23,8 @@ export interface Project {
   subTeamId?: string | null;
   /** What the customer bought (New Project). */
   purchase?: ProjectPurchase;
+  /** Type of project: SaaS · Outsource · Hybrid (lookup "project_type"). */
+  projectType?: string;
   /** Task template the project started from. */
   templateId?: string | null;
 }

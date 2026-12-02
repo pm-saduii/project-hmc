@@ -69,7 +69,9 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
     status: statusOptions[0]?.codeValue || 'Planning', startDate: '', endDate: '',
     teamId: profile?.role === 'team_lead' ? profile.leadTeamId || '' : '', subTeamId: '',
     softwareVersion: 'Workplaze' as Project['softwareVersion'],
+    projectType: '',
   });
+  const typeOptions = masterCodes.filter((c) => c.codeType === 'project_type' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
   const up = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
   const [purchase, setPurchase] = React.useState<ProjectPurchase>({ modules: [], services: ['Implementation'], employees: null, users: null, notes: '' });
   const [logo, setLogo] = React.useState('');
@@ -78,7 +80,7 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
   const [saving, setSaving] = React.useState(false);
 
   // Suggested template: "with Customization" when customization or interfaces were bought, else the standard one.
-  const custom = (purchase.services || []).some((s) => s === 'Customization' || s === 'Interface');
+  const custom = (purchase.services || []).some((s) => s === 'Customization' || s === 'Integration');
   const suggested = React.useMemo(() => {
     const byName = (re: RegExp) => templates.find((t) => re.test(t.name));
     return (custom ? byName(/custom/i) : byName(/standard/i)) || templates[0];
@@ -97,6 +99,7 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
   const create = async () => {
     if (!form.name.trim()) { toast.error('Enter the project name'); return; }
     if (!form.client.trim()) { toast.error('Enter the customer'); return; }
+    if (!form.projectType) { toast.error('Pick the type of project'); return; }
     if (!form.teamId || !form.subTeamId) { toast.error('Pick the team and sub-team'); return; }
     if (!(purchase.modules || []).length) { toast.error('Pick at least one module the customer bought'); return; }
     if (!templateId) { toast.error('Pick a task template'); return; }
@@ -136,6 +139,19 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
                 </select>
               </Field>
             </div>
+            <Field title="Type of project" required>
+              <span role="radiogroup" aria-label="Type of project" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {typeOptions.map((t) => {
+                  const on = form.projectType === t.codeValue;
+                  return (
+                    <button key={t.codeValue} type="button" role="radio" aria-checked={on} onClick={() => up('projectType', t.codeValue)}
+                      style={{ flex: '1 1 90px', height: 34, borderRadius: 8, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 600,
+                        border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primary : C.white, color: on ? '#fff' : C.text2 }}>{t.label}</button>
+                  );
+                })}
+                {typeOptions.length === 0 && <span style={{ fontSize: 12, color: C.text3 }}>Set up project types in Settings.</span>}
+              </span>
+            </Field>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <Field title="Team" required>
                 <select value={form.teamId} disabled={!isSuper} onChange={(e) => up('teamId', e.target.value)} style={input}>
@@ -210,7 +226,7 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
                 );
               })}
             </div>
-            <span style={{ fontSize: 11, color: C.text3 }}>{custom ? 'Customization or interfaces were bought, so the plan with customization is suggested.' : 'Standard implementation suggested from what was bought.'}</span>
+            <span style={{ fontSize: 11, color: C.text3 }}>{custom ? 'Customization or integration was bought, so the plan with customization is suggested.' : 'Standard implementation suggested from what was bought.'}</span>
           </div>
         </div>
       </div>
