@@ -34,9 +34,9 @@ type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean
 
 const WORKSPACE_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: <LayoutDashboard size={18} />, end: true },
+  { to: '/projects', label: 'Projects', icon: <FolderKanban size={18} /> },
   { to: '/one-page', label: 'One Page', icon: <FileText size={18} /> },
   { to: '/external-status', label: 'External Status', icon: <Presentation size={18} /> },
-  { to: '/projects', label: 'Projects', icon: <FolderKanban size={18} /> },
   { to: '/my-tasks', label: 'My Tasks', icon: <ListChecks size={18} /> },
   { to: '/budget', label: 'Budget Control', icon: <Wallet size={18} /> },
   { to: '/notifications', label: 'Notifications', icon: <BellRing size={18} /> },
