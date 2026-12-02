@@ -33,6 +33,8 @@ export interface Project {
 export interface ProjectPurchase {
   modules?: string[];
   services?: string[];
+  /** Number of companies (legal entities) in scope. */
+  companies?: number | null;
   employees?: number | null;
   users?: number | null;
   notes?: string;

@@ -241,13 +241,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
       </FormRow>
       <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', margin: '4px 0 16px' }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>What the customer bought</div>
-        <div style={{ marginBottom: 12 }}>
-          <FormRow label="Type of project">
-            <Select value={projectType} onChange={setProjectType}
-              options={[{ value: '', label: 'Select…' }, ...masterCodes.filter((c) => c.codeType === 'project_type' && (c.active || c.codeValue === projectType)).sort((x, y) => x.sortOrder - y.sortOrder).map((c) => ({ value: c.codeValue, label: c.label }))]} />
-          </FormRow>
-        </div>
-        <PurchaseFields software={softwareVersion} onSoftware={setSoftwareVersion} value={purchase} onChange={setPurchase} />
+        <PurchaseFields software={softwareVersion} onSoftware={setSoftwareVersion} projectType={projectType} onProjectType={setProjectType} value={purchase} onChange={setPurchase} />
       </section>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
         <FormRow label="Enable Email Reminder">
