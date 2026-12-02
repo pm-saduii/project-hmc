@@ -9,6 +9,7 @@ import { Btn, Modal, C } from '../Common';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Project } from '../../types';
 import ProjectModal from './ProjectModal';
+import NewProjectModal from './NewProjectModal';
 import PortfolioDashboard from './PortfolioDashboard';
 import ProjectsBoard from './ProjectsBoard';
 import { useProjectsAccess } from '../../services/access';
@@ -198,7 +199,7 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
         </div>
       )}
 
-      {showAdd  && <ProjectModal onClose={() => setShowAdd(false)} />}
+      {showAdd  && <NewProjectModal onClose={() => setShowAdd(false)} onCreated={openProject} />}
       {editing  && <ProjectModal project={editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <Modal title="Delete Project" onClose={cancelDelete} width={440}>

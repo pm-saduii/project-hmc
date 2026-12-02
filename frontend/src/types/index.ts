@@ -21,6 +21,19 @@ export interface Project {
   /** Main team (access) and sub-team (reference / filter). */
   teamId?: string | null;
   subTeamId?: string | null;
+  /** What the customer bought (New Project). */
+  purchase?: ProjectPurchase;
+  /** Task template the project started from. */
+  templateId?: string | null;
+}
+
+/** What the customer bought: modules (Work Systems lookup codes), services (Purchased Services lookup codes), scope. */
+export interface ProjectPurchase {
+  modules?: string[];
+  services?: string[];
+  employees?: number | null;
+  users?: number | null;
+  notes?: string;
 }
 
 export interface MasterCode {

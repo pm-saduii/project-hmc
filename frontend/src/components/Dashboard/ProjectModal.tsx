@@ -4,8 +4,9 @@ import { useStore } from '../../store';
 import { taskApi } from '../../services/api';
 import { supabase } from '../../services/supabase';
 import { Modal, FormRow, Input, Select, Textarea, Btn, C } from '../Common';
-import type { Project } from '../../types';
+import type { Project, ProjectPurchase } from '../../types';
 import { imageFileToPng } from '../../utils/imagePng';
+import PurchaseFields from './PurchaseFields';
 import { useAuth } from '../../contexts/AuthContext';
 import { teamsApi, type TeamsData } from '../../services/teams';
 
@@ -97,6 +98,10 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
 
   // Customer logo: kept apart from the form so saving works before the logo column exists.
   const [logo, setLogo] = useState<string>(project?.logo || '');
+  // What the customer bought (kept apart from the form: saved only when it changed)
+  const [purchase, setPurchase] = useState<ProjectPurchase>(project?.purchase || {});
+  const [softwareVersion, setSoftwareVersion] = useState<Project['softwareVersion']>(project?.softwareVersion || 'Workplaze');
+  const purchaseChanged = JSON.stringify(purchase) !== JSON.stringify(project?.purchase || {}) || softwareVersion !== (project?.softwareVersion || 'Workplaze');
   const logoChanged = logo !== (project?.logo || '');
   const pickLogo = async (file: File | undefined) => {
     if (!file) return;
@@ -114,7 +119,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
     if (!form.subTeamId) { toast.error('Pick the sub-team'); return; }
     setSaving(true);
     try {
-      if (project) { await updateProject(project.id, logoChanged ? { ...form, logo } : form); toast.success('Project updated'); }
+      if (project) { await updateProject(project.id, { ...form, ...(logoChanged ? { logo } : {}), ...(purchaseChanged ? { purchase, softwareVersion } : {}) }); toast.success('Project updated'); }
       else {
         const created = await createProject(logo ? { ...form, logo } : form);
         if (copyFromProjectId) {
@@ -232,34 +237,10 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
       <FormRow label="Description">
         <Textarea value={form.description} onChange={v => up('description', v)} rows={2} placeholder="Brief project description…" />
       </FormRow>
-      {!project && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-          <FormRow label="Copy Tasks From Previous Project">
-            <Select
-              value={copyFromProjectId}
-              onChange={setCopyFromProjectId}
-              options={[
-                { value: '', label: '— Do not copy —' },
-                ...projects
-                  .map(p => ({ value: p.id, label: `${p.code || p.id} - ${p.name}` })),
-              ]}
-            />
-          </FormRow>
-          <div />
-          {copyFromProjectId && (
-            <FormRow label="Copy Scope">
-              <Select
-                value={copyScope}
-                onChange={(v) => setCopyScope(v as 'all' | 'main')}
-                options={[
-                  { value: 'all', label: 'Copy All Tasks (Main + Sub)' },
-                  { value: 'main', label: 'Copy Main Tasks Only' },
-                ]}
-              />
-            </FormRow>
-          )}
-        </div>
-      )}
+      <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', margin: '4px 0 16px' }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>What the customer bought</div>
+        <PurchaseFields software={softwareVersion} onSoftware={setSoftwareVersion} value={purchase} onChange={setPurchase} />
+      </section>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
         <FormRow label="Enable Email Reminder">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

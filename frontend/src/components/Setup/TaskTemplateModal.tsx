@@ -40,7 +40,8 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
   const [savingTemplateName, setSavingTemplateName] = useState(false);
   const [savingItems, setSavingItems] = useState(false);
 
-  const [sourceMode, setSourceMode] = useState<CopySourceMode>('project');
+  // Tasks come from a template only (copying another project's tasks is turned off).
+  const [sourceMode, setSourceMode] = useState<CopySourceMode>('template');
   const [sourceProjectId, setSourceProjectId] = useState('');
   const [sourceTemplateId, setSourceTemplateId] = useState('');
   const [password, setPassword] = useState('');
@@ -377,58 +378,14 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
               Target Project: <strong>{activeProject?.name || '-'}</strong>
             </div>
 
-            <FormRow label="Copy Source">
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={() => setSourceMode('project')}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: `1px solid ${sourceMode === 'project' ? C.primary : C.border}`,
-                    background: sourceMode === 'project' ? C.primaryBg : C.white,
-                    color: sourceMode === 'project' ? C.primary : C.text,
-                    cursor: 'pointer',
-                  }}
-                >
-                  From Project
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSourceMode('template')}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: `1px solid ${sourceMode === 'template' ? C.primary : C.border}`,
-                    background: sourceMode === 'template' ? C.primaryBg : C.white,
-                    color: sourceMode === 'template' ? C.primary : C.text,
-                    cursor: 'pointer',
-                  }}
-                >
-                  From Template
-                </button>
-              </div>
+            <FormRow label="Template" required>
+              <Select
+                value={sourceTemplateId}
+                onChange={setSourceTemplateId}
+                options={templateOptions.length ? templateOptions : [{ value: '', label: 'No template available' }]}
+                disabled={!templateOptions.length || templatesLoading}
+              />
             </FormRow>
-
-            {sourceMode === 'project' ? (
-              <FormRow label="Source Project" required>
-                <Select
-                  value={sourceProjectId}
-                  onChange={setSourceProjectId}
-                  options={sourceProjectOptions.length ? sourceProjectOptions : [{ value: '', label: 'No source project available' }]}
-                  disabled={!sourceProjectOptions.length}
-                />
-              </FormRow>
-            ) : (
-              <FormRow label="Template" required>
-                <Select
-                  value={sourceTemplateId}
-                  onChange={setSourceTemplateId}
-                  options={templateOptions.length ? templateOptions : [{ value: '', label: 'No template available' }]}
-                  disabled={!templateOptions.length || templatesLoading}
-                />
-              </FormRow>
-            )}
 
             <FormRow label="Password" required>
               <Input value={password} onChange={setPassword} placeholder="*********" />
@@ -442,7 +399,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
               <Btn variant="ghost" onClick={onClose} disabled={loading}>Cancel</Btn>
               <Btn
                 onClick={handleConfirmCopy}
-                disabled={loading || !activeProject?.id || !password.trim() || (sourceMode === 'project' ? !sourceProjectId : !sourceTemplateId)}
+                disabled={loading || !activeProject?.id || !password.trim() || !sourceTemplateId}
               >
                 {loading ? 'Copying…' : 'Confirm Copy'}
               </Btn>
