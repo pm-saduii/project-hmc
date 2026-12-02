@@ -268,57 +268,84 @@ export default function MembersTab({ projectId, extraActions }: Props) {
             })}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: '24%' }} /><col style={{ width: '18%' }} /><col style={{ width: '16%' }} /><col style={{ width: '22%' }} />
+              <col style={{ width: 86 }} /><col /><col style={{ width: canEdit ? 84 : 0 }} />
+            </colgroup>
             <thead>
               <tr style={{ background: C.bg }}>
-                {['Member', 'Nickname', 'Role', 'Position', 'Email', 'Tel', 'Ext', 'Type', 'Notes', ''].map(h => (
-                  <th key={h} style={TH}>{h}</th>
+                {['Member', 'Role', 'Access', 'Contact', 'Type', 'Notes', ''].map((h, k) => (
+                  <th key={k} style={TH}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {shown.map((mb, i) => (
+              {shown.map((mb, i) => {
+                const line1: React.CSSProperties = { fontSize: 13, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+                const line2: React.CSSProperties = { fontSize: 11, color: C.text3, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+                const noAccount = mb.type === 'internal' && !!mb.email && !accountOf(mb.email);
+                const sub = [mb.thaiName, mb.nickname ? `“${mb.nickname}”` : ''].filter(Boolean).join(' · ');
+                const contact2 = [mb.tel, mb.ext ? `ext ${mb.ext}` : ''].filter(Boolean).join(' · ');
+                return (
                 <tr key={mb.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}
                   onMouseEnter={e => e.currentTarget.style.background = C.primaryBg}
                   onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? C.white : C.bg}>
+                  {/* Member: name / Thai name · nickname */}
                   <td style={TD}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                       <Avatar name={mb.name} size={30} />
-                      <div>
-                        <div style={{ fontWeight: 600, color: C.text }}>{mb.name}</div>
-                        {mb.thaiName ? <div style={{ fontSize: 11, color: C.text3, marginTop: 2 }}>{mb.thaiName}</div> : null}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ ...line1, fontWeight: 600 }} title={mb.name}>{mb.name}</div>
+                        <div style={line2} title={sub}>{sub || '\u00a0'}</div>
                       </div>
                     </div>
                   </td>
-                  <td style={{ ...TD, color: C.text2 }}>{mb.nickname}</td>
+                  {/* Role: position in the project / job title */}
                   <td style={TD}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: roleColor(mb.role || ''), background: roleColor(mb.role || '') + '18', padding: '3px 10px', borderRadius: 20 }}>{mb.role || '—'}</span>
-                    {mb.type === 'internal' && <AccessChip m={mb} />}
-                    {mb.type === 'internal' && mb.email && !accountOf(mb.email) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 10.5, color: '#B45309' }}>
-                        No account yet
-                        {canInvite && <button type="button" onClick={() => void invite(mb)} style={{ border: 0, background: 'transparent', color: C.primary, fontSize: 10.5, fontWeight: 700, cursor: 'pointer', padding: 0 }}>Invite</button>}
-                      </div>
-                    )}
+                    <div style={{ ...line1, fontWeight: 600, color: roleColor(mb.role || '') }} title={mb.role}>
+                      <span aria-hidden="true" style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: roleColor(mb.role || ''), marginRight: 6, verticalAlign: 'middle' }} />
+                      {mb.role || '—'}
+                    </div>
+                    <div style={line2} title={mb.position}>{mb.position || '\u00a0'}</div>
                   </td>
-                  <td style={{ ...TD, color: C.text2, fontSize: 11 }}>{mb.position || '—'}</td>
-                  <td style={{ ...TD, color: C.blue }}>{mb.email}</td>
-                  <td style={{ ...TD, fontFamily: 'Poppins, sans-serif', fontSize: 13 }}>{mb.tel}</td>
-                  <td style={{ ...TD, fontFamily: 'Poppins, sans-serif', fontSize: 13 }}>{mb.ext || '—'}</td>
+                  {/* Access in the system (internal staff only) */}
+                  <td style={TD}>
+                    {mb.type === 'internal' && mb.projectRole ? (
+                      <>
+                        <div style={{ ...line1, fontWeight: 600, color: C.primary }}>{PROJECT_ROLE_LABEL[mb.projectRole]}</div>
+                        {noAccount ? (
+                          <div style={{ ...line2, color: '#B45309' }}>
+                            No account{canInvite && <> · <button type="button" onClick={() => void invite(mb)} style={{ border: 0, background: 'transparent', color: C.primary, fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}>Invite</button></>}
+                          </div>
+                        ) : <div style={line2}>{accessExtras(mb) || '\u00a0'}</div>}
+                      </>
+                    ) : <span style={{ fontSize: 12, color: C.text3 }}>—</span>}
+                  </td>
+                  {/* Contact: email / tel · ext */}
+                  <td style={TD}>
+                    <div style={{ ...line1, color: C.blue }} title={mb.email}>{mb.email || '—'}</div>
+                    <div style={line2}>{contact2 || '\u00a0'}</div>
+                  </td>
                   <td style={TD}>
                     <Badge bg={mb.type === 'internal' ? C.primaryBg : C.amberBg} color={mb.type === 'internal' ? C.primary : C.amber}>
                       {mb.type === 'internal' ? 'Internal' : 'Client'}
                     </Badge>
                   </td>
-                  <td style={{ ...TD, color: C.text3, maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11 }}>{mb.notes || '—'}</td>
                   <td style={TD}>
-                    <div style={{ display: 'flex', gap: 5 }}>
-                      {canEdit && <><button onClick={() => setModal(mb)} style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', background: C.primaryBg, border: 'none', borderRadius: 8, padding: '8px', minWidth: 34, minHeight: 34, fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={16} /></button>
-                      <button onClick={() => setDeleting(mb)} style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', background: C.redBg, border: 'none', borderRadius: 8, padding: '8px', minWidth: 34, minHeight: 34, fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={16} /></button></>}
-                    </div>
+                    <div title={mb.notes} style={{ fontSize: 12, color: mb.notes ? C.text2 : C.text3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 }}>{mb.notes || '—'}</div>
+                  </td>
+                  <td style={{ ...TD, padding: canEdit ? TD.padding : 0 }}>
+                    {canEdit && (
+                      <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
+                        <button onClick={() => setModal(mb)} title="Edit" aria-label={`Edit ${mb.name}`} style={{ display: 'inline-grid', placeItems: 'center', background: C.primaryBg, border: 'none', borderRadius: 8, width: 30, height: 30, color: C.primary, cursor: 'pointer' }}><Pencil size={14} /></button>
+                        <button onClick={() => setDeleting(mb)} title="Remove" aria-label={`Remove ${mb.name}`} style={{ display: 'inline-grid', placeItems: 'center', background: C.redBg, border: 'none', borderRadius: 8, width: 30, height: 30, color: C.red, cursor: 'pointer' }}><Trash2 size={14} /></button>
+                      </div>
+                    )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -331,16 +358,12 @@ export default function MembersTab({ projectId, extraActions }: Props) {
   );
 }
 
-/** Role in the project (access) with the two extra rights. */
-function AccessChip({ m }: { m: Member }) {
-  if (!m.projectRole) return null;
-  const extra = [m.canViewBudget && m.projectRole !== 'pm' && m.projectRole !== 'advisor' ? 'budget' : '', m.canEditEffort && m.projectRole !== 'pm' ? 'effort' : ''].filter(Boolean);
-  return (
-    <div title="Access in this project" style={{ fontSize: 10.5, color: C.text2, marginTop: 4 }}>
-      Access: <b style={{ color: C.primary }}>{PROJECT_ROLE_LABEL[m.projectRole]}</b>{extra.length ? ` + ${extra.join(', ')}` : ''}
-    </div>
-  );
+/** "Views budget · Edits effort" beyond what the role in the project gives. */
+function accessExtras(m: Member): string {
+  return [m.canViewBudget && m.projectRole !== 'pm' && m.projectRole !== 'advisor' ? 'Views budget' : '', m.canEditEffort && m.projectRole !== 'pm' ? 'Edits effort' : '']
+    .filter(Boolean).join(' · ');
 }
+
 
 const ACCESS_FROM_POSITION: Record<string, ProjectRole> = { 'Project Manager': 'pm', 'Project Advisor': 'advisor', 'Project Leader': 'lead' };
 

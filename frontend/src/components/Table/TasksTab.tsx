@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Pencil, Trash2, Check, X, SlidersHorizontal, FileCheck2 } from 'lucide-react';
+import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Pencil, Trash2, Check, X, SlidersHorizontal, FileCheck2, Flag } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
@@ -2549,16 +2549,8 @@ export default function TasksTab({ projectId, extraActions }: Props) {
                         {!isNew && rowTask.visibility === 'internal' && (
                           <span title="Internal task: not shown to the customer (External Status, Weekly status, customer PDF)" style={{ flexShrink:0, fontSize:11, fontWeight:700, color:'#475569', background:'#E2E8F0', padding:'0 6px', borderRadius:999 }}>🔒 Internal</span>
                         )}
-                        {!isNew && rowTask.isMilestone && (
-                          <span title="Key milestone (External Status report)" style={{ flexShrink:0, fontSize:11, fontWeight:700, color:'#B45309', background:'#FEF3C7', padding:'0 6px', borderRadius:999 }}>◆ Milestone</span>
-                        )}
-                        {!isNew && (deliverablesByTask[rowTask.id] || []).map((d) => (
-                          <span key={d.deliverableId} title={`Deliverable: ${d.name} · ${STATUS_INFO[d.status]?.label || d.status} (Methodology)`}
-                            style={{ display:'inline-flex', alignItems:'center', gap:3, flexShrink:0, maxWidth:110, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap',
-                              fontSize:11, fontWeight:600, padding:'0 6px', borderRadius:999, background:STATUS_INFO[d.status]?.bg || C.bg2, color:STATUS_INFO[d.status]?.fg || C.text2 }}>
-                            <FileCheck2 size={10} style={{ flexShrink:0 }} />{d.name}
-                          </span>
-                        ))}
+                        {!isNew && rowTask.isMilestone && <MilestoneMark />}
+                        {!isNew && (deliverablesByTask[rowTask.id] || []).length > 0 && <DeliverablesMark list={deliverablesByTask[rowTask.id]} />}
                       </div>
                     )}
                     {isColumnVisible('duration') && (
@@ -3785,5 +3777,57 @@ function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onInsertBef
         }}>Save Changes</Btn>
       </div>
     </Modal>
+  );
+}
+
+/** Key milestone: an amber flag next to the task name (◆ is already used for parent tasks). */
+function MilestoneMark() {
+  return (
+    <span title="Key milestone (External Status · Key Milestone Tracker)" aria-label="Key milestone"
+      style={{ flexShrink: 0, width: 16, height: 16, display: 'inline-grid', placeItems: 'center' }}>
+      <Flag size={13} color="#D97706" fill="#FCD34D" strokeWidth={2.2} aria-hidden="true" />
+    </span>
+  );
+}
+
+/** Deliverables produced by the task: one icon (with a count); hover or click lists what has to be delivered. */
+function DeliverablesMark({ list }: { list: { deliverableId: string; name: string; status: string }[] }) {
+  const ref = React.useRef<HTMLButtonElement | null>(null);
+  const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
+  const [pinned, setPinned] = React.useState(false);
+  const show = () => { const r = ref.current?.getBoundingClientRect(); if (r) setPos({ x: Math.min(r.left, window.innerWidth - 280), y: r.bottom + 6 }); };
+  const hide = () => { if (!pinned) setPos(null); };
+  React.useEffect(() => {
+    if (!pinned) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) { setPinned(false); setPos(null); } };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [pinned]);
+  const done = list.filter((d) => ['signed', 'final', 'not_required'].includes(d.status)).length;
+  return (
+    <>
+      <button ref={ref} type="button" aria-label={`${list.length} deliverable${list.length > 1 ? 's' : ''} to send`}
+        onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
+        onClick={(e) => { e.stopPropagation(); setPinned((p) => !p); show(); }}
+        style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2, height: 20, padding: '0 5px', border: 0, borderRadius: 999, cursor: 'pointer',
+          background: done === list.length ? '#D1FAE5' : '#EEF2FF', color: done === list.length ? '#047857' : '#4338CA', fontSize: 10.5, fontWeight: 700, fontFamily: 'Poppins, sans-serif' }}>
+        <FileCheck2 size={12} />{list.length > 1 ? list.length : ''}
+      </button>
+      {pos && (
+        <div role="tooltip" style={{ position: 'fixed', left: pos.x, top: pos.y, zIndex: 1000, width: 270, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10,
+          boxShadow: '0 10px 30px rgba(15,23,42,0.15)', padding: '10px 12px', fontFamily: 'Poppins, sans-serif' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, marginBottom: 6 }}>TO DELIVER ({done}/{list.length} done)</div>
+          {list.map((d) => (
+            <div key={d.deliverableId} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', padding: '4px 0', borderTop: `1px solid ${C.bg2}`, fontSize: 12 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.text, minWidth: 0 }}><FileCheck2 size={12} style={{ flexShrink: 0, color: C.text3 }} />{d.name}</span>
+              <span style={{ flexShrink: 0, fontSize: 10.5, fontWeight: 600, padding: '0 7px', borderRadius: 999, background: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.bg || C.bg2, color: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.fg || C.text2 }}>
+                {STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.label || d.status}
+              </span>
+            </div>
+          ))}
+          <div style={{ fontSize: 10.5, color: C.text3, marginTop: 6 }}>From the Methodology · manage them in Methodology › Deliverables</div>
+        </div>
+      )}
+    </>
   );
 }
