@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Bell, Building2, FolderKanban, LayoutTemplate, ListChecks, Workflow } from 'lucide-react';
 import { C } from '../../../components/Common';
 import { F } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
@@ -15,6 +16,11 @@ import TeamsPage from './TeamsPage';
 import TaskTemplateModal from '../../../components/Setup/TaskTemplateModal';
 
 const noop = () => undefined;
+/** Icon of each settings group (main heading). */
+const GROUP_ICON: Record<string, React.ReactNode> = {
+  Organization: <Building2 size={15} />, 'Project setup': <FolderKanban size={15} />, Methodology: <Workflow size={15} />,
+  Checklists: <ListChecks size={15} />, Notifications: <Bell size={15} />, Templates: <LayoutTemplate size={15} />,
+};
 
 /** /admin/settings/* — one page per setting, chosen from the menu on the left. */
 export default function SettingsLayout() {
@@ -70,11 +76,14 @@ export default function SettingsLayout() {
       <h1 style={{ margin: '0 0 2px 10px', fontSize: 20, fontWeight: 800, color: C.text }}>Settings</h1>
       {SETTINGS_GROUPS.map((group) => (
         <div key={group.title} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <div style={{ padding: '0 10px 4px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: C.text3, textTransform: 'uppercase' }}>{group.title}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px 6px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: C.text2, textTransform: 'uppercase' }}>
+            <span aria-hidden="true" style={{ width: 24, height: 24, borderRadius: 7, display: 'grid', placeItems: 'center', background: C.primaryBg, color: C.primary, flexShrink: 0 }}>{GROUP_ICON[group.title]}</span>
+            {group.title}
+          </div>
           {group.sections.map((s) => (
             <NavLink key={s.path} to={`/admin/settings/${s.path}`}
               style={({ isActive }) => ({
-                height: 36, padding: '0 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderRadius: 8, flexShrink: 0,
+                height: 34, padding: '0 10px 0 39px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderRadius: 8, flexShrink: 0,
                 fontSize: 13, textDecoration: 'none', color: isActive ? '#0A3F68' : C.text, fontWeight: isActive ? 600 : 400,
                 background: isActive ? C.white : 'transparent', boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
                 borderLeft: `3px solid ${isActive ? C.primary : 'transparent'}`,
@@ -104,7 +113,7 @@ export default function SettingsLayout() {
             </select>
           </label>
         </div>
-        <main style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>{content}</main>
+        <main style={{ padding: 16 }}><div className="settings-content">{content}</div></main>
       </div>
     );
   }
@@ -113,8 +122,8 @@ export default function SettingsLayout() {
   return (
     <div style={{ display: 'flex', height: '100%', overflow: 'hidden', fontFamily: F }}>
       <aside style={{ flex: '0 0 248px', height: '100%', overflowY: 'auto', borderRight: `1px solid ${C.border}` }}>{menu}</aside>
-      <main ref={mainRef} style={{ flex: 1, minWidth: 0, height: '100%', overflowY: 'auto', padding: '24px 32px 32px 24px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {content}
+      <main ref={mainRef} style={{ flex: 1, minWidth: 0, height: '100%', overflowY: 'auto', padding: '24px 32px 48px 24px', boxSizing: 'border-box' }}>
+        <div className="settings-content">{content}</div>
       </main>
     </div>
   );

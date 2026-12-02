@@ -517,7 +517,8 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                       ))}
                     </div>
                     {/* Rows */}
-                    <div style={{ maxHeight: 340, overflowY: 'auto' }}>
+                    {/* In Settings (inline) the whole template shows and the page scrolls; in the dialog the list scrolls. */}
+                    <div style={inline ? undefined : { maxHeight: 340, overflowY: 'auto' }}>
                       {itemsDraft.length === 0 && (
                         <div style={{ height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: C.text3 }}>
                           No items — click + Add Row below

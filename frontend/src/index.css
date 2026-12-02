@@ -36,6 +36,9 @@
 .hmc-active::before { top: -20px; border-bottom-right-radius: 20px; box-shadow: 6px 6px 0 6px var(--hmc-page); }
 .hmc-active::after { bottom: -20px; border-top-right-radius: 20px; box-shadow: 6px -6px 0 6px var(--hmc-page); }
 .hmc-nav-link:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+/* Settings: blocks of a setting never shrink, so long content makes the pane scroll instead of being cut off */
+.settings-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.settings-content > * { flex-shrink: 0; }
 .hmc-ring { background: conic-gradient(from 200deg, var(--hmc-accent) 0 72%, rgb(255 255 255 / 0.14) 72% 100%); }
 .hmc-side-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
 .hmc-side-scroll::-webkit-scrollbar-track { background: transparent; }
