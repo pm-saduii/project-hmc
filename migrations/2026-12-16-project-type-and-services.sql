@@ -11,10 +11,12 @@ WHERE purchase ? 'services';
 
 DELETE FROM public.masters_code WHERE code_type = 'purchased_service'
   AND code_value NOT IN ('Implementation', 'Customization', 'Interface', 'Integration', 'Payroll Outsource');
-UPDATE public.masters_code SET code_value = 'Integration', label = 'Integration', sort_order = 30, code_key = '30'
-  WHERE code_type = 'purchased_service' AND code_value = 'Interface';
-UPDATE public.masters_code SET label = 'Implementation', sort_order = 10, code_key = '10' WHERE code_type = 'purchased_service' AND code_value = 'Implementation';
-UPDATE public.masters_code SET label = 'Customization', sort_order = 20, code_key = '20' WHERE code_type = 'purchased_service' AND code_value = 'Customization';
+-- (keys are unique per type: move them out of the way first)
+UPDATE public.masters_code SET code_key = 'tmp-' || id WHERE code_type = 'purchased_service';
+UPDATE public.masters_code SET code_value = 'Integration' WHERE code_type = 'purchased_service' AND code_value = 'Interface';
+UPDATE public.masters_code m SET label = v.v, sort_order = v.o, code_key = v.k
+FROM (VALUES ('10', 'Implementation', 10), ('20', 'Customization', 20), ('30', 'Integration', 30), ('40', 'Payroll Outsource', 40)) AS v(k, v, o)
+WHERE m.code_type = 'purchased_service' AND m.code_value = v.v;
 INSERT INTO public.masters_code (code_type, code_key, code_value, label, sort_order, active, text_color, bg_color)
 SELECT 'purchased_service', v.k, v.v, v.v, v.o, true, '#0F172A', '#E8F1F8'
 FROM (VALUES ('10', 'Implementation', 10), ('20', 'Customization', 20), ('30', 'Integration', 30), ('40', 'Payroll Outsource', 40)) AS v(k, v, o)
