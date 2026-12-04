@@ -139,6 +139,8 @@ function Board({ phases, gates, projects, info, onOpen }: { phases: MethodPhase[
 }
 
 /* ── 2. Overall plan: one bar per project ──────────────────────────── */
+const LEGEND: (keyof typeof HEALTH_LOOK)[] = ['on_track', 'at_risk', 'off_track', 'completed', 'not_started', 'plan_na'];
+
 function Plan({ projects, info, onOpen }: { projects: Project[]; info: Info; onOpen: (p: Project) => void }) {
   const dated = projects.filter((p) => toDate(p.startDate) && toDate(p.endDate));
   if (!dated.length) return <div style={{ fontSize: 13, color: C.text2 }}>No project has start and end dates yet.</div>;
@@ -150,55 +152,74 @@ function Plan({ projects, info, onOpen }: { projects: Project[]; info: Info; onO
   const pct = (d: Date) => Math.min(100, Math.max(0, (differenceInCalendarDays(d, first) / span) * 100));
   const today = new Date();
   const todayPct = today >= first && today <= last ? pct(today) : null;
-  const cols = '250px 190px 92px 92px minmax(360px, 1fr)';
+  // Project | PM with its plan dates under it | the bar gets the rest of the width
+  const cols = '220px 200px minmax(480px, 1fr)';
   const head: React.CSSProperties = { fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: C.text3, textTransform: 'uppercase', padding: '8px 10px' };
-  const cell: React.CSSProperties = { padding: '9px 10px', fontSize: 12, minWidth: 0, borderTop: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', justifyContent: 'center' };
+  const cell: React.CSSProperties = { padding: '10px', fontSize: 12, minWidth: 0, borderTop: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', justifyContent: 'center' };
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <div style={{ minWidth: 1000 }}>
-        {/* header */}
-        <div style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'end', background: '#F8FAFC', borderRadius: '10px 10px 0 0' }}>
-          <div style={head}>Project</div><div style={head}>PM</div><div style={head}>Start</div><div style={head}>End</div>
-          <div style={{ position: 'relative', height: 30 }}>
-            {months.map((m) => (
-              <span key={m.toISOString()} style={{ position: 'absolute', left: `${pct(m)}%`, bottom: 6, fontSize: 10, fontWeight: 600, color: C.text3, paddingLeft: 4, borderLeft: `1px solid ${C.border2}`, whiteSpace: 'nowrap' }}>
-                {format(m, months.length > 18 ? 'MMM' : 'MMM yy')}
-              </span>
-            ))}
-          </div>
-        </div>
-        {/* rows */}
-        {projects.map((p) => {
-          const s = toDate(p.startDate); const e = toDate(p.endDate);
-          const { h, look, pm } = info(p);
-          const left = s ? pct(s) : 0; const width = s && e ? Math.max(0.8, pct(e) - left) : 0;
-          return (
-            <div key={p.id} role="link" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') onOpen(p); }} title={`Open the One Page of ${p.code}`}
-              style={{ display: 'grid', gridTemplateColumns: cols, cursor: 'pointer' }}
-              onMouseEnter={(ev) => { ev.currentTarget.style.background = '#F5F6FF'; }} onMouseLeave={(ev) => { ev.currentTarget.style.background = ''; }}>
-              <div style={cell}>
-                <span style={{ fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}{p.customerAbbreviation ? <span style={{ color: C.text2, fontWeight: 600 }}> · {p.customerAbbreviation}</span> : null}</span>
-                <span style={{ color: C.text2, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</span>
-              </div>
-              {/* PM: wraps (a project can have two) */}
-              <div style={{ ...cell, fontWeight: 600, color: pm ? C.text : C.text3, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{pm || '—'}</div>
-              <div style={{ ...cell, fontVariantNumeric: 'tabular-nums' }}>{fmtDate(p.startDate) || '—'}</div>
-              <div style={{ ...cell, fontVariantNumeric: 'tabular-nums' }}>{fmtDate(p.endDate) || '—'}</div>
-              <div style={{ ...cell, position: 'relative', padding: '9px 0' }}>
-                {/* month grid */}
-                {months.map((m) => <span key={m.toISOString()} aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: `${pct(m)}%`, borderLeft: `1px dashed ${C.bg2}` }} />)}
-                {todayPct != null && <span aria-hidden="true" title={`Today ${fmtDate(today)}`} style={{ position: 'absolute', top: 0, bottom: 0, left: `${todayPct}%`, width: 2, background: '#F59E0B', zIndex: 1 }} />}
-                {width > 0 ? (
-                  <span title={`${fmtDate(p.startDate)} – ${fmtDate(p.endDate)} · ${h.actual}% · ${look.label}`}
-                    style={{ position: 'relative', marginLeft: `${left}%`, width: `${width}%`, height: 18, borderRadius: 999, background: `${look.dot}33`, overflow: 'hidden', display: 'block' }}>
-                    <span style={{ position: 'absolute', inset: 0, width: `${Math.min(100, h.actual)}%`, background: look.dot, borderRadius: 999 }} />
-                    <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', paddingLeft: 8, fontSize: 10, fontWeight: 700, color: h.actual > 12 ? '#fff' : C.text2, whiteSpace: 'nowrap' }}>{h.actual}%</span>
-                  </span>
-                ) : <span style={{ fontSize: 11, color: C.text3, paddingLeft: 10 }}>No dates</span>}
-              </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* Bar colour = project health */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 11, color: C.text2 }}>
+        <span style={{ fontWeight: 700, color: C.text3 }}>Bar colour = project health:</span>
+        {LEGEND.map((k) => (
+          <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 14, height: 8, borderRadius: 999, background: HEALTH_LOOK[k].dot }} />{HEALTH_LOOK[k].label}
+          </span>
+        ))}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 2, height: 12, background: '#F59E0B' }} />Today</span>
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <div style={{ minWidth: 920 }}>
+          {/* header */}
+          <div style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'end', background: '#F8FAFC', borderRadius: '10px 10px 0 0' }}>
+            <div style={head}>Project</div><div style={head}>Project Manager · Plan</div>
+            <div style={{ position: 'relative', height: 30 }}>
+              {months.map((m) => (
+                <span key={m.toISOString()} style={{ position: 'absolute', left: `${pct(m)}%`, bottom: 6, fontSize: 10, fontWeight: 600, color: C.text3, paddingLeft: 4, borderLeft: `1px solid ${C.border2}`, whiteSpace: 'nowrap' }}>
+                  {format(m, months.length > 18 ? 'MMM' : 'MMM yy')}
+                </span>
+              ))}
             </div>
-          );
-        })}
+          </div>
+          {/* rows */}
+          {projects.map((p) => {
+            const s = toDate(p.startDate); const e = toDate(p.endDate);
+            const { h, look, pm } = info(p);
+            const left = s ? pct(s) : 0; const width = s && e ? Math.max(1, pct(e) - left) : 0;
+            return (
+              <div key={p.id} role="link" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') onOpen(p); }} title={`Open the One Page of ${p.code}`}
+                style={{ display: 'grid', gridTemplateColumns: cols, cursor: 'pointer' }}
+                onMouseEnter={(ev) => { ev.currentTarget.style.background = '#F5F6FF'; }} onMouseLeave={(ev) => { ev.currentTarget.style.background = ''; }}>
+                <div style={{ ...cell, boxShadow: `inset 4px 0 0 ${look.dot}` }}>
+                  <span style={{ fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}{p.customerAbbreviation ? <span style={{ color: C.text2, fontWeight: 600 }}> · {p.customerAbbreviation}</span> : null}</span>
+                  <span style={{ color: C.text2, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</span>
+                </div>
+                {/* PM, then the plan dates under it */}
+                <div style={cell}>
+                  <span style={{ fontWeight: 600, color: pm ? C.text : C.text3, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{pm || 'No PM'}</span>
+                  <span style={{ fontSize: 11, color: C.text2, marginTop: 2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtDate(p.startDate) || '—'} → {fmtDate(p.endDate) || '—'}</span>
+                </div>
+                <div style={{ ...cell, position: 'relative', padding: '10px 0' }}>
+                  {/* month grid */}
+                  {months.map((m) => <span key={m.toISOString()} aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: `${pct(m)}%`, borderLeft: `1px dashed ${C.bg2}` }} />)}
+                  {todayPct != null && <span aria-hidden="true" title={`Today ${fmtDate(today)}`} style={{ position: 'absolute', top: 0, bottom: 0, left: `${todayPct}%`, width: 2, background: '#F59E0B', zIndex: 2 }} />}
+                  {width > 0 ? (
+                    <span title={`${fmtDate(p.startDate)} – ${fmtDate(p.endDate)} · ${h.actual}% done · plan ${h.planned}% · ${look.label}`}
+                      style={{ position: 'relative', zIndex: 1, marginLeft: `${left}%`, width: `${width}%`, height: 26, borderRadius: 8, background: look.bg, border: `1px solid ${look.dot}`, overflow: 'hidden', display: 'block', boxSizing: 'border-box' }}>
+                      {/* done = progress, in the health colour */}
+                      <span style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: `${Math.min(100, h.actual)}%`, background: look.dot }} />
+                      {/* plan today */}
+                      {h.planned > 0 && h.planned < 100 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: `${h.planned}%`, width: 2, background: C.text, opacity: 0.55 }} />}
+                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 8, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', color: h.actual >= 18 ? '#fff' : look.fg, textShadow: h.actual >= 18 ? '0 1px 1px rgba(0,0,0,0.25)' : 'none' }}>
+                        {h.actual}% · {look.label}
+                      </span>
+                    </span>
+                  ) : <span style={{ fontSize: 11, color: C.text3, paddingLeft: 10 }}>No dates</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -248,9 +248,9 @@ export default function OnePagePage() {
     } finally { setBusy(false); setConfirm(null); }
   };
 
-  // Presenting: the list can be hidden once a project is open (never on the "pick a project" screen).
+  // Presenting: the list can be hidden on a report and on the overview (its board and plan open the projects).
   const [listHidden, setListHidden] = useProjectListHidden();
-  const hideList = listHidden && !!projectId && !narrow;
+  const hideList = listHidden && !narrow;
   const showList = (!narrow || !projectId) && !hideList;
   const showReport = !narrow || !!projectId;
   const stateCounts = list.reduce((acc, p) => {
@@ -274,7 +274,7 @@ export default function OnePagePage() {
       <div style={{ padding: 16, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>One Page</h2>
-          {!narrow && projectId && <HideProjectListButton onClick={() => setListHidden(true)} />}
+          {!narrow && <HideProjectListButton onClick={() => setListHidden(true)} />}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8 }}>
           {monthButton(-1)}
@@ -363,12 +363,14 @@ export default function OnePagePage() {
       {showReport && (
         <section aria-label="Monthly report" style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
           {/* Home: back to the portfolio overview; and the project list when it is hidden */}
-          {projectId && !narrow && (
+          {!narrow && (projectId || hideList) && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px 0' }}>
-              <Link to={withMonth('/one-page')} title="All projects overview" aria-label="Home: all projects overview"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.primary, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
-                <Home size={15} /> Home
-              </Link>
+              {projectId && (
+                <Link to={withMonth('/one-page')} title="All projects overview" aria-label="Home: all projects overview"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.primary, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+                  <Home size={15} /> Home
+                </Link>
+              )}
               {hideList && <ShowProjectListButton onClick={() => setListHidden(false)} />}
             </div>
           )}
