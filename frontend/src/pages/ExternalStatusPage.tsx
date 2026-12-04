@@ -127,14 +127,24 @@ export default function ExternalStatusPage() {
   }, [ready, selected, period, record, tasks, milestones, issues, risks, members, phaseName, snapshots]);
   const html = React.useMemo(() => (model && window.PSR ? window.PSR.fullDocument(model, 'external') : ''), [model]);
 
-  // Fit the 1123px report pages to the available width, like One Page: it grows on a wide screen and
-  // shrinks on a narrow one (between 0.35× and 2×).
+  // Fit the report to the available width, like One Page: fonts and charts keep their size.
+  //  - wide enough for a 1123px page: the pages stretch to the full width (zoom 1, original font size)
+  //  - narrower: the fixed-width pages are scaled down so nothing gets squeezed
+  // Screen only: print / PDF / PowerPoint keep the A4 pages as designed.
   const fit = React.useCallback(() => {
     const f = frameRef.current; const box = boxRef.current;
     const doc = f?.contentDocument;
     if (!f || !box || !doc?.body) return;
-    const z = Math.max(0.35, Math.min(2, (box.clientWidth - 8) / (PAGE_W + 40)));
-    (doc.body.style as CSSStyleDeclaration & { zoom: string }).zoom = String(z);
+    if (!doc.getElementById('hmc-fluid')) {
+      const st = doc.createElement('style');
+      st.id = 'hmc-fluid';
+      st.textContent = '@media screen{body.hmc-fluid .page{width:auto;max-width:none;margin-left:16px;margin-right:16px}}';
+      doc.head.appendChild(st);
+    }
+    const avail = box.clientWidth - 8;
+    const fluid = avail >= PAGE_W + 40;
+    doc.body.classList.toggle('hmc-fluid', fluid);
+    (doc.body.style as CSSStyleDeclaration & { zoom: string }).zoom = fluid ? '1' : String(Math.max(0.35, avail / (PAGE_W + 40)));
     setFrameH(Math.ceil(doc.documentElement.scrollHeight) + 8);
   }, []);
   // Refit whenever the report area changes width: window resize, the app menu collapsed / expanded,
