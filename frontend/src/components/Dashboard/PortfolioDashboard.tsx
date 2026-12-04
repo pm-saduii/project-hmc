@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { issueApi, memberApi, riskApi } from '../../services/api';
 import { C, ProgressBar } from '../Common';
-import { fmtDate, fmtMoney } from '../../utils';
+import { compareProjectCode, fmtDate, fmtMoney } from '../../utils';
 import { HEALTH_LOOK, healthLevel, isClosedStatus, isHyperCareStatus, projectHealth, type ProjectHealth } from '../../utils/projectHealth';
 import { isMyTask, myIdentityNames } from '../../utils/myTasks';
 import { projectPath } from '../../utils/projectRoutes';
@@ -35,12 +35,6 @@ interface ProjectRow {
   finished: boolean;
 }
 
-const HEALTH_STYLE: Record<ProjectHealth['status'], { color: string; bg: string; rank: number }> = {
-  Stoper: { color: C.red, bg: C.redBg, rank: 0 },
-  Delay: { color: C.amber, bg: C.amberBg, rank: 1 },
-  'On Track': { color: C.green, bg: C.greenBg, rank: 3 },
-  'Plan N/A': { color: C.text3, bg: C.bg2, rank: 2 },
-};
 
 /**
  * Home page: what needs attention today and how the portfolio is doing.
@@ -140,9 +134,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       ? r.unpaidMilestones > 0 || r.openIssues > 0
       : r.health.status === 'Delay' || r.health.status === 'Stoper'
         || r.overdueTasks || r.blockedIssues || r.overdueMilestones || r.highRisks))
-    .sort((a, b) => Number(a.finished) - Number(b.finished)
-      || HEALTH_STYLE[a.health.status].rank - HEALTH_STYLE[b.health.status].rank
-      || b.health.gap - a.health.gap || b.overdueTasks - a.overdueTasks);
+    .sort((a, b) => compareProjectCode(a.project, b.project));   // project-code order, like every list
 
   // ── Billing (admin / PM) ──────────────────────────────────────────────────
   const monthKey = (d: Date) => format(d, 'yyyy-MM');
@@ -306,7 +298,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
     </section>
   );
 
-  const chartRows = [...activeRows].sort((a, b) => b.health.gap - a.health.gap);
+  const chartRows = [...activeRows].sort((a, b) => compareProjectCode(a.project, b.project));
   const healthCard = (
     <section style={card} aria-label="Portfolio health">
       {sectionTitle('Portfolio health', (

@@ -1,12 +1,11 @@
 import React from 'react';
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
-import toast from 'react-hot-toast';
 import {
   ArrowRight, CircleDot, ClipboardList, FileSearch, FlaskConical, Headphones, Pencil, Rocket, Settings, Trash2,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { C } from '../Common';
-import { fmtDate } from '../../utils';
+import { compareProjectCode, fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../../utils/projectHealth';
 import type { Project, Task } from '../../types';
 import { teamsApi, type TeamsData } from '../../services/teams';
@@ -49,7 +48,6 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void;
 }) {
   const masterCodes = useStore((s) => s.masterCodes);
-  const updateProject = useStore((s) => s.updateProject);
   const [filter, setFilter] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>('ongoing');
   // Main team / sub-team filter (sub-teams are a reference for filtering only)
@@ -78,7 +76,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
     return m;
   }, [tasks]);
 
-  const sorted = [...projects].sort((a, b) => (stageIndex(a.status) - stageIndex(b.status)) || String(a.startDate).localeCompare(String(b.startDate)));
+  const sorted = [...projects].sort(compareProjectCode);   // project-code order, like every list
   const scoped = sorted.filter(inTeam).filter(inScope);
   const shown = filter ? scoped.filter((p) => p.status === filter) : scoped;
   const hcCount = projects.filter(isHC).length;
@@ -96,18 +94,13 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
     if (st && ((s === 'ongoing' && st.hyperCare) || (s === 'hypercare' && !st.hyperCare))) setFilter(null);
   };
 
-  const save = async (p: Project, patch: Partial<Project>, what: string) => {
-    try { await updateProject(p.id, patch); toast.success(`${what} saved`); }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }
-  };
-
   return (
     <div style={{ padding: isMobile ? '18px 14px' : '24px 32px 32px', fontFamily: F }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 4px' }}>Projects</h2>
           <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>
-            {projects.length} projects across {stages.length} stages · click a stage to filter{projects.some(canEdit) ? ', click any detail in the table to edit it' : ''}.
+            {projects.length} projects across {stages.length} stages · click a stage to filter, click a project to open it.
           </p>
         </div>
         {actions}
@@ -165,8 +158,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
           {scope === 'ongoing' && hcCount && !filter ? 'No ongoing projects. Hyper Care projects are hidden — choose Hyper Care or All.' : 'No projects here.'}
         </div>
       ) : (
-        <ProjectTable projects={shown} teamText={teamText} tasksBy={tasksBy} stages={stages} canEdit={canEdit} onOpen={onOpen} onEditFull={onEditFull} onDelete={onDelete}
-          onSave={(p, patch, what) => save(p, patch, what)} />
+        <ProjectTable projects={shown} teamText={teamText} tasksBy={tasksBy} stages={stages} canEdit={canEdit} onOpen={onOpen} onEditFull={onEditFull} onDelete={onDelete} />
       )}
     </div>
   );
@@ -265,10 +257,11 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen, dimmed 
   );
 }
 
-/* ── Table: one row per project; two-line cells start at the top of the row ── */
-function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow, onOpen, onEditFull, onDelete, onSave }: {
+
+/* ── Table: one row per project, read-only; click anywhere on a row to open the project ── */
+function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow, onOpen, onEditFull, onDelete }: {
   projects: Project[]; teamText: (p: Project) => string; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: (p: Project) => boolean;
-  onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void; onSave: (p: Project, patch: Partial<Project>, what: string) => void;
+  onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void;
 }) {
   const th: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1, textAlign: 'left', padding: '11px 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: C.text3, background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' };
   const td: React.CSSProperties = { padding: '12px 14px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' };
@@ -277,7 +270,7 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
     <div style={{ overflowX: 'auto', background: C.white, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 18px rgba(15, 23, 42, 0.05)' }}>
       <table style={{ width: '100%', minWidth: 1120, borderCollapse: 'separate', borderSpacing: 0, fontFamily: F }}>
         <colgroup>
-          <col style={{ width: 210 }} /><col /><col style={{ width: 190 }} /><col style={{ width: 180 }} /><col style={{ width: 250 }} /><col style={{ width: 110 }} /><col style={{ width: 140 }} />
+          <col style={{ width: 210 }} /><col /><col style={{ width: 190 }} /><col style={{ width: 180 }} /><col style={{ width: 230 }} /><col style={{ width: 110 }} /><col style={{ width: 110 }} />
         </colgroup>
         <thead><tr>{['Project', 'Name · Client', 'Stage', 'Progress', 'Timeline', 'Module', ''].map((h) => <th key={h || 'actions'} style={th}>{h}</th>)}</tr></thead>
         <tbody>
@@ -293,46 +286,41 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
             const timePct = total && start ? Math.min(100, Math.max(0, (differenceInCalendarDays(today, start) / total) * 100)) : 0;
             const daysLeft = end ? differenceInCalendarDays(end, today) : null;
             return (
-              <tr key={p.id}
-                onMouseEnter={(e) => { Array.from(e.currentTarget.cells).forEach((c) => { c.style.background = '#FAFAFF'; }); }}
+              <tr key={p.id} role="link" tabIndex={0} title={`Open ${p.code} · ${p.name}`} style={{ cursor: 'pointer' }}
+                onClick={() => onOpen(p)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onOpen(p); }}
+                onMouseEnter={(e) => { Array.from(e.currentTarget.cells).forEach((c) => { c.style.background = '#F5F6FF'; }); }}
                 onMouseLeave={(e) => { Array.from(e.currentTarget.cells).forEach((c) => { c.style.background = ''; }); }}>
-                {/* Project: logo / initials, code (opens the project), abbreviation */}
+                {/* Project: logo / initials, code, abbreviation, team */}
                 <td style={{ ...td, boxShadow: `inset 4px 0 0 ${accent}` }}>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                     {p.logo && p.logo.startsWith('data:image/')
                       ? <img src={p.logo} alt="" style={{ width: 36, height: 36, objectFit: 'contain', borderRadius: 10, border: `1px solid ${C.border}`, padding: 2, flexShrink: 0 }} />
                       : <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, color: '#fff', background: `linear-gradient(135deg, ${accent}, ${accent}B3)` }}>{initials(p)}</span>}
                     <div style={{ minWidth: 0 }}>
-                      <button type="button" onClick={() => onOpen(p)} title="Open project"
-                        style={{ display: 'block', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}</button>
-                      <EditableText value={p.customerAbbreviation || ''} placeholder="Abbreviation" canEdit={canEdit} onSave={(v) => onSave(p, { customerAbbreviation: v }, 'Abbreviation')}
-                        style={{ display: 'inline-block', marginTop: 3, fontSize: 11, fontWeight: 700, color: accent, background: `${accent}14`, padding: '0 8px', borderRadius: 999 }} />
+                      <div style={{ fontSize: 13, fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}</div>
+                      {p.customerAbbreviation && (
+                        <span style={{ display: 'inline-block', marginTop: 3, fontSize: 11, fontWeight: 700, color: accent, background: `${accent}14`, padding: '0 8px', borderRadius: 999 }}>{p.customerAbbreviation}</span>
+                      )}
                       {teamText(p) && <div style={{ marginTop: 3, fontSize: 10.5, color: C.text3, whiteSpace: 'nowrap' }}>{teamText(p)}</div>}
                     </div>
                   </div>
                 </td>
                 {/* Name and client */}
                 <td style={td}>
-                  <EditableText value={p.name} placeholder="Project name" canEdit={canEdit} onSave={(v) => v && onSave(p, { name: v }, 'Name')} style={{ fontWeight: 600, lineHeight: 1.35 }} />
-                  <EditableText value={p.client} placeholder="Client" canEdit={canEdit} onSave={(v) => onSave(p, { client: v }, 'Client')} style={{ marginTop: 3, fontSize: 12, color: C.text2 }} />
+                  <div style={{ fontWeight: 600, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{p.name || '—'}</div>
+                  <div style={{ marginTop: 3, fontSize: 12, color: C.text2, overflowWrap: 'anywhere' }}>{p.client || '—'}</div>
                 </td>
-                {/* Stage: label + stepper (click a step to move the project) */}
+                {/* Stage: label + steps */}
                 <td style={td}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: accent, whiteSpace: 'nowrap' }}>{stageIcon(p.status, 14)}{st?.label || p.status || '—'}</span>
                     {idx >= 0 && <span style={{ fontSize: 10, color: C.text3 }}>{idx + 1}/{stages.length}</span>}
                   </div>
-                  <div style={{ display: 'flex', gap: 3, marginTop: 8 }}>
+                  <div style={{ display: 'flex', gap: 3, marginTop: 8 }} aria-hidden="true">
                     {stages.map((s, i) => {
                       const cur = i === idx; const done = idx >= 0 && i < idx;
-                      return (
-                        <button key={s.value} type="button" disabled={!canEdit || cur} title={canEdit && !cur ? `Move to ${s.label}` : s.label}
-                          onClick={() => onSave(p, { status: s.value }, `Stage → ${s.label}`)}
-                          style={{ flex: 1, height: 6, borderRadius: 999, border: 0, padding: 0, cursor: canEdit && !cur ? 'pointer' : 'default',
-                            background: cur ? s.color : done ? `${s.color}88` : C.bg2, transition: 'transform 0.1s' }}
-                          onMouseEnter={(e) => { if (canEdit && !cur) e.currentTarget.style.transform = 'scaleY(1.7)'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }} />
-                      );
+                      return <span key={s.value} title={s.label} style={{ flex: 1, height: 6, borderRadius: 999, background: cur ? s.color : done ? `${s.color}88` : C.bg2 }} />;
                     })}
                   </div>
                 </td>
@@ -348,12 +336,12 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
                   </div>
                   <div style={{ fontSize: 10, color: C.text3, marginTop: 4 }}>plan {h.planned}%</div>
                 </td>
-                {/* Timeline: dates (edit in place) + bar with today */}
+                {/* Timeline: dates + bar with today */}
                 <td style={td}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                    <EditableDate value={p.startDate} canEdit={canEdit} label="Start date" onSave={(v) => onSave(p, { startDate: v }, 'Start date')} />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    <span>{fmtDate(p.startDate) || '—'}</span>
                     <ArrowRight size={12} color={C.text3} style={{ flexShrink: 0 }} />
-                    <EditableDate value={p.endDate} canEdit={canEdit} label="Go-live / end date" align="right" onSave={(v) => onSave(p, { endDate: v }, 'End date')} />
+                    <span>{fmtDate(p.endDate) || '—'}</span>
                   </div>
                   <div style={{ position: 'relative', height: 6, borderRadius: 999, background: C.bg2, marginTop: 8 }}>
                     <div style={{ position: 'absolute', inset: 0, width: `${timePct}%`, borderRadius: 999, background: `linear-gradient(90deg, ${accent}55, ${accent})` }} />
@@ -364,25 +352,15 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
                   </div>
                 </td>
                 {/* Module */}
-                <td style={td}>
-                  {canEdit ? (
-                    <select value={p.softwareVersion || ''} onChange={(e) => onSave(p, { softwareVersion: e.target.value as Project['softwareVersion'] }, 'Module')} aria-label={`${p.code} module`}
-                      style={{ border: 0, background: 'transparent', fontFamily: F, fontSize: 13, fontWeight: 600, color: C.text, cursor: 'pointer', padding: 0, maxWidth: '100%' }}>
-                      <option value="">—</option><option value="Workplaze">Workplaze</option><option value="Humatrix">Humatrix</option>
-                    </select>
-                  ) : <span style={{ fontWeight: 600 }}>{p.softwareVersion || '—'}</span>}
-                </td>
-                {/* Actions */}
+                <td style={td}><span style={{ fontWeight: 600 }}>{p.softwareVersion || '—'}</span></td>
+                {/* Actions: edit / delete do not open the project */}
                 <td style={{ ...td, whiteSpace: 'nowrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
                     {canEdit && <>
-                      <IconBtn title="All settings" onClick={() => onEditFull(p)}><Pencil size={14} /></IconBtn>
+                      <IconBtn title="Edit project" onClick={() => onEditFull(p)}><Pencil size={14} /></IconBtn>
                       <IconBtn title="Delete project" danger onClick={() => onDelete(p)}><Trash2 size={14} /></IconBtn>
                     </>}
-                    <button type="button" onClick={() => onOpen(p)}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 30, padding: '0 10px', marginLeft: 4, borderRadius: 999, border: 0, cursor: 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600, background: C.primaryBg, color: C.primary }}>
-                      Open <ArrowRight size={13} />
-                    </button>
+                    <ArrowRight size={16} color={C.primary} style={{ marginLeft: 4 }} aria-hidden="true" />
                   </div>
                 </td>
               </tr>
@@ -396,48 +374,11 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
 
 function IconBtn({ title, onClick, danger, children }: { title: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" title={title} aria-label={title} onClick={onClick}
+    <button type="button" title={title} aria-label={title} onClick={(e) => { e.stopPropagation(); onClick(); }} onKeyDown={(e) => e.stopPropagation()}
       style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: 999, border: 0, background: 'transparent', color: C.text3, cursor: 'pointer' }}
       onMouseEnter={(e) => { e.currentTarget.style.background = danger ? C.redBg : C.bg2; e.currentTarget.style.color = danger ? C.red : C.primary; }}
       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = C.text3; }}>
       {children}
     </button>
-  );
-}
-
-/* ── In-place editing ───────────────────────────────────────────────── */
-/** Text that becomes an input on click; Enter or leaving the field saves, Esc cancels. */
-function EditableText({ value, placeholder, canEdit, onSave, style }: {
-  value: string; placeholder: string; canEdit: boolean; onSave: (v: string) => void; style?: React.CSSProperties;
-}) {
-  const [editing, setEditing] = React.useState(false);
-  const [draft, setDraft] = React.useState(value);
-  React.useEffect(() => { if (!editing) setDraft(value); }, [value, editing]);
-  const commit = () => { setEditing(false); const v = draft.trim(); if (v !== (value || '').trim()) onSave(v); };
-  if (editing) {
-    return (
-      <input autoFocus value={draft} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
-        onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setDraft(value); setEditing(false); } }}
-        style={{ ...style, display: 'block', width: '100%', boxSizing: 'border-box', border: `1.5px solid ${C.primary}`, borderRadius: 8, padding: '2px 6px', outline: 'none', fontFamily: F, background: C.white }} />
-    );
-  }
-  return (
-    <span role={canEdit ? 'button' : undefined} tabIndex={canEdit ? 0 : undefined} title={canEdit ? `Click to edit ${placeholder.toLowerCase()}` : undefined}
-      onClick={() => canEdit && setEditing(true)} onKeyDown={(e) => { if (canEdit && e.key === 'Enter') setEditing(true); }}
-      style={{ ...style, display: style?.display ?? 'block', cursor: canEdit ? 'text' : 'default', borderRadius: 6, overflowWrap: 'anywhere', color: value ? style?.color : C.text3 }}
-      onMouseEnter={(e) => { if (canEdit) e.currentTarget.style.boxShadow = `inset 0 -1px 0 ${C.border2}`; }}
-      onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; }}>
-      {value || (canEdit ? `+ ${placeholder}` : '—')}
-    </span>
-  );
-}
-
-/** A date that opens a date picker on click and saves when picked. */
-function EditableDate({ value, canEdit, label, align = 'left', onSave }: { value: string; canEdit: boolean; label: string; align?: 'left' | 'right'; onSave: (v: string) => void }) {
-  if (!canEdit) return <span style={{ fontSize: 12, fontWeight: 600, color: C.text }}>{fmtDate(value) || '—'}</span>;
-  return (
-    <input type="date" value={(value || '').slice(0, 10)} onChange={(e) => { if (e.target.value && e.target.value !== value) onSave(e.target.value); }}
-      aria-label={label} title={label}
-      style={{ border: 0, padding: 0, background: 'transparent', fontFamily: F, fontSize: 12, fontWeight: 600, color: C.text, cursor: 'pointer', textAlign: align, width: 112, minWidth: 0 }} />
   );
 }

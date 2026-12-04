@@ -14,6 +14,7 @@ import {
 import { isClosedStatus, isHyperCareStatus, projectHealth } from '../utils/projectHealth';
 import type { Effort, Member, Project, Task } from '../types';
 import { useProjectsAccess } from '../services/access';
+import { compareProjectCode } from '../utils';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
 const when = (v: string | null) => (v ? format(new Date(v), 'dd/MM/yyyy') : '');
@@ -89,7 +90,7 @@ export default function BudgetControlPage() {
   const rows = allRows
     .filter((r) => showFinished || !r.finished)
     .filter((r) => !search.trim() || `${r.project.code} ${r.project.name} ${r.project.customerAbbreviation} ${r.pmName}`.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) => String(a.project.code).localeCompare(String(b.project.code)));
+    .sort((a, b) => compareProjectCode(a.project, b.project));
 
   const due = dueDateOf(period);
   const statusOf = (r: Row): BudgetStatus | 'none' => r.report?.status || 'none';

@@ -6,6 +6,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Trash2 } from 
 import type { TimesheetEntry } from '../../types';
 import { timesheetApi } from '../../services/api';
 import { useStore } from '../../store';
+import { compareProjectCode } from '../../utils';
 import { Btn, C, ConfirmModal, FormRow, Input, Modal, Textarea } from '../Common';
 
 interface Props {
@@ -320,7 +321,7 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
         <TimesheetEntryModal
           entry={editing.entry}
           date={editing.date}
-          projectKeys={Array.from(new Set(projects.map((project) => project.customerAbbreviation.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b))}
+          projectKeys={Array.from(new Set([...projects].sort(compareProjectCode).map((project) => project.customerAbbreviation.trim()).filter(Boolean)))}
           saving={saving}
           onClose={() => setEditing(null)}
           onSave={(draft) => saveEntry(draft, editing.entry)}

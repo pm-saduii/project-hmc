@@ -16,6 +16,7 @@ import { REPORT_DATA_VERSION, buildMonthlyReport, periodLabel, shiftPeriod, type
 import type { MonthlyReport, Project, ReportStatus } from '../types';
 import { useProjectAccess } from '../services/access';
 import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
+import { compareProjectCode } from '../utils';
 
 const F = 'Poppins, sans-serif';
 const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -97,7 +98,7 @@ export default function OnePagePage() {
   const list = [...projects]
     .filter(isRunning)
     .filter((p) => !q || `${p.code} ${p.name} ${p.client} ${p.customerAbbreviation}`.toLowerCase().includes(q))
-    .sort((a, b) => (statusOf(a)?.sortOrder ?? 999) - (statusOf(b)?.sortOrder ?? 999) || String(a.code).localeCompare(String(b.code)));
+    .sort(compareProjectCode);
   const selected = projects.find((p) => p.id === projectId) || null;
 
   // Report state of every project for the month (list badges).

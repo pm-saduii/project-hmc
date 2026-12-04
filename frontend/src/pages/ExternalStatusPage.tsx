@@ -17,6 +17,7 @@ import {
 import type { Member, Project } from '../types';
 import { useProjectAccess } from '../services/access';
 import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
+import { compareProjectCode } from '../utils';
 
 const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
@@ -69,7 +70,7 @@ export default function ExternalStatusPage() {
   // Finished projects (Hyper Care or closed) are not reported to the customer any more
   const list = projects.filter((p) => !isClosedStatus(p.status, labelOf(p)) && !isHyperCareStatus(p.status, labelOf(p)))
     .filter((p) => !q || `${p.code} ${p.name} ${p.client} ${p.customerAbbreviation}`.toLowerCase().includes(q))
-    .sort((a, b) => String(a.code).localeCompare(String(b.code)));
+    .sort(compareProjectCode);
   const selected = projects.find((p) => p.id === projectId) || null;
 
   React.useEffect(() => { void loadEngine().then(() => setEngineReady(true)).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not load the report engine')); }, []);

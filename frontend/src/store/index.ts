@@ -4,6 +4,7 @@ import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, I
 import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectEnvironmentApi, projectProgressApi, masterCodeApi, activityApi, noteApi, projectLessonsApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
+import { compareProjectCode } from '../utils';
 
 interface Store {
   _pendingMutationCount: number;
@@ -122,7 +123,8 @@ export const useStore = create<Store>((set, get) => ({
     if (projectsRequest) return projectsRequest;
     set({ projectsLoading: true, error: null });
     projectsRequest = (async () => {
-      try { set({ projects: (await projectApi.getAll()).data, projectsLoading: false }); }
+      // Kept in project-code order: every page, menu and dropdown lists projects in this order.
+      try { set({ projects: [...(await projectApi.getAll()).data].sort(compareProjectCode), projectsLoading: false }); }
       catch (e) { set({ error: (e as Error).message, projectsLoading: false }); }
       finally { projectsRequest = null; }
     })();
@@ -166,7 +168,7 @@ export const useStore = create<Store>((set, get) => ({
     set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
     try {
       const res = await projectApi.create(p);
-      set(s => ({ projects: [...s.projects, res.data] }));
+      set(s => ({ projects: [...s.projects, res.data].sort(compareProjectCode) }));
       return res.data;
     } finally {
       set((s: any) => {
@@ -179,7 +181,7 @@ export const useStore = create<Store>((set, get) => ({
     set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
     try {
       const res = await projectApi.update(id, p);
-      set(s => ({ projects: s.projects.map(x => x.id === id ? res.data : x), activeProject: s.activeProject?.id === id ? res.data : s.activeProject }));
+      set(s => ({ projects: s.projects.map(x => x.id === id ? res.data : x).sort(compareProjectCode), activeProject: s.activeProject?.id === id ? res.data : s.activeProject }));
     } finally {
       set((s: any) => {
         const next = Math.max(0, (s._pendingMutationCount || 1) - 1);

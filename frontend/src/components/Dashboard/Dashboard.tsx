@@ -13,6 +13,7 @@ import NewProjectModal from './NewProjectModal';
 import PortfolioDashboard from './PortfolioDashboard';
 import ProjectsBoard from './ProjectsBoard';
 import { useProjectsAccess } from '../../services/access';
+import { compareProjectCode } from '../../utils';
 
 function getTodayDeletePassword(): string {
   const today = new Date();
@@ -118,17 +119,8 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
     setNotificationsShown(true);
   }, [mode, tasks, milestones, notificationsShown]);
 
-  const statusOrder = masterCodes
-    .filter((code) => code.codeType === 'project_status' && code.active)
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((code) => code.codeValue);
-
-  const getStatusOrder = (status: string) => {
-    const index = statusOrder.indexOf(status);
-    return index >= 0 ? index : statusOrder.length;
-  };
-
-  const allProjects = [...projects].sort((a, b) => getStatusOrder(a.status) - getStatusOrder(b.status));
+  // Project-code order, like every other list.
+  const allProjects = [...projects].sort(compareProjectCode);
   const openProject = (project: Project) => navigate(projectPath(project.id));
 
   const requestDelete = (project: Project) => {

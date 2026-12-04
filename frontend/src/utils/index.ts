@@ -21,6 +21,14 @@ export const calcDuration = (s: string, e: string): number => {
   return count;
 };
 
+/**
+ * App-wide project order: by project code (numbers compared as numbers, e.g. HPO26012-201 before HPO26018-201),
+ * then by name. Used by the store, so every list, menu and dropdown of projects follows it.
+ */
+export const compareProjectCode = (a: { code?: string; name?: string }, b: { code?: string; name?: string }): number =>
+  String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true, sensitivity: 'base' })
+  || String(a.name || '').localeCompare(String(b.name || ''));
+
 /** Display: 25/12/2024 */
 /** App-wide date standard: every date on screen, in PDFs, Excel and PowerPoint is dd/mm/yyyy. */
 export const DATE_FORMAT = 'dd/MM/yyyy';
