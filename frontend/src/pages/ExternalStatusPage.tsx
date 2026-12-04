@@ -127,18 +127,29 @@ export default function ExternalStatusPage() {
   }, [ready, selected, period, record, tasks, milestones, issues, risks, members, phaseName, snapshots]);
   const html = React.useMemo(() => (model && window.PSR ? window.PSR.fullDocument(model, 'external') : ''), [model]);
 
-  // Fit the 1123px report pages to the available width
+  // Fit the 1123px report pages to the available width, like One Page: it grows on a wide screen and
+  // shrinks on a narrow one (between 0.35× and 2×).
   const fit = React.useCallback(() => {
     const f = frameRef.current; const box = boxRef.current;
     const doc = f?.contentDocument;
     if (!f || !box || !doc?.body) return;
-    const z = Math.min(1, (box.clientWidth - 8) / (PAGE_W + 40));
+    const z = Math.max(0.35, Math.min(2, (box.clientWidth - 8) / (PAGE_W + 40)));
     (doc.body.style as CSSStyleDeclaration & { zoom: string }).zoom = String(z);
     setFrameH(Math.ceil(doc.documentElement.scrollHeight) + 8);
   }, []);
-  React.useEffect(() => { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, [fit]);
-  // The report gets wider / narrower when the list is hidden or shown: fit it again after the layout changes.
-  React.useEffect(() => { const id = requestAnimationFrame(() => fit()); return () => cancelAnimationFrame(id); }, [listHidden, fit]);
+  // Refit whenever the report area changes width: window resize, the app menu collapsed / expanded,
+  // the project list hidden / shown.
+  React.useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', fit);
+      return () => window.removeEventListener('resize', fit);
+    }
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+    ro.observe(box);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [fit, selected?.id, !!html]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async (patch: StatusReportPatch, ok: string) => {
     if (!selected) return false;
