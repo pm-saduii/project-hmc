@@ -138,14 +138,25 @@ export default function ExternalStatusPage() {
     if (!doc.getElementById('hmc-fluid')) {
       const st = doc.createElement('style');
       st.id = 'hmc-fluid';
-      st.textContent = '@media screen{body.hmc-fluid .page{width:auto;max-width:none;margin-left:16px;margin-right:16px}}';
+      // Screen only. Page titles and the big KPI numbers at One Page's sizes (20px / 24px instead of 24px / 28px).
+      // Charts drawn to scale (the S-curve, width="100%") stay at their designed width, so their labels do not grow.
+      // Pages are as tall as their content on screen (no A4 min-height: a short page like the milestone tracker
+      // would otherwise leave a large empty area).
+      st.textContent = '@media screen{.page{min-height:0}body.hmc-fluid .page{width:auto;max-width:none;margin-left:16px;margin-right:16px}'
+        + 'body.hmc-fluid .page svg[width="100%"]{max-width:1040px;margin-left:auto;margin-right:auto}'
+        + '.rh h1{font-size:20px}.big{font-size:24px}}';
       doc.head.appendChild(st);
     }
     const avail = box.clientWidth - 8;
     const fluid = avail >= PAGE_W + 40;
     doc.body.classList.toggle('hmc-fluid', fluid);
     (doc.body.style as CSSStyleDeclaration & { zoom: string }).zoom = fluid ? '1' : String(Math.max(0.35, avail / (PAGE_W + 40)));
-    setFrameH(Math.ceil(doc.documentElement.scrollHeight) + 8);
+    // Height of the content itself: collapse the frame first, otherwise the document is never shorter than the frame
+    // (it would only ever grow, leaving empty space after the last page).
+    f.style.height = '0px';
+    const h = Math.ceil(doc.documentElement.scrollHeight) + 8;
+    f.style.height = `${h}px`;
+    setFrameH(h);
   }, []);
   // Refit whenever the report area changes width: window resize, the app menu collapsed / expanded,
   // the project list hidden / shown.
@@ -156,7 +167,13 @@ export default function ExternalStatusPage() {
       return () => window.removeEventListener('resize', fit);
     }
     let raf = 0;
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+    let lastW = -1;
+    // Width only: the frame's own height change must not trigger another fit.
+    const ro = new ResizeObserver(() => {
+      if (box.clientWidth === lastW) return;
+      lastW = box.clientWidth;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(fit);
+    });
     ro.observe(box);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [fit, selected?.id, !!html]); // eslint-disable-line react-hooks/exhaustive-deps
