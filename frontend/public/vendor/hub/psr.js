@@ -926,28 +926,26 @@
     var legend = '<div class="stack-l" style="margin:0 0 2px"><span><i style="background:#9fb8da"></i>Plan</span><span><i style="background:#1b4f8f"></i>Actual</span>' +
       '<span><i style="background:#f5cfcf"></i>Behind plan</span><span><i style="background:#cdeadb"></i>Ahead of plan</span></div>';
     h += '<div class="card">' + title("Overall progress · plan vs actual by month") + legend + svg + tbl + "</div>";
-    // phases: actual vs plan (one line each)
-    var ph = C.phases.slice(0, 10).map(function (p) {
-      var g = p.actual - p.planned;
-      return '<div style="display:grid;grid-template-columns:230px 1fr 150px;gap:12px;align-items:center;margin:0 0 6px">' +
-        '<div class="clamp" style="font-weight:600;font-size:11.5px">' + esc(p.name) + "</div>" +
-        '<div style="position:relative;height:12px;border-radius:6px;background:#e3e9f1">' +
-          '<div style="position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:' + (HEX[p.status] || "#1b4f8f") + ";width:" + p.actual + '%"></div>' +
-          '<div title="Plan" style="position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#0f2a4a;left:calc(' + p.planned + '% - 1px)"></div></div>' +
-        '<div style="font-size:11px;color:var(--mut);text-align:right"><b style="color:var(--ink)">' + p.actual + '%</b> / plan ' + p.planned + '% · <b style="color:' + (g < 0 ? "#d64545" : g > 0 ? "#2e9e6b" : "#5b6b82") + '">' + (g > 0 ? "+" : "") + g + "</b></div></div>";
-    }).join("") || '<div class="muted">No phases</div>';
-    h += '<div class="card">' + title("Phase progress · actual vs plan") +
-      '<div class="stack-l" style="margin:0 0 8px"><span><i style="background:#1b4f8f"></i>Actual (colour = status)</span><span><i style="background:#0f2a4a;width:3px"></i>Plan at report date</span></div>' + ph + "</div>";
-    // milestones by status (project vs billing)
-    var bar = function (label, c) {
-      var tot = 0; STATUS.forEach(function (s) { tot += c[s] || 0; });
-      return '<div style="display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:0 0 6px"><b style="font-size:12px">' + label + '</b>' +
-        (tot ? '<div class="stack">' + STATUS.map(function (s) { return c[s] ? '<span class="' + SCLASS[s] + '" style="flex:' + c[s] + ';display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700">' + c[s] + "</span>" : ""; }).join("") + "</div>"
-          : '<div class="muted" style="font-size:11px">None</div>') + '<div style="font-size:11px;color:var(--mut);text-align:right">' + tot + " total</div></div>";
-    };
-    h += '<div class="card">' + title("Milestones by status") + bar("Project milestones", C.milestones.project || {}) + bar("Billing milestones", C.milestones.billing || {}) +
-      '<div class="stack-l">' + STATUS.map(function (s) { return '<span><i class="' + SCLASS[s] + '"></i>' + s + "</span>"; }).join("") + "</div></div>";
-    return h + footer(M, mode, n) + "</section>";
+    //     // milestone summary (as on One Page): project key milestones only, with due date and done / not done
+    var ms = (M.milestones || []).filter(function (m) { return m.key && m.grp === "project"; })
+      .slice().sort(function (a, b) { return (a.end == null ? Infinity : a.end) - (b.end == null ? Infinity : b.end); });
+    var msDone = ms.filter(function (m) { return m.status === "Completed"; }).length;
+    var msRows = ms.map(function (m) {
+      var done = m.status === "Completed";
+      var pct = Math.round((Number(m.pct) || 0) * 100);
+      var st = done
+        ? '<span style="display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#DBE7FB;color:#1E4FA8">&#10003; Done</span>'
+        : '<span style="display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EEF1F6;color:#475569">Not done' + (pct ? " · " + pct + "%" : "") + "</span>" +
+          ' <span style="font-size:10.5px;font-weight:600;color:' + (HEX[m.status] || "#94a3b8") + '"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:' + (HEX[m.status] || "#94a3b8") + '"></i>' + esc(m.status) + "</span>";
+      return '<tr><td style="padding:6px 10px;font-weight:600;border-top:1px solid #e3e9f1">' + esc(m.name) + "</td>" +
+        '<td style="padding:6px 10px;white-space:nowrap;border-top:1px solid #e3e9f1">' + (m.end != null ? fmtD(m.end) : "–") + "</td>" +
+        '<td style="padding:6px 10px;white-space:nowrap;border-top:1px solid #e3e9f1">' + st + "</td></tr>";
+    }).join("");
+    var msHead = '<th style="text-align:left;padding:6px 10px;font-size:10px;letter-spacing:.05em;color:var(--mut);background:#f1f5f9">';
+    h += '<div class="card">' + title("Milestone summary") +
+      (ms.length ? '<div style="font-size:11px;color:var(--mut);margin:-4px 0 8px"><b style="color:var(--ink)">' + msDone + "</b> of " + ms.length + " done</div>" +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>' + msHead + "MILESTONE</th>" + msHead + "DUE DATE</th>" + msHead + "STATUS</th></tr></thead><tbody>" + msRows + "</tbody></table>"
+        : '<div class="muted">No project milestones</div>') + "</div>";return h + footer(M, mode, n) + "</section>";
   }
 
   function pageMilestones(M, mode, n) {

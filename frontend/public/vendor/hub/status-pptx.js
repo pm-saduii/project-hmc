@@ -357,21 +357,25 @@
           if (a == null || p == null) return cell("–", { align: "center", fontSize: 8.5, color: K_.mut });
           var g = a - p; return cell((g > 0 ? "+" : "") + g, { align: "center", fontSize: 8.5, bold: true, color: g < 0 ? K_.late : g > 0 ? K_.ok : K_.mut }); }))];
       sp.addTable(rowsT, { x: 0.65, y: 3.86, w: FW - 0.3, colW: [lw].concat(C.labels.map(function () { return cw; })), rowH: 0.22, border: { type: "solid", pt: 0.5, color: K_.line }, margin: [1, 2, 1, 2], objectName: "Monthly plan vs actual" });
-      // phases actual vs plan
-      var ph = C.phases.slice(0, 10);
-      card(sp, 0.5, 4.92, FW, 1.38, "Phases"); cardTitle(sp, 0.5, 4.92, FW, "Phase progress · actual vs plan");
-      if (ph.length) sp.addChart(pres.ChartType.bar, [{ name: "Plan", labels: ph.map(function (p) { return cut(p.name, 34); }), values: ph.map(function (p) { return p.planned; }) },
-          { name: "Actual", labels: ph.map(function (p) { return cut(p.name, 34); }), values: ph.map(function (p) { return p.actual; }) }],
-        { x: 0.6, y: 5.2, w: FW - 0.2, h: 1.08, barDir: "bar", barGrouping: "clustered", chartColors: ["9FB8DA", "1B4F8F"], catAxisOrientation: "maxMin",
-          valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true, valGridLine: { style: "none" }, catAxisLabelFontSize: 7.5,
-          showValue: true, dataLabelFormatCode: '0"%"', dataLabelFontSize: 7, showLegend: true, legendPos: "r", legendFontSize: 8, objectName: "Phase chart" });
-      // milestones by status (stacked)
-      card(sp, 0.5, 6.38, FW, 0.68, "Milestones by status");
-      var ST = h.STATUS, cats = ["Project milestones", "Billing milestones"], mc = [C.milestones.project || {}, C.milestones.billing || {}];
-      sp.addChart(pres.ChartType.bar, ST.map(function (st) { return { name: st, labels: cats, values: mc.map(function (c) { return c[st] || 0; }) }; }),
-        { x: 0.6, y: 6.4, w: FW - 0.2, h: 0.64, barDir: "bar", barGrouping: "stacked", chartColors: ST.map(function (st) { return SC[st] || K_.ns; }), catAxisOrientation: "maxMin",
-          valAxisHidden: true, valGridLine: { style: "none" }, catAxisLabelFontSize: 8, showLegend: true, legendPos: "r", legendFontSize: 7.5,
-          showValue: true, dataLabelColor: "FFFFFF", dataLabelFontSize: 7.5, dataLabelFormatCode: '0;;;', objectName: "Milestone chart" });
+      //       // milestone summary (as on One Page): project key milestones, due date, done / not done
+      var ms = (M.milestones || []).filter(function (m) { return m.key && m.grp === "project"; })
+        .slice().sort(function (a, b) { return (a.end == null ? Infinity : a.end) - (b.end == null ? Infinity : b.end); });
+      var msDone = ms.filter(function (m) { return m.status === "Completed"; }).length;
+      card(sp, 0.5, 4.92, FW, 2.14, "Milestone summary");
+      cardTitle(sp, 0.5, 4.92, FW, "Milestone summary" + (ms.length ? " · " + msDone + " of " + ms.length + " done" : ""));
+      if (!ms.length) {
+        sp.addText("No project milestones", { x: 0.7, y: 5.3, w: FW - 0.4, h: 0.3, fontSize: 9, color: K_.mut, margin: 0, isTextBox: true });
+      } else {
+        var MAXR = 8, shown = ms.slice(0, MAXR);
+        var rowsM = [[hdr("Milestone"), hdr("Due date"), hdr("Status")]];
+        shown.forEach(function (m) {
+          var done = m.status === "Completed", pct = Math.round((Number(m.pct) || 0) * 100);
+          rowsM.push([cell(cut(m.name, 70), { bold: true, fontSize: 8.5 }), cell(h.fmtD(m.end) || "–", { fontSize: 8.5, color: K_.mut }),
+            cell(done ? "✓ Done" : "Not done" + (pct ? " · " + pct + "%" : "") + " · " + m.status, { fontSize: 8.5, bold: true, color: done ? "1E4FA8" : (SC[m.status] || K_.mut) })]);
+        });
+        if (ms.length > MAXR) rowsM.push([cell("+" + (ms.length - MAXR) + " more · see Key Milestone Tracker", { fontSize: 8, color: K_.mut, italic: true }), cell(""), cell("")]);
+        sp.addTable(rowsM, { x: 0.65, y: 5.22, w: FW - 0.3, colW: [FW - 0.3 - 1.2 - 2.4, 1.2, 2.4], rowH: 0.2, border: { type: "solid", pt: 0.5, color: K_.line }, margin: [1, 4, 1, 4], objectName: "Milestone summary" });
+      }
     })();
 
     // ---------- 6. key milestones (12 rows per column, 24 per slide)
