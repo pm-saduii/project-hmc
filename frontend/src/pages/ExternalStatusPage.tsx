@@ -16,6 +16,7 @@ import {
 } from '../utils/externalStatus';
 import type { Member, Project } from '../types';
 import { useProjectAccess } from '../services/access';
+import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
 
 const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
@@ -60,6 +61,8 @@ export default function ExternalStatusPage() {
   const frameRef = React.useRef<HTMLIFrameElement>(null);
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [frameH, setFrameH] = React.useState(800);
+  // Presenting: hide the project list (kept while a project is open; the "pick a project" screen always shows it).
+  const [listHidden, setListHidden] = useProjectListHidden();
 
   const labelOf = (p: Project) => masterCodes.find((c) => c.codeType === 'project_status' && c.codeValue === p.status)?.label || '';
   const q = query.trim().toLowerCase();
@@ -134,6 +137,8 @@ export default function ExternalStatusPage() {
     setFrameH(Math.ceil(doc.documentElement.scrollHeight) + 8);
   }, []);
   React.useEffect(() => { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, [fit]);
+  // The report gets wider / narrower when the list is hidden or shown: fit it again after the layout changes.
+  React.useEffect(() => { const id = requestAnimationFrame(() => fit()); return () => cancelAnimationFrame(id); }, [listHidden, fit]);
 
   const save = async (patch: StatusReportPatch, ok: string) => {
     if (!selected) return false;
@@ -180,9 +185,12 @@ export default function ExternalStatusPage() {
 
   return (
     <div style={{ display: 'flex', height: '100%', minHeight: 0, background: C.bg, fontFamily: F }}>
-      <aside aria-label="Projects" style={{ width: 290, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, background: C.white, borderRight: `1px solid ${C.border}` }}>
+      {!(listHidden && selected) && <aside aria-label="Projects" style={{ width: 290, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, background: C.white, borderRight: `1px solid ${C.border}` }}>
         <div style={{ padding: 16, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>External Status</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>External Status</h2>
+            {selected && <HideProjectListButton onClick={() => setListHidden(true)} />}
+          </div>
           <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>For the customer · every half-month</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8 }}>
             {monthBtn(-1)}<span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{periodLabel(period)}</span>{monthBtn(1)}
@@ -212,11 +220,12 @@ export default function ExternalStatusPage() {
             );
           })}
         </nav>
-      </aside>
+      </aside>}
 
       <section aria-label="Report" style={{ flex: 1, minWidth: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
         {!selected ? <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Select a project.</div> : (<>
           <div style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '12px 20px', background: C.white, borderBottom: `1px solid ${C.border}` }}>
+            {listHidden && <ShowProjectListButton onClick={() => setListHidden(false)} />}
             <div style={{ flex: '1 1 240px', minWidth: 0 }}>
               <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selected.code}{selected.customerAbbreviation ? ` (${selected.customerAbbreviation})` : ''} · {periodLabel(period)}</div>
               <div style={{ fontSize: 11, color: C.text2 }}>

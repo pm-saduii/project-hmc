@@ -15,6 +15,7 @@ import { stageExtras, timelineExtras } from '../utils/onePageExtras';
 import { REPORT_DATA_VERSION, buildMonthlyReport, periodLabel, shiftPeriod, type MonthlyReportData } from '../utils/monthlyReport';
 import type { MonthlyReport, Project, ReportStatus } from '../types';
 import { useProjectAccess } from '../services/access';
+import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
 
 const F = 'Poppins, sans-serif';
 const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -246,7 +247,10 @@ export default function OnePagePage() {
     } finally { setBusy(false); setConfirm(null); }
   };
 
-  const showList = !narrow || !projectId;
+  // Presenting: the list can be hidden once a project is open (never on the "pick a project" screen).
+  const [listHidden, setListHidden] = useProjectListHidden();
+  const hideList = listHidden && !!projectId && !narrow;
+  const showList = (!narrow || !projectId) && !hideList;
   const showReport = !narrow || !!projectId;
   const stateCounts = list.reduce((acc, p) => {
     const st = states[p.id]?.state;
@@ -267,7 +271,10 @@ export default function OnePagePage() {
   const listPane = (
     <aside aria-label="Projects" style={{ width: narrow ? '100%' : 300, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, background: C.white, borderRight: narrow ? 0 : `1px solid ${C.border}` }}>
       <div style={{ padding: 16, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>One Page</h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>One Page</h2>
+          {!narrow && projectId && <HideProjectListButton onClick={() => setListHidden(true)} />}
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8 }}>
           {monthButton(-1)}
           <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{periodLabel(period)}</span>
@@ -345,6 +352,11 @@ export default function OnePagePage() {
       {showList && listPane}
       {showReport && (
         <section aria-label="Monthly report" style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
+          {hideList && (
+            <div style={{ padding: '12px 16px 0' }}>
+              <ShowProjectListButton onClick={() => setListHidden(false)} />
+            </div>
+          )}
           {narrow && (
             <div style={{ padding: '12px 16px 0' }}>
               <Link to={withMonth('/one-page')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, color: C.primary, fontWeight: 600, textDecoration: 'none' }}>
