@@ -596,13 +596,21 @@ export const projectChecklistApi = {
 
 export const taskApi = {
   getByProject: async (pid?: string): Promise<{ data: Task[] }> => {
-    let q = supabase.from('tasks').select('*');
-    if (pid) q = q.eq('project_id', pid);
-    // Prefer new sort_order, fallback to legacy order for older rows.
-    q = q.order('sort_order', { ascending: true }).order('order', { ascending: true });
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    const tasks = rowsToObjs<Task>(data || []);
+    // The API returns at most 1,000 rows per request: page through, or every project's tasks
+    // (Dashboard, One Page overview) would be cut off silently. id keeps the order stable between pages.
+    const PAGE = 1000;
+    const data: Record<string, unknown>[] = [];
+    for (let from = 0; ; from += PAGE) {
+      let q = supabase.from('tasks').select('*');
+      if (pid) q = q.eq('project_id', pid);
+      // Prefer new sort_order, fallback to legacy order for older rows.
+      q = q.order('sort_order', { ascending: true }).order('order', { ascending: true }).order('id', { ascending: true }).range(from, from + PAGE - 1);
+      const { data: page, error } = await q;
+      if (error) throw new Error(error.message);
+      data.push(...(page || []));
+      if (!page || page.length < PAGE) break;
+    }
+    const tasks = rowsToObjs<Task>(data);
     const normalized = tasks.map((task) => {
       const normalizedEffort = normalizeEffortManday((task as any).effortManday);
       const normalizedDependencyType = normalizeDependencyType((task as any).relatedTaskType);

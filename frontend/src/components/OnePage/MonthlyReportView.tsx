@@ -3,7 +3,8 @@ import { differenceInCalendarDays, endOfMonth, format, isValid, parseISO, startO
 import { Btn, C } from '../Common';
 import { fmtDate, fmtMoney } from '../../utils';
 import { periodLabel, shiftPeriod, type MonthlyReportData } from '../../utils/monthlyReport';
-import type { MonthlyReport, ReportStatus } from '../../types';
+import type { MonthlyReport, Project, ReportStatus } from '../../types';
+import { useStore } from '../../store';
 import { MethodologyStages, PhaseTimeline, ProgressOverview } from './ReportSections';
 import { splitSummary } from '../../utils/externalStatus';
 import { HEALTH_LOOK } from '../../utils/projectHealth';
@@ -75,6 +76,48 @@ interface Props {
   onPublish: () => void;
   onUnpublish: () => void;
   onOpenPeriod: (period: string) => void;
+  /** The project as it is now: what the customer bought (modules, companies, employees) is shown from it. */
+  scope?: Project | null;
+}
+
+/** What the customer bought: software, type, modules, services, companies and employees (Project Settings › Purchase). */
+function ScopeStrip({ project }: { project: Project }) {
+  const masterCodes = useStore((s) => s.masterCodes);
+  const labelOf = (type: string, v: string) => masterCodes.find((c) => c.codeType === type && c.codeValue === v)?.label || v;
+  const pu = project.purchase || {};
+  const modules = pu.modules || [];
+  const services = pu.services || [];
+  const num = (n?: number | null) => (n == null ? '—' : n.toLocaleString('en-US'));
+  const fact = (label: string, value: React.ReactNode) => (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: C.text3, textTransform: 'uppercase' }}>{label}</div>
+      <div style={{ fontSize: 15, fontWeight: 800, color: C.text, marginTop: 2, whiteSpace: 'nowrap' }}>{value}</div>
+    </div>
+  );
+  const chips = (list: string[], type: string, color: string, bg: string) => (list.length
+    ? list.map((v) => <span key={v} style={{ fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 999, background: bg, color, whiteSpace: 'nowrap' }}>{labelOf(type, v)}</span>)
+    : <span style={{ fontSize: 12, color: C.text3 }}>—</span>);
+  return (
+    <section aria-label="Scope: what the customer bought" style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 18px', display: 'flex', flexWrap: 'wrap', gap: '14px 28px', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+        {fact('Software', project.softwareVersion || '—')}
+        {fact('Type', project.projectType ? labelOf('project_type', project.projectType) : '—')}
+        {fact('Companies', num(pu.companies))}
+        {fact('Employees (approx.)', num(pu.employees))}
+        {pu.users != null && fact('System users', num(pu.users))}
+      </div>
+      <div style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: C.text3, width: 64, flexShrink: 0 }}>MODULES</span>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>{chips(modules, 'work_system', C.primary, C.primaryBg)}</span>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: C.text3, width: 64, flexShrink: 0 }}>SERVICES</span>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>{chips(services, 'purchased_service', '#0F766E', '#CCFBF1')}</span>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 /** Print only the report (A4 landscape), without the app around it or the buttons. */
@@ -89,7 +132,7 @@ const PRINT_CSS = `
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; }
 }`;
 
-export default function MonthlyReportView({ data, record, showAmounts, canEdit, busy, publishedPeriods, onEdit, onPublish, onUnpublish, onOpenPeriod }: Props) {
+export default function MonthlyReportView({ data, record, showAmounts, canEdit, busy, publishedPeriods, onEdit, onPublish, onUnpublish, onOpenPeriod, scope }: Props) {
   const published = record?.state === 'published';
   const prevLabel = format(parseISO(`${shiftPeriod(data.period, -1)}-01`), 'MMMM');
   const monthName = format(parseISO(`${data.period}-01`), 'MMMM');
@@ -166,6 +209,8 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
           {canEdit && published && <Btn variant="ghost" className="no-print" onClick={onUnpublish} disabled={busy} title="Back to draft: numbers become live again; the text is kept">Unpublish</Btn>}
         </div>
       </section>
+
+      {scope && <ScopeStrip project={scope} />}
 
       {/* KPIs */}
       <section aria-label="Key numbers" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>

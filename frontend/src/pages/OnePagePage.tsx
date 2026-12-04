@@ -2,13 +2,14 @@ import React from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Home, Search } from 'lucide-react';
 import { useStore } from '../store';
 import { useAuth } from '../contexts/AuthContext';
 import { useRolePermissions } from '../hooks/useRolePermissions';
 import { monthlyReportApi } from '../services/api';
 import { Btn, C, Modal } from '../components/Common';
 import MonthlyReportView, { STATUS_LOOK, effectiveStatus } from '../components/OnePage/MonthlyReportView';
+import OnePageOverview from '../components/OnePage/OnePageOverview';
 import MonthlyReportEditor, { draftFrom, type ReportDraft } from '../components/OnePage/MonthlyReportEditor';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { stageExtras, timelineExtras } from '../utils/onePageExtras';
@@ -110,10 +111,9 @@ export default function OnePagePage() {
   }, [period]);
   React.useEffect(() => { void loadStates(); }, [loadStates]);
 
-  // Open the first project when none is chosen (desktop only; phones start on the list).
-  React.useEffect(() => {
-    if (!projectId && !narrow && list.length) navigate(withMonth(`/one-page/${encodeURIComponent(list[0].id)}`), { replace: true });
-  }, [projectId, narrow, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No project chosen: the portfolio overview (methodology board + overall plan) shows instead of a report.
+  const running = [...projects].filter(isRunning).sort(compareProjectCode);
+  const openProject = (p: Project) => navigate(withMonth(`/one-page/${encodeURIComponent(p.id)}`));
 
   // Project data for the live report (the store holds one active project at a time).
   React.useEffect(() => {
@@ -294,6 +294,12 @@ export default function OnePagePage() {
         </div>
       </div>
       <nav style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
+        {/* Portfolio overview (home of One Page) */}
+        <Link to={withMonth('/one-page')} aria-current={!projectId ? 'page' : undefined}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, textDecoration: 'none', marginBottom: 6, background: !projectId ? C.primaryBg : C.bg, border: `1px solid ${!projectId ? C.primary : C.border}` }}>
+          <Home size={16} color={C.primary} />
+          <span style={{ fontSize: 13, fontWeight: 700, color: C.primary }}>All projects overview</span>
+        </Link>
         {list.length === 0 && <div style={{ padding: 12, fontSize: 13, color: C.text2 }}>No running projects found.</div>}
         {list.map((p) => {
           const active = p.id === projectId;
@@ -325,8 +331,10 @@ export default function OnePagePage() {
   );
 
   let report: React.ReactNode;
-  if (!selected) {
-    report = <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>{projectId ? 'Project not found or no access.' : 'Select a project.'}</div>;
+  if (!projectId) {
+    report = <OnePageOverview projects={running} onOpen={openProject} />;
+  } else if (!selected) {
+    report = <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Project not found or no access.</div>;
   } else if (!data) {
     report = <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Loading…</div>;
   } else {
@@ -343,6 +351,7 @@ export default function OnePagePage() {
         onPublish={() => (record?.summary?.trim() ? setConfirm('publish') : setEditing(true))}
         onUnpublish={() => setConfirm('unpublish')}
         onOpenPeriod={setPeriod}
+        scope={selected}
       />
       </>
     );
@@ -353,9 +362,14 @@ export default function OnePagePage() {
       {showList && listPane}
       {showReport && (
         <section aria-label="Monthly report" style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
-          {hideList && (
-            <div style={{ padding: '12px 16px 0' }}>
-              <ShowProjectListButton onClick={() => setListHidden(false)} />
+          {/* Home: back to the portfolio overview; and the project list when it is hidden */}
+          {projectId && !narrow && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px 0' }}>
+              <Link to={withMonth('/one-page')} title="All projects overview" aria-label="Home: all projects overview"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.primary, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+                <Home size={15} /> Home
+              </Link>
+              {hideList && <ShowProjectListButton onClick={() => setListHidden(false)} />}
             </div>
           )}
           {narrow && (
