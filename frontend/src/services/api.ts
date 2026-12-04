@@ -789,7 +789,7 @@ export const taskApi = {
     delete row.id;
     delete row.created_at;
     // permission: must have write access to project
-    const { data: existing } = await supabase.from('tasks').select('project_id').eq('id', id).maybeSingle();
+    const { data: existing } = await supabase.from('tasks').select('project_id, phase').eq('id', id).maybeSingle();
     const projectIdForUpdate = (existing as any)?.project_id || row.project_id;
     if (!projectIdForUpdate) throw new Error('MISSING_PROJECT_ID');
     const okUpdate = await checkProjectPermission(projectIdForUpdate, 'write', 'tasks');
@@ -862,8 +862,11 @@ export const taskApi = {
     }
     const updated = rowToObj<Task>(updatedData);
 
-    // If this is a main/root task and its phase was updated, propagate the phase to all descendant subtasks.
-    if (row.phase !== undefined && (!updated.parentId || updated.parentId === '')) {
+    // If this is a main/root task and its phase was changed, propagate the phase to all descendant subtasks.
+    // (The Edit Task form always sends the phase: only act when it is different, or every save of a main
+    // task re-writes all its subtasks.)
+    const phaseChanged = row.phase !== undefined && String(row.phase || '') !== String((existing as { phase?: string } | null)?.phase || '');
+    if (phaseChanged && (!updated.parentId || updated.parentId === '')) {
       const allTasksForProject = await taskApi.getByProject(updated.projectId);
       const childrenByParent = allTasksForProject.data.reduce<Record<string, Task[]>>((map, task) => {
         const pid = String(task.parentId || '');

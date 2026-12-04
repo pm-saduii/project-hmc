@@ -22,51 +22,70 @@ export function useRealtimeSubscription(projectId: string | undefined) {
   useEffect(() => {
     if (!isSupabaseConfigured() || !projectId) return;
 
+    // One save can change many rows (a task, its parents, WBS / sort order of its siblings, subtasks),
+    // and every row is a separate event. Refetch once per table after the events stop (600 ms), and not
+    // while this screen's own save is still running (it loads the fresh list itself) — otherwise dozens
+    // of full reloads run at once and the Tasks page hangs.
+    const timers = new Map<string, number>();
+    const later = (key: string, run: () => unknown) => () => {
+      window.clearTimeout(timers.get(key));
+      const tick = () => {
+        if ((useStore.getState() as unknown as { _pendingMutationCount?: number })._pendingMutationCount) {
+          timers.set(key, window.setTimeout(tick, 600));
+          return;
+        }
+        timers.delete(key);
+        void Promise.resolve(run()).catch(() => undefined);
+      };
+      timers.set(key, window.setTimeout(tick, 600));
+    };
+
     const channel = supabase
       .channel(`project-${projectId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'tasks', filter: `project_id=eq.${projectId}` },
-        () => { fetchTasks(projectId); }
+        later('tasks', () => fetchTasks(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'members', filter: `project_id=eq.${projectId}` },
-        () => { fetchMembers(projectId); }
+        later('members', () => fetchMembers(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'milestones', filter: `project_id=eq.${projectId}` },
-        () => { fetchMilestones(projectId); }
+        later('milestones', () => fetchMilestones(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'efforts', filter: `project_id=eq.${projectId}` },
-        () => { fetchEfforts(projectId); }
+        later('efforts', () => fetchEfforts(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'change_requests', filter: `project_id=eq.${projectId}` },
-        () => { fetchCRs(projectId); }
+        later('crs', () => fetchCRs(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'issues', filter: `project_id=eq.${projectId}` },
-        () => { fetchIssues(projectId); }
+        later('issues', () => fetchIssues(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'risks', filter: `project_id=eq.${projectId}` },
-        () => { fetchRisks(projectId); }
+        later('risks', () => fetchRisks(projectId))
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'activities', filter: `project_id=eq.${projectId}` },
-        () => { fetchActivities(projectId); }
+        later('activities', () => fetchActivities(projectId))
       )
       .subscribe();
 
     return () => {
+      timers.forEach((id) => window.clearTimeout(id));
       supabase.removeChannel(channel);
     };
   }, [projectId, fetchTasks, fetchMembers, fetchMilestones, fetchEfforts, fetchCRs, fetchIssues, fetchRisks, fetchActivities]);
