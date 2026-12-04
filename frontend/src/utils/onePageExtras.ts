@@ -17,7 +17,17 @@ export async function timelineExtras(input: Omit<ExternalInput, 'period' | 'reco
     name: String(p.name || ''), start: iso(p.start), end: iso(p.end), owner: String(p.owner || ''),
     percent: Math.round((Number(p.pct) || 0) * 100), status: String(p.status || 'Not Started'),
   }));
-  return { phasePlan: { phases }, progressChart: (M.chart as MonthlyReportData['progressChart']) || undefined };
+  // Key milestones (project milestones from the plan, then billing milestones) in due-date order.
+  const milestoneList = ((M.milestones as Record<string, unknown>[]) || [])
+    .filter((m) => m.key)
+    .map((m) => ({
+      name: String(m.name || '').replace(/ · Billing$/, ''),
+      group: (m.grp === 'billing' ? 'billing' : 'project') as 'project' | 'billing',
+      due: iso(m.end), status: String(m.status || 'Not Started'), percent: Math.round((Number(m.pct) || 0) * 100),
+    }))
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  const chart = M.chart as MonthlyReportData['progressChart'];
+  return { phasePlan: { phases }, progressChart: chart ? { ...chart, milestoneList } : undefined };
 }
 
 /** Methodology phases with their steps, marked as on the Deliverables board (done / current / upcoming). */

@@ -54,7 +54,9 @@ export interface MonthlyReportData {
   /** Progress Overview as in the External report: S-curve, phases, milestones by status. */
   progressChart?: { labels: string[]; plan: (number | null)[]; actual: (number | null)[];
     phases: { name: string; planned: number; actual: number; status: string }[];
-    milestones: { project: Record<string, number>; billing: Record<string, number> } };
+    milestones: { project: Record<string, number>; billing: Record<string, number> };
+    /** Every key milestone (project and billing) with its due date and status; missing in older reports. */
+    milestoneList?: { name: string; group: 'project' | 'billing'; due: string; status: string; percent: number }[] };
   /** Methodology stages with the project checklist of each stage. */
   stages?: { name: string; icon: string; color: string; state: 'passed' | 'current' | 'upcoming'; noGate: boolean;
     deliverablesDone: number; deliverablesTotal: number;

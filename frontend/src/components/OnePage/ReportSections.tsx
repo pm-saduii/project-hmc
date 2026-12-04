@@ -7,7 +7,6 @@ import type { MonthlyReportData } from '../../utils/monthlyReport';
 
 /** Colours of the five statuses (same as the External Status report). */
 export const STATUS_HEX: Record<string, string> = { Completed: '#2f6fde', 'On Track': '#2e9e6b', 'At Risk': '#e0a100', Delayed: '#d64545', 'Not Started': '#94a3b8' };
-const STATUSES = ['Completed', 'On Track', 'At Risk', 'Delayed', 'Not Started'];
 const LIGHT: Record<string, string> = { Completed: '#c9d8f6', 'On Track': '#cdeadb', 'At Risk': '#f6e7b8', Delayed: '#f5cfcf', 'Not Started': '#dde4ee' };
 const toDate = (v?: string | null) => { if (!v) return null; const d = parseISO(v); return isValid(d) ? d : null; };
 const dmy = (v?: string | null) => { const d = toDate(v); return d ? format(d, 'dd/MM/yyyy') : '—'; };
@@ -79,6 +78,54 @@ export function PhaseTimeline({ plan, asOf, published }: { plan: NonNullable<Mon
   );
 }
 
+/* ── Milestone summary: name, type, due date, done or not ─────────────── */
+function MilestoneSummary({ list }: { list?: NonNullable<MonthlyReportData['progressChart']>['milestoneList'] }) {
+  const th: React.CSSProperties = { textAlign: 'left', padding: '7px 10px', fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, background: '#F1F5F9', whiteSpace: 'nowrap' };
+  const td: React.CSSProperties = { padding: '7px 10px', fontSize: 12, borderTop: `1px solid ${C.border}`, verticalAlign: 'middle' };
+  const done = (list || []).filter((m) => m.status === 'Completed').length;
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: C.text2 }}>MILESTONE SUMMARY</div>
+        {list && list.length > 0 && <span style={{ fontSize: 11, color: C.text2 }}><b style={{ color: C.text }}>{done}</b> of {list.length} done</span>}
+      </div>
+      {!list ? <div style={{ fontSize: 13, color: C.text3 }}>Not in this published report (published before the milestone summary was added).</div>
+        : list.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No key milestones.</div> : (
+          <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
+              <thead><tr><th style={th}>Milestone</th><th style={th}>Type</th><th style={th}>Due date</th><th style={th}>Status</th></tr></thead>
+              <tbody>
+                {list.map((m, i) => {
+                  const isDone = m.status === 'Completed';
+                  const hex = STATUS_HEX[m.status] || C.text3;
+                  return (
+                    <tr key={`${m.name}-${i}`}>
+                      <td style={{ ...td, fontWeight: 600 }}>{m.name}</td>
+                      <td style={{ ...td, color: C.text2, whiteSpace: 'nowrap' }}>{m.group === 'billing' ? 'Billing' : 'Project'}</td>
+                      <td style={{ ...td, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{m.due ? format(parseISO(m.due), 'dd/MM/yyyy') : '—'}</td>
+                      <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                        {isDone ? (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: '#DBE7FB', color: '#1E4FA8' }}>✓ Done</span>
+                        ) : (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: C.bg2, color: C.text2 }}>Not done{m.percent ? ` · ${m.percent}%` : ''}</span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: hex }}>
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: hex }} />{m.status}
+                            </span>
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+    </div>
+  );
+}
+
 /* ── Progress Overview (as in the External report) ───────────────────── */
 export function ProgressOverview({ chart }: { chart: NonNullable<MonthlyReportData['progressChart']> }) {
   const { labels, plan, actual } = chart;
@@ -87,20 +134,6 @@ export function ProgressOverview({ chart }: { chart: NonNullable<MonthlyReportDa
   const y = (v: number) => T + ih - (v / 100) * ih;
   const path = (arr: (number | null)[]) => { let d = ''; let on = false; arr.forEach((v, i) => { if (v == null) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; on = true; }); return d; };
   const gapColor = (g: number) => (g < 0 ? '#d64545' : g > 0 ? '#2e9e6b' : C.text2);
-  const msBar = (label: string, c: Record<string, number>) => {
-    const tot = STATUSES.reduce((a, s) => a + (c[s] || 0), 0);
-    return (
-      <div key={label} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 60px', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-        <b style={{ fontSize: 12 }}>{label}</b>
-        {tot ? (
-          <div style={{ display: 'flex', height: 16, borderRadius: 8, overflow: 'hidden', background: '#dfe6f0' }}>
-            {STATUSES.map((s) => (c[s] ? <span key={s} title={`${s}: ${c[s]}`} style={{ flex: c[s], background: STATUS_HEX[s], color: '#fff', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{c[s]}</span> : null))}
-          </div>
-        ) : <span style={{ fontSize: 11, color: C.text3 }}>None</span>}
-        <span style={{ fontSize: 11, color: C.text2, textAlign: 'right' }}>{tot} total</span>
-      </div>
-    );
-  };
   return (
     <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
@@ -142,30 +175,8 @@ export function ProgressOverview({ chart }: { chart: NonNullable<MonthlyReportDa
           </div>
         </>)}
       </div>
-      {/* phases: actual vs plan */}
-      <div>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, marginBottom: 8 }}>PHASE PROGRESS · ACTUAL VS PLAN</div>
-        {chart.phases.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No phases.</div> : chart.phases.slice(0, 12).map((p, i) => {
-          const g = p.actual - p.planned;
-          return (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '230px 1fr 160px', gap: 12, alignItems: 'center', marginBottom: 6 }}>
-              <div style={{ fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</div>
-              <div style={{ position: 'relative', height: 12, borderRadius: 6, background: '#e3e9f1' }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 6, background: STATUS_HEX[p.status] || '#1b4f8f', width: `${Math.min(100, p.actual)}%` }} />
-                <div title="Plan" style={{ position: 'absolute', top: -3, bottom: -3, width: 3, borderRadius: 2, background: '#0f2a4a', left: `calc(${Math.min(100, p.planned)}% - 1px)` }} />
-              </div>
-              <div style={{ fontSize: 11, color: C.text2, textAlign: 'right' }}><b style={{ color: C.text }}>{p.actual}%</b> / plan {p.planned}% · <b style={{ color: gapColor(g) }}>{g > 0 ? '+' : ''}{g}</b></div>
-            </div>
-          );
-        })}
-      </div>
-      {/* milestones by status */}
-      <div>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, marginBottom: 8 }}>MILESTONES BY STATUS</div>
-        {msBar('Project milestones', chart.milestones.project || {})}
-        {msBar('Billing milestones', chart.milestones.billing || {})}
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11, color: C.text2, marginTop: 4 }}>{STATUSES.map((s) => legendDot(STATUS_HEX[s], s, 10))}</div>
-      </div>
+      {/* milestone summary: each key milestone, its due date and whether it is done */}
+      <MilestoneSummary list={chart.milestoneList} />
     </section>
   );
 }
