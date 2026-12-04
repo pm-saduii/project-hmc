@@ -79,7 +79,9 @@ export function PhaseTimeline({ plan, asOf, published }: { plan: NonNullable<Mon
 }
 
 /* ── Milestone summary: name, type, due date, done or not ─────────────── */
-function MilestoneSummary({ list }: { list?: NonNullable<MonthlyReportData['progressChart']>['milestoneList'] }) {
+function MilestoneSummary({ list: all }: { list?: NonNullable<MonthlyReportData['progressChart']>['milestoneList'] }) {
+  // Project milestones only (key milestones of the plan); billing milestones are in "Milestones & billing".
+  const list = all?.filter((m) => m.group === 'project');
   const th: React.CSSProperties = { textAlign: 'left', padding: '7px 10px', fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, background: '#F1F5F9', whiteSpace: 'nowrap' };
   const td: React.CSSProperties = { padding: '7px 10px', fontSize: 12, borderTop: `1px solid ${C.border}`, verticalAlign: 'middle' };
   const done = (list || []).filter((m) => m.status === 'Completed').length;
@@ -90,10 +92,10 @@ function MilestoneSummary({ list }: { list?: NonNullable<MonthlyReportData['prog
         {list && list.length > 0 && <span style={{ fontSize: 11, color: C.text2 }}><b style={{ color: C.text }}>{done}</b> of {list.length} done</span>}
       </div>
       {!list ? <div style={{ fontSize: 13, color: C.text3 }}>Not in this published report (published before the milestone summary was added).</div>
-        : list.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No key milestones.</div> : (
+        : list.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No project milestones (mark tasks as Key milestone in Tasks).</div> : (
           <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
-              <thead><tr><th style={th}>Milestone</th><th style={th}>Type</th><th style={th}>Due date</th><th style={th}>Status</th></tr></thead>
+              <thead><tr><th style={th}>Milestone</th><th style={th}>Due date</th><th style={th}>Status</th></tr></thead>
               <tbody>
                 {list.map((m, i) => {
                   const isDone = m.status === 'Completed';
@@ -101,7 +103,6 @@ function MilestoneSummary({ list }: { list?: NonNullable<MonthlyReportData['prog
                   return (
                     <tr key={`${m.name}-${i}`}>
                       <td style={{ ...td, fontWeight: 600 }}>{m.name}</td>
-                      <td style={{ ...td, color: C.text2, whiteSpace: 'nowrap' }}>{m.group === 'billing' ? 'Billing' : 'Project'}</td>
                       <td style={{ ...td, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{m.due ? format(parseISO(m.due), 'dd/MM/yyyy') : '—'}</td>
                       <td style={{ ...td, whiteSpace: 'nowrap' }}>
                         {isDone ? (
