@@ -152,12 +152,14 @@ export function buildRaw(input: ExternalInput) {
   });
   const keyMs = [...fromTasks, ...billing];
 
-  // Highlights: the PM's text, else tasks finished in the half-month / due in the next one.
-  const { start: pStart, end: pEnd } = periodRange(period);
+  // Highlights: the PM's text, else
+  //  - accomplishments: the main tasks (level 1) finished since the project started, in plan order
+  //    (a main task is finished when every task under it is done)
+  //  - next steps: tasks due in the next half-month.
   const next = periodRange(shiftPeriod(period, 1));
   const leaves = roots.flatMap(leavesOf);
   const inRange = (v: string | null | undefined, a: Date, b: Date) => { const x = dayOf(v); return x != null && x >= UTC(a) && x <= UTC(b); };
-  const autoAcc = leaves.filter((t) => isDone(t) && inRange(t.actualFinish || t.endDate, pStart, pEnd)).slice(0, 6).map((t) => t.taskName);
+  const autoAcc = roots.filter((root) => leavesOf(root).every(isDone)).map((t) => t.taskName);
   const autoNext = leaves.filter((t) => !isDone(t) && (inRange(t.endDate, next.start, next.end) || inRange(t.startDate, next.start, next.end))).slice(0, 6).map((t) => t.taskName);
   const acc = record?.accomplishments?.trim() ? lines(record.accomplishments) : autoAcc;
   const up = record?.nextSteps?.trim() ? lines(record.nextSteps) : autoNext;
