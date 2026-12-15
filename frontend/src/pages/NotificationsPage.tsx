@@ -142,7 +142,7 @@ export default function NotificationsPage() {
       {tab === 'teams' && (
         <section data-card="" style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, color: C.text2, lineHeight: 1.6 }}>
-            In the Teams channel: <strong>⋯ › Workflows › "Post to a channel when a webhook request is received"</strong>, copy the link it gives and paste it here.
+            In the project's Teams channel or group chat: <strong>⋯ › Workflows</strong> › <strong>"Post to a channel when a webhook request is received"</strong> (channel) or <strong>"Post to a chat when a webhook request is received"</strong> (group chat), copy the link it gives and paste it here.
             Projects without a link use the default channel set by an admin in Settings › Notifications.
           </div>
           {running.map((p) => <HookRow key={p.id} projectId={p.id} label={projectName(p.id)} name={p.name} value={hooks[p.id] || ''} onSaved={(v) => setHooks((h) => ({ ...h, [p.id]: v }))} />)}

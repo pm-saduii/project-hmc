@@ -58,7 +58,7 @@ export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) 
 
       <section data-card="" style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>Default Teams channel</h2>
-        <div style={hint}>Used for projects that have no channel of their own (set in Notifications › Teams channels). In Teams: ⋯ › Workflows › "Post to a channel when a webhook request is received".</div>
+        <div style={hint}>Used for projects that have no channel of their own (set in Notifications › Teams channels). In the Teams channel or group chat: ⋯ › Workflows › "Post to a channel when a webhook request is received" (channel) or "Post to a chat when a webhook request is received" (group chat).</div>
         <div style={{ display: 'flex', gap: 8 }}>
           <input value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://…" aria-label="Default Teams link" style={{ ...input, flex: 1 }} />
           <Btn onClick={() => void saveHook()} disabled={hook.trim() === savedHook}>Save</Btn>

@@ -67,6 +67,6 @@ export function teamsHookProblem(url: string): string {
   const u = url.trim();
   if (!u) return '';
   if (!/^https:\/\//i.test(u)) return 'The link must start with https://';
-  if (/^https:\/\/(teams\.microsoft\.com|teams\.cloud\.microsoft|teams\.live\.com)\//i.test(u)) return 'This is the channel\'s own link (teams.microsoft.com), which only opens the channel. Paste the webhook link from the channel\'s ⋯ › Workflows › "Post to a channel when a webhook request is received" instead.';
+  if (/^https:\/\/(teams\.microsoft\.com|teams\.cloud\.microsoft|teams\.live\.com)\//i.test(u)) return 'This is the Teams link of the channel or chat itself (teams.microsoft.com), which only opens it. Paste the webhook link from ⋯ › Workflows › "Post to a channel (or chat) when a webhook request is received" instead.';
   return '';
 }
