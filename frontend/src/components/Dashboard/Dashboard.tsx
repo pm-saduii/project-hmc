@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
-import { Btn, Modal, C } from '../Common';
+import { Btn, Modal } from '../Common';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Project } from '../../types';
 import ProjectModal from './ProjectModal';
@@ -95,23 +95,14 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
     const lastNotified = window.localStorage.getItem('projectNotificationsLastDate');
     if (messages.length > 0 && lastNotified !== todayKey) {
       toast.custom(() => (
-        <div style={{
-          padding: 14,
-          background: C.white,
-          border: `1px solid ${C.border}`,
-          borderRadius: 14,
-          boxShadow: C.shadow,
-          fontFamily: 'Poppins, sans-serif',
-          color: C.text,
-          maxWidth: 360,
-        }}>
-          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Project reminders</div>
+        <div className="p-3.5 bg-white border border-line rounded-[14px] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] font-sans text-ink max-w-[360px]">
+          <div className="text-[13px] font-extrabold mb-1.5">Project reminders</div>
           {messages.map((msg) => (
-            <div key={msg} style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 4 }}>
+            <div key={msg} className="text-[13px] leading-normal mb-1">
               {msg}
             </div>
           ))}
-          <div style={{ fontSize: 11, color: C.text2, marginTop: 6 }}>See the bell icon for details.</div>
+          <div className="text-[11px] text-ink-2 mt-1.5">See the bell icon for details.</div>
         </div>
       ));
       window.localStorage.setItem('projectNotificationsLastDate', todayKey);
@@ -155,12 +146,12 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
 
   const addProjectButton = (
     <Btn onClick={() => setShowAdd(true)} disabled={!canEditOverview} title={canEditOverview ? 'Add project' : 'Read-only access'} small style={{ padding: '8px 14px', height: 36, whiteSpace: 'nowrap' }}>
-      <Plus size={12} style={{ marginRight: 6 }} /> New Project
+      <Plus size={12} className="mr-1.5" /> New Project
     </Btn>
   );
 
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div className="h-full overflow-auto">
       {mode === 'dashboard' ? (
         <PortfolioDashboard isMobile={isMobile} />
       ) : permissions.canViewPortfolioOverview ? (
@@ -176,15 +167,15 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
         />
       ) : (
         <div style={{ padding: isMobile ? '18px 14px' : '28px 32px' }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 16px' }}>My Projects</h2>
-          <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 8, background: C.white }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
-              <thead><tr>{['Project ID', 'Project Name', 'Customer', 'Status'].map((label) => <th key={label} style={{ textAlign: 'left', padding: '12px 14px', borderBottom: `1px solid ${C.border}`, fontSize: 11, color: C.text2 }}>{label}</th>)}</tr></thead>
-              <tbody>{allProjects.map((project) => <tr key={project.id} onClick={() => openProject(project)} style={{ cursor: 'pointer', borderBottom: `1px solid ${C.border}` }}>
-                <td style={{ padding: '12px 14px', fontSize: 13, color: C.primary, fontWeight: 700 }}>{project.code || project.id}</td>
-                <td style={{ padding: '12px 14px', fontSize: 13, color: C.text }}>{project.name}</td>
-                <td style={{ padding: '12px 14px', fontSize: 13, color: C.text2 }}>{project.client || '—'}</td>
-                <td style={{ padding: '12px 14px', fontSize: 13, color: C.text }}>{project.status || '—'}</td>
+          <h2 className="text-[20px] font-extrabold text-ink mt-0 mx-0 mb-4">My Projects</h2>
+          <div className="overflow-x-auto border border-line rounded-lg bg-white">
+            <table className="w-full min-w-[560px]" style={{ borderCollapse: 'collapse' }}>
+              <thead><tr>{['Project ID', 'Project Name', 'Customer', 'Status'].map((label) => <th key={label} className="text-left py-3 px-3.5 border-b border-b-line text-[11px] text-ink-2">{label}</th>)}</tr></thead>
+              <tbody>{allProjects.map((project) => <tr key={project.id} onClick={() => openProject(project)} className="cursor-pointer border-b border-b-line">
+                <td className="py-3 px-3.5 text-[13px] text-brand font-bold">{project.code || project.id}</td>
+                <td className="py-3 px-3.5 text-[13px] text-ink">{project.name}</td>
+                <td className="py-3 px-3.5 text-[13px] text-ink-2">{project.client || '—'}</td>
+                <td className="py-3 px-3.5 text-[13px] text-ink">{project.status || '—'}</td>
               </tr>)}</tbody>
             </table>
           </div>
@@ -195,10 +186,10 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
       {editing  && <ProjectModal project={editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <Modal title="Delete Project" onClose={cancelDelete} width={440}>
-          <p style={{ margin: '0 0 16px', color: C.text2, fontSize: 13, lineHeight: 1.5 }}>
-            Delete <strong style={{ color: C.text }}>{deleting.name}</strong> and all related database data? This cannot be undone.
+          <p className="mt-0 mx-0 mb-4 text-ink-2 text-[13px] leading-normal">
+            Delete <strong className="text-ink">{deleting.name}</strong> and all related database data? This cannot be undone.
           </p>
-          <label htmlFor="delete-project-password" style={{ display: 'block', marginBottom: 6, color: C.text2, fontSize: 11, fontWeight: 700 }}>
+          <label htmlFor="delete-project-password" className="block mb-1.5 text-ink-2 text-[11px] font-bold">
             Input Password to Delete Project
           </label>
           <input
@@ -211,9 +202,9 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
             value={deletePassword}
             onChange={(event) => setDeletePassword(event.currentTarget.value.replace(/\D/g, '').slice(0, 8))}
             onKeyDown={(event) => { if (event.key === 'Enter' && deletePassword.length === 8) void handleDelete(); }}
-            style={{ width: '100%', boxSizing: 'border-box', border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '9px 12px', fontSize: 13, letterSpacing: 2, outline: 'none' }}
+            className="w-full box-border border-[1.5px] border-line rounded-lg py-[9px] px-3 text-[13px] tracking-[2px] outline-none"
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+          <div className="flex justify-end gap-2 mt-5">
             <Btn variant="ghost" onClick={cancelDelete} disabled={deletingProject}>Cancel</Btn>
             <Btn variant="danger" onClick={handleDelete} disabled={deletingProject || deletePassword.length !== 8}>
               {deletingProject ? 'Deleting…' : 'Delete Project'}

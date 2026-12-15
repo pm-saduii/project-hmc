@@ -36,9 +36,9 @@ export default function MethodologyPage() {
   }, []);
 
   if (error) {
-    return <div style={{ padding: 32, fontSize: 13, color: C.red, fontFamily: F }}>{/relation|schema cache/i.test(error) ? 'The methodology is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.' : error}</div>;
+    return <div className="p-8 text-[13px] text-red-500 font-sans">{/relation|schema cache/i.test(error) ? 'The methodology is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.' : error}</div>;
   }
-  if (!method) return <div style={{ padding: 32, fontSize: 13, color: C.text2, fontFamily: F }}>Loading…</div>;
+  if (!method) return <div className="p-8 text-[13px] text-ink-2 font-sans">Loading…</div>;
 
   const phases = method.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder);
   const stepsOf = (phaseId: string) => method.steps.filter((s) => s.phaseId === phaseId).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -49,21 +49,21 @@ export default function MethodologyPage() {
   const projectsIn = (phaseId: string) => running.filter((p) => currentPhase(phases, gates.filter((g) => g.projectId === p.id))?.id === phaseId);
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 18, fontFamily: F, color: C.text }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-[18px] font-sans text-ink">
+      <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <h1 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 800 }}>Methodology</h1>
-          <p style={{ margin: 0, fontSize: 13, color: C.text2 }}>Project management methodology for every project. Click a step for its checklist and templates.</p>
+          <h1 className="mt-0 mx-0 mb-1 text-[20px] font-extrabold">Methodology</h1>
+          <p className="m-0 text-[13px] text-ink-2">Project management methodology for every project. Click a step for its checklist and templates.</p>
         </div>
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11, color: C.text2 }}>
+        <div className="flex gap-3.5 flex-wrap text-[11px] text-ink-2">
           {(Object.keys(OWNER_COLOR) as Owner[]).map((o) => (
-            <span key={o} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 2, background: OWNER_COLOR[o] }} />{o === 'HMC' ? 'HMC leads' : o === 'Client' ? 'Client leads' : 'Joint'}</span>
+            <span key={o} className="inline-flex items-center gap-[5px]"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: OWNER_COLOR[o] }} />{o === 'HMC' ? 'HMC leads' : o === 'Client' ? 'Client leads' : 'Joint'}</span>
           ))}
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PenLine size={11} />Sign-off</span>
+          <span className="inline-flex items-center gap-[5px]"><PenLine size={11} />Sign-off</span>
         </div>
       </div>
 
-      <section style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 16, padding: '6px 6px 4px' }}>
+      <section className="bg-white border border-line rounded-2xl pt-1.5 px-1.5 pb-1">
         <MethodBoard
           phases={phases}
           stepsOf={stepsOf}
@@ -75,35 +75,35 @@ export default function MethodologyPage() {
           phaseExtra={(p) => {
             const inPhase = projectsIn(p.id);
             return inPhase.length ? (
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
+              <div className="flex flex-wrap justify-center gap-1">
                 {inPhase.map((x) => (
                   <button key={x.id} type="button" title={`${x.name} — open its methodology`} onClick={() => navigate(projectPath(x.id, 'checklists'))}
-                    style={{ border: 0, cursor: 'pointer', fontFamily: F, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#FFEDD5', color: '#9A3412' }}>
+                    className="border-0 cursor-pointer font-sans text-[11px] font-bold py-0.5 px-2 rounded-full bg-[#FFEDD5] text-[#9A3412]">
                     {x.customerAbbreviation || x.code}
                   </button>
                 ))}
               </div>
-            ) : <span style={{ fontSize: 11, color: C.text3, minHeight: 20 }}>{p.description}</span>;
+            ) : <span className="text-[11px] text-ink-3 min-h-5">{p.description}</span>;
           }}
           phaseFooter={(p) => hasGate(p) ? (
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 10px', borderRadius: 10, background: '#FFFBEB', border: '1px dashed #FCD34D' }}>
-              <span aria-hidden="true" style={{ width: 9, height: 9, marginTop: 3, transform: 'rotate(45deg)', background: '#D97706', flexShrink: 0 }} />
-              <span style={{ fontSize: 11, color: '#78350F', lineHeight: 1.5 }}><strong>Gate</strong> · {p.gate}</span>
+            <div className="flex gap-2 items-start py-2 px-2.5 rounded-[10px] bg-[#FFFBEB] border border-[#FCD34D] border-dashed">
+              <span aria-hidden="true" className="w-[9px] h-[9px] mt-[3px] bg-[#D97706] shrink-0" style={{ transform: 'rotate(45deg)' }} />
+              <span className="text-[11px] text-[#78350F] leading-normal"><strong>Gate</strong> · {p.gate}</span>
             </div>
           ) : null}
         />
       </section>
 
-      <section style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: '#1E1B4B', color: '#FFFFFF', fontSize: 13, fontWeight: 700 }}>
+      <section className="bg-white border border-line rounded-2xl overflow-hidden">
+        <div className="flex items-center gap-2 py-2.5 px-4 bg-[#1E1B4B] text-[#FFFFFF] text-[13px] font-bold">
           <Repeat size={15} aria-hidden="true" />Reporting & governance — through every phase
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+        <div className="grid grid-cols-[repeat(auto-fit,_minmax(150px,_1fr))]">
           {CADENCE.map((c) => (
-            <div key={c.what} style={{ padding: '12px 14px', borderRight: `1px solid ${C.border}`, borderTop: `1px solid ${C.border}`, background: c.hot ? '#FFFBEB' : C.white }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{c.what}</div>
-              <div style={{ fontSize: 11, color: C.text2, margin: '2px 0 6px' }}>{c.note}</div>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 8px', borderRadius: 999, background: c.hot ? '#DC2626' : '#0A3F68', color: '#FFFFFF' }}>{c.when}</span>
+            <div key={c.what} className="py-3 px-3.5 border-r border-r-line border-t border-t-line" style={{ background: c.hot ? '#FFFBEB' : C.white }}>
+              <div className="text-[13px] font-bold text-ink">{c.what}</div>
+              <div className="text-[11px] text-ink-2 mt-0.5 mx-0 mb-1.5">{c.note}</div>
+              <span className="text-[11px] font-bold py-px px-2 rounded-full text-[#FFFFFF]" style={{ background: c.hot ? '#DC2626' : '#0A3F68' }}>{c.when}</span>
             </div>
           ))}
         </div>
@@ -114,39 +114,39 @@ export default function MethodologyPage() {
         const dels = delsOf(step.id);
         return (
           <FormModal title={step.name} subtitle={`${phase?.name || ''} · led by ${step.owner === 'Joint' ? 'HMC and the client' : step.owner}`} onClose={() => setStep(null)} width={640}
-            footer={<><span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={() => setStep(null)}>Close</Btn></>}>
-            <div style={{ fontSize: 13, color: C.text, padding: '10px 12px', borderRadius: 10, background: C.bg }}>{step.objective}</div>
+            footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={() => setStep(null)}>Close</Btn></>}>
+            <div className="text-[13px] text-ink py-2.5 px-3 rounded-[10px] bg-page">{step.objective}</div>
             {step.activities.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>CHECKLIST</div>
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11px] font-bold text-ink-2">CHECKLIST</div>
                 {step.activities.map((a, k) => (
-                  <div key={k} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13 }}><CheckSquare size={15} color={C.primary} style={{ marginTop: 2, flexShrink: 0 }} />{a}</div>
+                  <div key={k} className="flex gap-2 items-start text-[13px]"><CheckSquare size={15} color={C.primary} className="mt-0.5 shrink-0" />{a}</div>
                 ))}
               </div>
             )}
             {dels.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>DELIVERABLES</div>
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11px] font-bold text-ink-2">DELIVERABLES</div>
                 {dels.map((d) => (
-                  <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 10, border: `1px solid ${C.border}` }}>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>{d.name}</span>
-                      <span style={{ display: 'flex', gap: 8, fontSize: 11, color: C.text3, flexWrap: 'wrap' }}>
+                  <div key={d.id} className="flex items-center gap-2 py-2 px-2.5 rounded-[10px] border border-line">
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13px] font-semibold">{d.name}</span>
+                      <span className="flex gap-2 text-[11px] text-ink-3 flex-wrap">
                         {d.format}
-                        {d.requiresSignoff && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#047857', fontWeight: 600 }}><PenLine size={10} />Sign-off</span>}
-                        {d.internalOnly && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 600 }}><Lock size={10} />Internal</span>}
+                        {d.requiresSignoff && <span className="inline-flex items-center gap-[3px] text-[#047857] font-semibold"><PenLine size={10} />Sign-off</span>}
+                        {d.internalOnly && <span className="inline-flex items-center gap-[3px] font-semibold"><Lock size={10} />Internal</span>}
                       </span>
                     </span>
                     {d.templateUrl
-                      ? <a href={d.templateUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, color: C.primary, textDecoration: 'none' }}><FileDown size={14} />Template</a>
-                      : <span style={{ fontSize: 11, color: C.text3 }}>No template yet</span>}
+                      ? <a href={d.templateUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand no-underline"><FileDown size={14} />Template</a>
+                      : <span className="text-[11px] text-ink-3">No template yet</span>}
                   </div>
                 ))}
               </div>
             )}
             {phase && hasGate(phase) && (
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 10, background: '#FFFBEB', border: '1px dashed #FCD34D', fontSize: 13, color: '#78350F' }}>
-                <span aria-hidden="true" style={{ width: 10, height: 10, marginTop: 4, transform: 'rotate(45deg)', background: '#D97706', flexShrink: 0 }} />
+              <div className="flex gap-2 items-start py-2.5 px-3 rounded-[10px] bg-[#FFFBEB] border border-[#FCD34D] border-dashed text-[13px] text-[#78350F]">
+                <span aria-hidden="true" className="w-2.5 h-2.5 mt-1 bg-[#D97706] shrink-0" style={{ transform: 'rotate(45deg)' }} />
                 <span><strong>Phase gate</strong> · {phase.gate}</span>
               </div>
             )}

@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { taskApi } from '../../services/api';
 import { supabase } from '../../services/supabase';
-import { Modal, FormRow, Input, Select, Textarea, Btn, C } from '../Common';
+import { Modal, FormRow, Input, Select, Textarea, Btn } from '../Common';
 import type { Project, ProjectPurchase } from '../../types';
 import { imageFileToPng } from '../../utils/imagePng';
 import PurchaseFields from './PurchaseFields';
@@ -178,7 +178,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
       <FormRow label="Project Name" required>
         <Input autoFocus value={form.name} onChange={v => up('name', v)} placeholder="e.g. E-Commerce Platform" />
       </FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Project Code">
           <Input value={form.code} onChange={v => up('code', v)} placeholder="e.g. ECP-2024" />
         </FormRow>
@@ -189,14 +189,14 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
           <Input value={form.client} onChange={v => up('client', v)} placeholder="Client company name" />
         </FormRow>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Customer Abbreviation">
           <Input value={form.customerAbbreviation} onChange={v => up('customerAbbreviation', v)} placeholder="e.g. PCHI" />
         </FormRow>
         <FormRow label="Customer ID">
           <Input value={form.customerId} onChange={v => up('customerId', v)} placeholder="Customer ID" />
         </FormRow>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div className="grid grid-cols-[1fr_1fr] gap-2">
           <FormRow label="Team" required>
             <Select value={form.teamId} disabled={!isSuper && !!project}
               onChange={v => setForm((prev) => ({ ...prev, teamId: v, subTeamId: (teams?.subTeams || []).find((x) => x.teamId === v && x.isActive)?.id || '' }))}
@@ -211,47 +211,47 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
           </FormRow>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Start Date"><Input type="date" value={form.startDate} onChange={v => up('startDate', v)} /></FormRow>
         <FormRow label="End Date"><Input type="date" value={form.endDate} onChange={v => up('endDate', v)} /></FormRow>
         <FormRow label="Color">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="flex gap-2 flex-wrap">
             {COLORS.map(c => (
               <div key={c} onClick={() => up('color', c)}
-                style={{ width: 26, height: 26, borderRadius: '50%', background: c, cursor: 'pointer', border: form.color === c ? '3px solid #0F172A' : '3px solid transparent', transition: 'all 0.15s' }} />
+                className="w-[26px] h-[26px] rounded-full cursor-pointer" style={{ background: c, border: form.color === c ? '3px solid #0F172A' : '3px solid transparent', transition: 'all 0.15s' }} />
             ))}
           </div>
         </FormRow>
       </div>
       <FormRow label="Customer logo">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ width: 160, height: 64, border: `1px dashed ${C.border2}`, borderRadius: 8, display: 'grid', placeItems: 'center', background: '#FFFFFF', overflow: 'hidden' }}>
-            {logo ? <img src={logo} alt="Customer logo" style={{ maxWidth: 150, maxHeight: 56, objectFit: 'contain' }} /> : <span style={{ fontSize: 11, color: C.text3 }}>No logo</span>}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="w-[160px] h-16 border border-line-strong border-dashed rounded-lg grid place-items-center bg-[#FFFFFF] overflow-hidden">
+            {logo ? <img src={logo} alt="Customer logo" className="max-w-[150px] max-h-14" style={{ objectFit: 'contain' }} /> : <span className="text-[11px] text-ink-3">No logo</span>}
           </div>
-          <label style={{ display: 'inline-flex', alignItems: 'center', height: 34, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontWeight: 600, color: C.primary, cursor: 'pointer', background: C.white }}>
+          <label className="inline-flex items-center h-[34px] py-0 px-3 rounded-lg border border-line text-[13px] font-semibold text-brand cursor-pointer bg-white">
             {logo ? 'Change' : 'Upload'}
-            <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" style={{ display: 'none' }} onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" className="hidden" onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
-          {logo && <button type="button" onClick={() => setLogo('')} style={{ border: 0, background: 'transparent', color: C.red, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Remove</button>}
-          <span style={{ fontSize: 11, color: C.text3 }}>Shown on reports such as Budget Control. Resized automatically.</span>
+          {logo && <button type="button" onClick={() => setLogo('')} className="border-0 bg-transparent text-red-500 text-[13px] font-semibold cursor-pointer">Remove</button>}
+          <span className="text-[11px] text-ink-3">Shown on reports such as Budget Control. Resized automatically.</span>
         </div>
       </FormRow>
       <FormRow label="Description">
         <Textarea value={form.description} onChange={v => up('description', v)} rows={2} placeholder="Brief project description…" />
       </FormRow>
-      <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', margin: '4px 0 16px' }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>What the customer bought</div>
+      <section className="border border-line rounded-xl py-3.5 px-4 mt-1 mx-0 mb-4">
+        <div className="text-[14px] font-bold text-ink mb-2.5">What the customer bought</div>
         <PurchaseFields software={softwareVersion} onSoftware={setSoftwareVersion} projectType={projectType} onProjectType={setProjectType} value={purchase} onChange={setPurchase} />
       </section>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Enable Email Reminder">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="flex items-center gap-2.5">
             <input
               type="checkbox"
               checked={form.emailNotificationEnabled}
               onChange={(e) => up('emailNotificationEnabled', e.target.checked)}
             />
-            <span style={{ fontSize: 13, color: '#334155' }}>Send daily reminder emails</span>
+            <span className="text-[13px] text-[#334155]">Send daily reminder emails</span>
           </div>
         </FormRow>
         <FormRow label="Reminder Mode">
@@ -272,10 +272,10 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
           placeholder="somchai@domain.com, apichart@domain.com"
         />
       </FormRow>
-      <div style={{ fontSize: 13, color: '#475569', marginBottom: 10 }}>
+      <div className="text-[13px] text-[#475569] mb-2.5">
         If task assignee email is not available, fallback recipients from Custom Recipients will be used.
       </div>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8, flexWrap: 'wrap' }}>
+      <div className="flex gap-2.5 justify-end mt-2 flex-wrap">
         {project && (
           <Btn variant="outline" onClick={handleTestSend} disabled={testing}>
             {testing ? 'Sending test…' : 'Send Test Email'}

@@ -58,29 +58,29 @@ export default function OnePageOverview({ projects, onOpen }: { projects: Projec
   const h2: React.CSSProperties = { margin: 0, fontSize: 16, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 };
 
   return (
-    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F, color: C.text }}>
+    <div className="p-6 flex flex-col gap-4 font-sans text-ink">
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: C.text2 }}>ONE PAGE · ALL PROJECTS</div>
-        <h1 style={{ margin: '4px 0 2px', fontSize: 20, fontWeight: 800 }}>Portfolio overview</h1>
-        <div style={{ fontSize: 13, color: C.text2 }}>{projects.length} running projects · click a project to open its One Page</div>
+        <div className="text-[11px] font-bold tracking-[0.06em] text-ink-2">ONE PAGE · ALL PROJECTS</div>
+        <h1 className="mt-1 mx-0 mb-0.5 text-[20px] font-extrabold">Portfolio overview</h1>
+        <div className="text-[13px] text-ink-2">{projects.length} running projects · click a project to open its One Page</div>
       </div>
 
       <section data-card="" style={card} aria-label="Projects by methodology phase">
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+        <div className="flex items-baseline justify-between gap-2 mb-3">
           <h2 style={h2}><LayoutGrid size={16} color={C.text3} />Projects by methodology phase</h2>
-          <span style={{ fontSize: 11, color: C.text3 }}>Phase = first phase whose gate is not passed yet</span>
+          <span className="text-[11px] text-ink-3">Phase = first phase whose gate is not passed yet</span>
         </div>
-        {loading ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : (
+        {loading ? <div className="text-[13px] text-ink-2">Loading…</div> : (
           <Board phases={phases} gates={gates} projects={projects} info={info} onOpen={onOpen} />
         )}
       </section>
 
       <section data-card="" style={card} aria-label="Overall plan">
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+        <div className="flex items-baseline justify-between gap-2 mb-3">
           <h2 style={h2}><CalendarRange size={16} color={C.text3} />Overall plan</h2>
-          <span style={{ fontSize: 11, color: C.text3 }}>Project start → end date · fill = progress · line = today</span>
+          <span className="text-[11px] text-ink-3">Project start → end date · fill = progress · line = today</span>
         </div>
-        {loading ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : <Plan projects={projects} info={info} onOpen={onOpen} />}
+        {loading ? <div className="text-[13px] text-ink-2">Loading…</div> : <Plan projects={projects} info={info} onOpen={onOpen} />}
       </section>
     </div>
   );
@@ -90,43 +90,43 @@ type Info = (p: Project) => { h: ReturnType<typeof projectHealth>; look: (typeof
 
 /* ── 1. Kanban: a column per methodology phase ─────────────────────── */
 function Board({ phases, gates, projects, info, onOpen }: { phases: MethodPhase[]; gates: PhaseGate[]; projects: Project[]; info: Info; onOpen: (p: Project) => void }) {
-  if (!phases.length) return <div style={{ fontSize: 13, color: C.text2 }}>No methodology phases set up (Settings › Methodology).</div>;
+  if (!phases.length) return <div className="text-[13px] text-ink-2">No methodology phases set up (Settings › Methodology).</div>;
   const phaseOf = (p: Project) => currentPhase(phases, gates.filter((g) => g.projectId === p.id));
   const columns = phases.map((ph, i) => ({ key: ph.id, name: ph.name, color: phaseColor(ph, i), Icon: phaseIcon(ph, i), list: projects.filter((p) => phaseOf(p)?.id === ph.id) }));
   const done = projects.filter((p) => !phaseOf(p));
   if (done.length) columns.push({ key: '__done', name: 'All phases passed', color: '#10B981', Icon: CheckCircle2, list: done });
   return (
-    <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(210px, 1fr)', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+    <div className="grid gap-2.5 overflow-x-auto pb-1" style={{ gridAutoFlow: 'column', gridAutoColumns: 'minmax(210px, 1fr)' }}>
       {columns.map((col, i) => (
-        <div key={col.key} style={{ display: 'flex', flexDirection: 'column', minWidth: 0, background: '#F8FAFC', borderRadius: 12, border: `1px solid ${C.border}` }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: `3px solid ${col.color}` }}>
-            <span style={{ width: 28, height: 28, borderRadius: 8, display: 'grid', placeItems: 'center', background: `${col.color}1F`, color: col.color, flexShrink: 0 }}><col.Icon size={16} /></span>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 10, fontWeight: 700, color: C.text3 }}>{col.key === '__done' ? 'DONE' : `PHASE ${i + 1}`}</span>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: C.text, lineHeight: 1.25 }}>{col.name}</span>
+        <div key={col.key} className="flex flex-col min-w-0 bg-[#F8FAFC] rounded-xl border border-line">
+          <div className="flex items-center gap-2 py-2.5 px-3" style={{ borderBottom: `3px solid ${col.color}` }}>
+            <span className="w-7 h-7 rounded-lg grid place-items-center shrink-0" style={{ background: `${col.color}1F`, color: col.color }}><col.Icon size={16} /></span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[10px] font-bold text-ink-3">{col.key === '__done' ? 'DONE' : `PHASE ${i + 1}`}</span>
+              <span className="block text-[13px] font-bold text-ink leading-tight">{col.name}</span>
             </span>
-            <span style={{ minWidth: 24, height: 22, padding: '0 7px', borderRadius: 999, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, background: col.list.length ? col.color : C.bg2, color: col.list.length ? '#fff' : C.text3 }}>{col.list.length}</span>
+            <span className="min-w-6 h-[22px] py-0 px-[7px] rounded-full grid place-items-center text-[12px] font-extrabold" style={{ background: col.list.length ? col.color : C.bg2, color: col.list.length ? '#fff' : C.text3 }}>{col.list.length}</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 8, minHeight: 64 }}>
-            {col.list.length === 0 && <div style={{ fontSize: 11, color: C.text3, textAlign: 'center', padding: '14px 0' }}>—</div>}
+          <div className="flex flex-col gap-2 p-2 min-h-16">
+            {col.list.length === 0 && <div className="text-[11px] text-ink-3 text-center py-3.5 px-0">—</div>}
             {col.list.map((p) => {
               const { h, look, pm } = info(p);
               return (
                 <button key={p.id} type="button" onClick={() => onOpen(p)} title={`Open the One Page of ${p.code}`}
-                  style={{ textAlign: 'left', border: `1px solid ${C.border}`, borderLeft: `4px solid ${col.color}`, borderRadius: 10, background: C.white, padding: '9px 10px', cursor: 'pointer', fontFamily: F, boxShadow: '0 1px 2px rgba(15,23,42,0.05)' }}
+                  className="text-left border border-line rounded-[10px] bg-white py-[9px] px-2.5 cursor-pointer font-sans shadow-[0_1px_2px_rgba(15,23,42,0.05)]" style={{ borderLeft: `4px solid ${col.color}` }}
                   onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 6px 16px rgba(15,23,42,0.12)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 1px 2px rgba(15,23,42,0.05)'; }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: C.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.customerAbbreviation || p.code}</span>
-                    <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 7px', borderRadius: 999, background: look.bg, color: look.fg, whiteSpace: 'nowrap' }}>{look.label}</span>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-[12px] font-bold text-brand whitespace-nowrap overflow-hidden text-ellipsis">{p.customerAbbreviation || p.code}</span>
+                    <span className="text-[10px] font-bold py-px px-[7px] rounded-full whitespace-nowrap" style={{ background: look.bg, color: look.fg }}>{look.label}</span>
                   </div>
-                  <div style={{ fontSize: 12, color: C.text, marginTop: 3, lineHeight: 1.3, overflowWrap: 'anywhere' }}>{p.name}</div>
-                  <div style={{ fontSize: 11, color: C.text3, marginTop: 3 }}>{p.code}{pm ? ` · PM ${pm}` : ''}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                    <span style={{ flex: 1, height: 5, borderRadius: 999, background: C.bg2, overflow: 'hidden' }}>
-                      <span style={{ display: 'block', height: '100%', width: `${Math.min(100, h.actual)}%`, background: look.dot }} />
+                  <div className="text-[12px] text-ink mt-[3px] leading-[1.3] [overflow-wrap:anywhere]">{p.name}</div>
+                  <div className="text-[11px] text-ink-3 mt-[3px]">{p.code}{pm ? ` · PM ${pm}` : ''}</div>
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    <span className="flex-1 h-[5px] rounded-full bg-page-2 overflow-hidden">
+                      <span className="block h-full" style={{ width: `${Math.min(100, h.actual)}%`, background: look.dot }} />
                     </span>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>{h.actual}%</span>
+                    <span className="text-[11px] font-bold text-ink-2">{h.actual}%</span>
                   </div>
                 </button>
               );
@@ -143,7 +143,7 @@ const LEGEND: (keyof typeof HEALTH_LOOK)[] = ['on_track', 'at_risk', 'off_track'
 
 function Plan({ projects, info, onOpen }: { projects: Project[]; info: Info; onOpen: (p: Project) => void }) {
   const dated = projects.filter((p) => toDate(p.startDate) && toDate(p.endDate));
-  if (!dated.length) return <div style={{ fontSize: 13, color: C.text2 }}>No project has start and end dates yet.</div>;
+  if (!dated.length) return <div className="text-[13px] text-ink-2">No project has start and end dates yet.</div>;
   const first = startOfMonth(new Date(Math.min(...dated.map((p) => toDate(p.startDate)!.getTime()))));
   const last = endOfMonth(new Date(Math.max(...dated.map((p) => toDate(p.endDate)!.getTime()))));
   const months: Date[] = [];
@@ -157,25 +157,25 @@ function Plan({ projects, info, onOpen }: { projects: Project[]; info: Info; onO
   const head: React.CSSProperties = { fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: C.text3, textTransform: 'uppercase', padding: '8px 10px' };
   const cell: React.CSSProperties = { padding: '10px', fontSize: 12, minWidth: 0, borderTop: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', justifyContent: 'center' };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="flex flex-col gap-2.5">
       {/* Bar colour = project health */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 11, color: C.text2 }}>
-        <span style={{ fontWeight: 700, color: C.text3 }}>Bar colour = project health:</span>
+      <div className="flex flex-wrap gap-3 text-[11px] text-ink-2">
+        <span className="font-bold text-ink-3">Bar colour = project health:</span>
         {LEGEND.map((k) => (
-          <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 14, height: 8, borderRadius: 999, background: HEALTH_LOOK[k].dot }} />{HEALTH_LOOK[k].label}
+          <span key={k} className="inline-flex items-center gap-[5px]">
+            <span className="w-3.5 h-2 rounded-full" style={{ background: HEALTH_LOOK[k].dot }} />{HEALTH_LOOK[k].label}
           </span>
         ))}
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 2, height: 12, background: '#F59E0B' }} />Today</span>
+        <span className="inline-flex items-center gap-[5px]"><span className="w-0.5 h-3 bg-[#F59E0B]" />Today</span>
       </div>
-      <div style={{ overflowX: 'auto' }}>
-        <div style={{ minWidth: 920 }}>
+      <div className="overflow-x-auto">
+        <div className="min-w-[920px]">
           {/* header */}
-          <div style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'end', background: '#F8FAFC', borderRadius: '10px 10px 0 0' }}>
+          <div className="grid items-end bg-[#F8FAFC]" style={{ gridTemplateColumns: cols, borderRadius: '10px 10px 0 0' }}>
             <div style={head}>Project</div><div style={head}>Project Manager · Plan</div>
-            <div style={{ position: 'relative', height: 30 }}>
+            <div className="relative h-[30px]">
               {months.map((m) => (
-                <span key={m.toISOString()} style={{ position: 'absolute', left: `${pct(m)}%`, bottom: 6, fontSize: 10, fontWeight: 600, color: C.text3, paddingLeft: 4, borderLeft: `1px solid ${C.border2}`, whiteSpace: 'nowrap' }}>
+                <span key={m.toISOString()} className="absolute bottom-1.5 text-[10px] font-semibold text-ink-3 pl-1 border-l border-l-line-strong whitespace-nowrap" style={{ left: `${pct(m)}%` }}>
                   {format(m, months.length > 18 ? 'MMM' : 'MMM yy')}
                 </span>
               ))}
@@ -188,33 +188,33 @@ function Plan({ projects, info, onOpen }: { projects: Project[]; info: Info; onO
             const left = s ? pct(s) : 0; const width = s && e ? Math.max(1, pct(e) - left) : 0;
             return (
               <div key={p.id} role="link" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') onOpen(p); }} title={`Open the One Page of ${p.code}`}
-                style={{ display: 'grid', gridTemplateColumns: cols, cursor: 'pointer' }}
+                className="grid cursor-pointer" style={{ gridTemplateColumns: cols }}
                 onMouseEnter={(ev) => { ev.currentTarget.style.background = '#F5F6FF'; }} onMouseLeave={(ev) => { ev.currentTarget.style.background = ''; }}>
                 <div style={{ ...cell, boxShadow: `inset 4px 0 0 ${look.dot}` }}>
-                  <span style={{ fontWeight: 700, color: C.primary, whiteSpace: 'nowrap' }}>{p.code}{p.customerAbbreviation ? <span style={{ color: C.text2, fontWeight: 600 }}> · {p.customerAbbreviation}</span> : null}</span>
-                  <span style={{ color: C.text2, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</span>
+                  <span className="font-bold text-brand whitespace-nowrap">{p.code}{p.customerAbbreviation ? <span className="text-ink-2 font-semibold"> · {p.customerAbbreviation}</span> : null}</span>
+                  <span className="text-ink-2 text-[11px] whitespace-nowrap overflow-hidden text-ellipsis" title={p.name}>{p.name}</span>
                 </div>
                 {/* PM, then the plan dates under it */}
                 <div style={cell}>
-                  <span style={{ fontWeight: 600, color: pm ? C.text : C.text3, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{pm || 'No PM'}</span>
-                  <span style={{ fontSize: 11, color: C.text2, marginTop: 2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtDate(p.startDate) || '—'} → {fmtDate(p.endDate) || '—'}</span>
+                  <span className="font-semibold leading-[1.35] [overflow-wrap:anywhere]" style={{ color: pm ? C.text : C.text3 }}>{pm || 'No PM'}</span>
+                  <span className="text-[11px] text-ink-2 mt-0.5 whitespace-nowrap" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtDate(p.startDate) || '—'} → {fmtDate(p.endDate) || '—'}</span>
                 </div>
-                <div style={{ ...cell, position: 'relative', padding: '10px 0' }}>
+                <div className="relative py-2.5 px-0" style={{ ...cell }}>
                   {/* month grid */}
-                  {months.map((m) => <span key={m.toISOString()} aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: `${pct(m)}%`, borderLeft: `1px dashed ${C.bg2}` }} />)}
-                  {todayPct != null && <span aria-hidden="true" title={`Today ${fmtDate(today)}`} style={{ position: 'absolute', top: 0, bottom: 0, left: `${todayPct}%`, width: 2, background: '#F59E0B', zIndex: 2 }} />}
+                  {months.map((m) => <span key={m.toISOString()} aria-hidden="true" className="absolute top-0 bottom-0 border-l border-l-page-2 border-dashed" style={{ left: `${pct(m)}%` }} />)}
+                  {todayPct != null && <span aria-hidden="true" title={`Today ${fmtDate(today)}`} className="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B] z-[2]" style={{ left: `${todayPct}%` }} />}
                   {width > 0 ? (
                     <span title={`${fmtDate(p.startDate)} – ${fmtDate(p.endDate)} · ${h.actual}% done · plan ${h.planned}% · ${look.label}`}
-                      style={{ position: 'relative', zIndex: 1, marginLeft: `${left}%`, width: `${width}%`, height: 26, borderRadius: 8, background: look.bg, border: `1px solid ${look.dot}`, overflow: 'hidden', display: 'block', boxSizing: 'border-box' }}>
+                      className="relative z-[1] h-[26px] rounded-lg overflow-hidden block box-border" style={{ marginLeft: `${left}%`, width: `${width}%`, background: look.bg, border: `1px solid ${look.dot}` }}>
                       {/* done = progress, in the health colour */}
-                      <span style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: `${Math.min(100, h.actual)}%`, background: look.dot }} />
+                      <span className="absolute top-0 bottom-0 left-0" style={{ width: `${Math.min(100, h.actual)}%`, background: look.dot }} />
                       {/* plan today */}
-                      {h.planned > 0 && h.planned < 100 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: `${h.planned}%`, width: 2, background: C.text, opacity: 0.55 }} />}
-                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 8, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', color: h.actual >= 18 ? '#fff' : look.fg, textShadow: h.actual >= 18 ? '0 1px 1px rgba(0,0,0,0.25)' : 'none' }}>
+                      {h.planned > 0 && h.planned < 100 && <span aria-hidden="true" className="absolute top-0 bottom-0 w-0.5 bg-ink opacity-[0.55]" style={{ left: `${h.planned}%` }} />}
+                      <span className="absolute inset-0 flex items-center gap-1.5 pl-2 text-[11px] font-bold whitespace-nowrap" style={{ color: h.actual >= 18 ? '#fff' : look.fg, textShadow: h.actual >= 18 ? '0 1px 1px rgba(0,0,0,0.25)' : 'none' }}>
                         {h.actual}% · {look.label}
                       </span>
                     </span>
-                  ) : <span style={{ fontSize: 11, color: C.text3, paddingLeft: 10 }}>No dates</span>}
+                  ) : <span className="text-[11px] text-ink-3 pl-2.5">No dates</span>}
                 </div>
               </div>
             );

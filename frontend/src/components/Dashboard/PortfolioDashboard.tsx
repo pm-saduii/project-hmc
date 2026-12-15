@@ -204,12 +204,12 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   // ── Layout pieces ─────────────────────────────────────────────────────────
   const card: React.CSSProperties = { background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow, padding: 18, minWidth: 0 };
   const sectionTitle = (title: string, extra?: React.ReactNode) => (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
-      <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{title}</h3>
+    <div className="flex items-center justify-between gap-2 mb-3">
+      <h3 className="m-0 text-[13px] font-bold text-ink">{title}</h3>
       {extra}
     </div>
   );
-  const empty = (text: string) => <div style={{ fontSize: 13, color: C.text2, padding: '8px 0' }}>{text}</div>;
+  const empty = (text: string) => <div className="text-[13px] text-ink-2 py-2 px-0">{text}</div>;
   const chip = (text: string, color: string, bg: string, to: string) => (
     <Link key={text} to={to} onClick={(e) => e.stopPropagation()}
       style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: bg, color, textDecoration: 'none', whiteSpace: 'nowrap' }}>
@@ -220,18 +220,18 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const myWorkCard = showTasks && role !== 'client' && (
     <section data-card="" style={card} aria-label="My work">
       {sectionTitle('My work', <Link to="/my-tasks" style={{ fontSize: 13, color: C.primary, fontWeight: 600, textDecoration: 'none' }}>All my tasks →</Link>)}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-        <div style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: myOverdue.length ? C.redBg : C.bg }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: myOverdue.length ? C.red : C.text }}>{myOverdue.length}</div>
-          <div style={{ fontSize: 11, color: C.text2 }}>Overdue</div>
+      <div className="flex gap-2.5 mb-3">
+        <div className="flex-1 py-2.5 px-3 rounded-[10px]" style={{ background: myOverdue.length ? C.redBg : C.bg }}>
+          <div className="text-[20px] font-extrabold" style={{ color: myOverdue.length ? C.red : C.text }}>{myOverdue.length}</div>
+          <div className="text-[11px] text-ink-2">Overdue</div>
         </div>
-        <div style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: C.bg }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>{myWeek.length}</div>
-          <div style={{ fontSize: 11, color: C.text2 }}>Due in 7 days</div>
+        <div className="flex-1 py-2.5 px-3 rounded-[10px] bg-page">
+          <div className="text-[20px] font-extrabold text-ink">{myWeek.length}</div>
+          <div className="text-[11px] text-ink-2">Due in 7 days</div>
         </div>
-        <div style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: C.bg }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>{myOpen.length}</div>
-          <div style={{ fontSize: 11, color: C.text2 }}>Open</div>
+        <div className="flex-1 py-2.5 px-3 rounded-[10px] bg-page">
+          <div className="text-[20px] font-extrabold text-ink">{myOpen.length}</div>
+          <div className="text-[11px] text-ink-2">Open</div>
         </div>
       </div>
       {myList.length === 0 ? empty('Nothing overdue or due this week.') : myList.map((t) => {
@@ -240,12 +240,12 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
         const late = !!d && d < today;
         return (
           <Link key={t.id} to={projectPath(t.projectId, 'tasks')} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: `1px solid ${C.border}`, textDecoration: 'none' }}>
-            <span style={{ width: 8, height: 8, borderRadius: 2, background: p?.color || C.primary, flexShrink: 0 }} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.taskName}</span>
-              <span style={{ display: 'block', fontSize: 11, color: C.text3 }}>{p?.code || ''}</span>
+            <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p?.color || C.primary }} />
+            <span className="flex-1 min-w-0">
+              <span className="block text-[13px] font-semibold text-ink whitespace-nowrap overflow-hidden text-ellipsis">{t.taskName}</span>
+              <span className="block text-[11px] text-ink-3">{p?.code || ''}</span>
             </span>
-            <span style={{ fontSize: 11, fontWeight: 600, color: late ? C.red : C.text2, whiteSpace: 'nowrap' }}>{fmtDate(t.endDate)}</span>
+            <span className="text-[11px] font-semibold whitespace-nowrap" style={{ color: late ? C.red : C.text2 }}>{fmtDate(t.endDate)}</span>
           </Link>
         );
       })}
@@ -254,21 +254,21 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
 
   const attentionCard = (
     <section data-card="" style={card} aria-label="Needs attention">
-      {sectionTitle('Needs attention', <span style={{ fontSize: 11, color: C.text3 }}>{attention.length} project{attention.length === 1 ? '' : 's'}</span>)}
+      {sectionTitle('Needs attention', <span className="text-[11px] text-ink-3">{attention.length} project{attention.length === 1 ? '' : 's'}</span>)}
       {attention.length === 0 ? empty('All projects are on track. Nothing overdue.') : (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div className="flex flex-col">
           {attention.slice(0, 8).map((r) => {
             const id = r.project.id;
             return (
               <div key={id} role="link" tabIndex={0} onClick={() => navigate(projectPath(id))}
                 onKeyDown={(e) => { if (e.key === 'Enter') navigate(projectPath(id)); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: `1px solid ${C.border}`, cursor: 'pointer', flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
-                <span style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, background: r.project.color || C.primary, flexShrink: 0 }} />
-                <div style={{ flex: 1, minWidth: 160 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
-                    <span style={{ color: C.primary }}>{r.project.code}</span> · {r.project.name}
+                className="flex items-center gap-3 py-2.5 px-0 border-t border-t-line cursor-pointer" style={{ flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+                <span className="w-1 self-stretch rounded-sm shrink-0" style={{ background: r.project.color || C.primary }} />
+                <div className="flex-1 min-w-[160px]">
+                  <div className="text-[13px] font-bold text-ink">
+                    <span className="text-brand">{r.project.code}</span> · {r.project.name}
                   </div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
+                  <div className="flex gap-1.5 flex-wrap mt-[5px]">
                     {r.finished ? <>
                       {r.unpaidMilestones > 0 && chip(`${r.unpaidMilestones} milestone${r.unpaidMilestones > 1 ? 's' : ''} not paid`, C.amber, C.amberBg, projectPath(id, 'ms'))}
                       {r.openIssues > 0 && chip(`${r.openIssues} open issue${r.openIssues > 1 ? 's' : ''}`, C.red, C.redBg, projectPath(id, 'issues'))}
@@ -280,14 +280,14 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
                     </>}
                   </div>
                 </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                <div className="text-right shrink-0">
                   {r.finished ? (
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.bg2, color: C.text2 }}>Finished · {statusLabel(r.project)}</span>
+                    <span className="text-[11px] font-bold py-0.5 px-2 rounded-full bg-page-2 text-ink-2">Finished · {statusLabel(r.project)}</span>
                   ) : <>
                     {(() => { const look = HEALTH_LOOK[healthLevel(r.health, r.project.startDate)]; return (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: look.bg, color: look.fg }}>{look.label}</span>
+                      <span className="text-[11px] font-bold py-0.5 px-2 rounded-full" style={{ background: look.bg, color: look.fg }}>{look.label}</span>
                     ); })()}
-                    <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{r.health.actual}% of {r.health.planned}% planned</div>
+                    <div className="text-[11px] text-ink-2 mt-1">{r.health.actual}% of {r.health.planned}% planned</div>
                   </>}
                 </div>
               </div>
@@ -302,29 +302,29 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const healthCard = (
     <section data-card="" style={card} aria-label="Portfolio health">
       {sectionTitle('Portfolio health', (
-        <span style={{ display: 'flex', gap: 12, fontSize: 11, color: C.text2 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 10, height: 6, borderRadius: 3, background: C.primary }} />Actual</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 2, height: 10, background: C.text }} />Plan today</span>
+        <span className="flex gap-3 text-[11px] text-ink-2">
+          <span className="inline-flex items-center gap-[5px]"><span className="w-2.5 h-1.5 rounded-[3px] bg-brand" />Actual</span>
+          <span className="inline-flex items-center gap-[5px]"><span className="w-0.5 h-2.5 bg-ink" />Plan today</span>
         </span>
       ))}
       {chartRows.length === 0 ? empty('No active projects.') : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="flex flex-col gap-2.5">
           {chartRows.map((r) => {
             const look = HEALTH_LOOK[healthLevel(r.health, r.project.startDate)];
             const hs = { color: look.dot };
             return (
               <Link key={r.project.id} to={projectPath(r.project.id)} title={`${r.project.name}: ${look.label} · ${r.health.actual}% actual, ${r.health.planned}% planned (${statusLabel(r.project)})`}
                 style={{ display: 'grid', gridTemplateColumns: isMobile ? '130px 1fr 64px' : 'minmax(110px, 160px) 1fr 76px', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span className="text-[13px] font-semibold text-ink whitespace-nowrap overflow-hidden text-ellipsis">
                   {r.project.code || r.project.name}{r.project.customerAbbreviation ? ` (${r.project.customerAbbreviation})` : ''}
                 </span>
-                <span style={{ position: 'relative', height: 10, background: C.bg2, borderRadius: 5 }}>
-                  <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, r.health.actual)}%`, background: r.health.status === 'On Track' ? C.primary : hs.color, borderRadius: 5 }} />
+                <span className="relative h-2.5 bg-page-2 rounded-[5px]">
+                  <span className="absolute left-0 top-0 bottom-0 rounded-[5px]" style={{ width: `${Math.min(100, r.health.actual)}%`, background: r.health.status === 'On Track' ? C.primary : hs.color }} />
                   {r.health.status !== 'Plan N/A' && (
-                    <span style={{ position: 'absolute', top: -3, bottom: -3, left: `calc(${Math.min(100, r.health.planned)}% - 1px)`, width: 2, background: C.text, borderRadius: 1 }} />
+                    <span className="absolute -top-[3px] -bottom-[3px] w-0.5 bg-ink rounded-[1px]" style={{ left: `calc(${Math.min(100, r.health.planned)}% - 1px)` }} />
                   )}
                 </span>
-                <span style={{ fontSize: 11, color: hs.color, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                <span className="text-[11px] font-semibold text-right whitespace-nowrap" style={{ color: hs.color }}>
                   {r.health.actual}%{r.health.status !== 'Plan N/A' && r.health.gap > 0 ? ` (−${r.health.gap})` : ''}
                 </span>
               </Link>
@@ -341,28 +341,28 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
     Tasks: { color: C.text2, bg: C.bg2 },
   };
   const upcomingCard = (
-    <section data-card="" style={{ ...card, display: 'flex', flexDirection: 'column' }} aria-label="Next 14 days">
+    <section data-card="" className="flex flex-col" style={{ ...card }} aria-label="Next 14 days">
       {sectionTitle('Next 14 days', <CalendarClock size={16} color={C.text3} aria-hidden="true" />)}
       {upcomingDays.size === 0 ? empty('Nothing due in the next 14 days.') : (
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, maxHeight: 420, overflowY: 'auto' }}>
+        <div className="flex flex-col flex-1 min-h-0 max-h-[420px] overflow-y-auto">
           {[...upcomingDays.entries()].map(([day, items]) => {
             const d = parseISO(day);
             const isToday = day === format(today, 'yyyy-MM-dd');
             return (
-              <div key={day} style={{ display: 'grid', gridTemplateColumns: '56px minmax(0, 1fr)', gap: 10, padding: '8px 0', borderTop: `1px solid ${C.border}` }}>
+              <div key={day} className="grid grid-cols-[56px_minmax(0,_1fr)] gap-2.5 py-2 px-0 border-t border-t-line">
                 {/* Date: one compact line block ("Mon 7 Dec" / "Today") */}
-                <div style={{ textAlign: 'center', padding: '3px 0', borderRadius: 8, background: isToday ? C.primaryBg : C.bg, alignSelf: 'start', lineHeight: 1.25 }}>
-                  <div style={{ fontSize: 11, color: isToday ? C.primary : C.text3, fontWeight: 600 }}>{isToday ? 'Today' : format(d, 'EEE')}</div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: isToday ? C.primary : C.text, whiteSpace: 'nowrap' }}>{format(d, 'd MMM')}</div>
+                <div className="text-center py-[3px] px-0 rounded-lg self-start leading-tight" style={{ background: isToday ? C.primaryBg : C.bg }}>
+                  <div className="text-[11px] font-semibold" style={{ color: isToday ? C.primary : C.text3 }}>{isToday ? 'Today' : format(d, 'EEE')}</div>
+                  <div className="text-[13px] font-extrabold whitespace-nowrap" style={{ color: isToday ? C.primary : C.text }}>{format(d, 'd MMM')}</div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                <div className="flex flex-col gap-1.5 min-w-0">
                   {items.map((u) => (
                     // Fixed kind column so labels line up; label wraps (max 2 lines) instead of being cut.
                     <Link key={u.key} to={u.to} title={`${u.project?.code ? `${u.project.code} · ` : ''}${u.label}`}
                       style={{ display: 'grid', gridTemplateColumns: '70px minmax(0, 1fr) auto', alignItems: 'start', gap: 8, textDecoration: 'none' }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 0', textAlign: 'center', borderRadius: 999, background: kindStyle[u.kind].bg, color: kindStyle[u.kind].color }}>{u.kind}</span>
-                      <span style={{ fontSize: 13, color: C.text, lineHeight: 1.35, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{u.label}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: C.text3, whiteSpace: 'nowrap', paddingTop: 2 }}>{u.project?.code || ''}</span>
+                      <span className="text-[11px] font-bold py-px px-0 text-center rounded-full" style={{ background: kindStyle[u.kind].bg, color: kindStyle[u.kind].color }}>{u.kind}</span>
+                      <span className="text-[13px] text-ink leading-[1.35] [overflow-wrap:anywhere] overflow-hidden" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{u.label}</span>
+                      <span className="text-[11px] font-semibold text-ink-3 whitespace-nowrap pt-0.5">{u.project?.code || ''}</span>
                     </Link>
                   ))}
                 </div>
@@ -377,25 +377,25 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const billingCard = canSeeBilling && (
     <section data-card="" style={card} aria-label="Billing">
       {sectionTitle('Billing')}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginBottom: 16 }}>
+      <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2.5 mb-4">
         {[
           { label: 'Pending (due by this month)', value: dueThisMonth.reduce((s, m) => s + amount(m), 0), color: C.amber },
           { label: 'Billed, awaiting payment', value: billedUnpaid.reduce((s, m) => s + amount(m), 0), color: C.blue },
           { label: `Paid in ${today.getFullYear()}`, value: paidThisYear.reduce((s, m) => s + amount(m), 0), color: C.green },
         ].map((b) => (
-          <div key={b.label} style={{ padding: '10px 12px', borderRadius: 10, background: C.bg }}>
-            <div style={{ fontSize: isMobile ? 13 : 16, fontWeight: 800, color: b.color }}>฿{fmtMoney(b.value)}</div>
-            <div style={{ fontSize: 11, color: C.text2 }}>{b.label}</div>
+          <div key={b.label} className="py-2.5 px-3 rounded-[10px] bg-page">
+            <div className="font-extrabold" style={{ fontSize: isMobile ? 13 : 16, color: b.color }}>฿{fmtMoney(b.value)}</div>
+            <div className="text-[11px] text-ink-2">{b.label}</div>
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 11, fontWeight: 600, color: C.text2, marginBottom: 8 }}>Pending billing by month</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="text-[11px] font-semibold text-ink-2 mb-2">Pending billing by month</div>
+      <div className="flex flex-col gap-2">
         {pendingByMonth.map((m) => (
-          <div key={m.label} style={{ display: 'grid', gridTemplateColumns: '72px 1fr 110px', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 11, color: C.text2 }}>{m.label}</span>
+          <div key={m.label} className="grid grid-cols-[72px_1fr_110px] items-center gap-2.5">
+            <span className="text-[11px] text-ink-2">{m.label}</span>
             <ProgressBar value={(m.value / maxMonth) * 100} color={C.green} height={8} />
-            <span style={{ fontSize: 13, fontWeight: 600, color: C.text, textAlign: 'right' }}>฿{fmtMoney(m.value)}</span>
+            <span className="text-[13px] font-semibold text-ink text-right">฿{fmtMoney(m.value)}</span>
           </div>
         ))}
       </div>
@@ -405,31 +405,31 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const twoCol: React.CSSProperties = { display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)', gap: 16, marginBottom: 16, alignItems: 'start' };
 
   return (
-    <div style={{ padding: isMobile ? '18px 14px' : '28px 32px', fontFamily: F }}>
-      <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+    <div className="font-sans" style={{ padding: isMobile ? '18px 14px' : '28px 32px' }}>
+      <div className="mb-5 flex justify-between items-end gap-3 flex-wrap">
         <div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: '0 0 6px' }}>Dashboard</h2>
-          <p style={{ color: C.text2, fontSize: 13, margin: 0 }}>{format(today, 'EEEE dd/MM/yyyy')} · what needs attention across your projects</p>
+          <h2 className="text-[20px] font-extrabold text-ink mt-0 mx-0 mb-1.5">Dashboard</h2>
+          <p className="text-ink-2 text-[13px] m-0">{format(today, 'EEEE dd/MM/yyyy')} · what needs attention across your projects</p>
         </div>
         {teamsInUse.length > 1 && (
           <select value={teamId} onChange={(e) => setTeamId(e.target.value)} aria-label="Team"
-            style={{ height: 34, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 10px', fontFamily: F, fontSize: 13, background: C.white, color: C.text }}>
+            className="h-[34px] border border-line rounded-lg py-0 px-2.5 font-sans text-[13px] bg-white text-ink">
             <option value="">All teams</option>
             {teamsInUse.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : `repeat(${kpis.length}, minmax(0, 1fr))`, gap: 12, marginBottom: 16 }}>
+      <div className="grid gap-3 mb-4" style={{ gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : `repeat(${kpis.length}, minmax(0, 1fr))` }}>
         {kpis.map((k) => {
           const body = (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: k.color, marginBottom: 6 }}>
-                <span aria-hidden="true" style={{ display: 'inline-flex' }}>{k.icon}</span>
-                <span style={{ fontSize: 11, color: C.text2, fontWeight: 500 }}>{k.label}</span>
+              <div className="flex items-center gap-2 mb-1.5" style={{ color: k.color }}>
+                <span aria-hidden="true" className="inline-flex">{k.icon}</span>
+                <span className="text-[11px] text-ink-2 font-medium">{k.label}</span>
               </div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.value}</div>
-              {k.sub && <div style={{ fontSize: 11, color: C.text3, marginTop: 2 }}>{k.sub}</div>}
+              <div className="text-[20px] font-extrabold text-ink whitespace-nowrap overflow-hidden text-ellipsis">{k.value}</div>
+              {k.sub && <div className="text-[11px] text-ink-3 mt-0.5">{k.sub}</div>}
             </>
           );
           const style: React.CSSProperties = { ...card, padding: '14px 16px', borderTop: `3px solid ${k.color}`, textDecoration: 'none', display: 'block' };
@@ -443,17 +443,17 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       ) : myWorkCard ? (
         <div style={twoCol}>{attentionCard}{myWorkCard}</div>
       ) : (
-        <div style={{ marginBottom: 16 }}>{attentionCard}</div>
+        <div className="mb-4">{attentionCard}</div>
       )}
       {/* Equal halves, same height: the chart and the upcoming list sit side by side. */}
-      <div style={{ ...twoCol, gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) minmax(0, 1fr)', alignItems: 'stretch' }}>
+      <div className="items-stretch" style={{ ...twoCol, gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) minmax(0, 1fr)' }}>
         {healthCard}
         {upcomingCard}
       </div>
-      {billingCard && <div style={{ marginBottom: 16 }}>{billingCard}</div>}
+      {billingCard && <div className="mb-4">{billingCard}</div>}
       {!projects.length && (
-        <div data-card="" style={{ ...card, textAlign: 'center', color: C.text2, fontSize: 13 }}>
-          <ListChecks size={20} style={{ marginBottom: 6 }} /><br />No projects yet. <Link to="/projects" style={{ color: C.primary }}>Go to Projects</Link>
+        <div data-card="" className="text-center text-ink-2 text-[13px]" style={{ ...card }}>
+          <ListChecks size={20} className="mb-1.5" /><br />No projects yet. <Link to="/projects" style={{ color: C.primary }}>Go to Projects</Link>
         </div>
       )}
     </div>

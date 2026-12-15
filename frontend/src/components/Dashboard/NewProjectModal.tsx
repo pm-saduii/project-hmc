@@ -1,3 +1,4 @@
+import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Building2, FolderPlus, ListTree, ShoppingBag, Sparkles } from 'lucide-react';
@@ -18,19 +19,19 @@ const section: React.CSSProperties = { border: `1px solid ${C.border}`, borderRa
 
 function Field({ title, required, children }: { title: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-      <span style={label}>{title}{required && <span style={{ color: C.red, marginLeft: 2 }}>*</span>}</span>
+    <label className="flex flex-col gap-1 min-w-0">
+      <span style={label}>{title}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
       {children}
     </label>
   );
 }
 function Head({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: 8, display: 'grid', placeItems: 'center', background: C.primaryBg, color: C.primary, flexShrink: 0 }}>{icon}</span>
-      <span style={{ display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{title}</span>
-        {sub && <span style={{ fontSize: 11, color: C.text3 }}>{sub}</span>}
+    <div className="flex items-center gap-2.5">
+      <span aria-hidden="true" className="w-[30px] h-[30px] rounded-lg grid place-items-center bg-brand-light text-brand shrink-0">{icon}</span>
+      <span className="flex flex-col">
+        <span className="text-[14px] font-bold text-ink">{title}</span>
+        {sub && <span className="text-[11px] text-ink-3">{sub}</span>}
       </span>
     </div>
   );
@@ -124,63 +125,63 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
 
   return (
     <Modal title="New Project" onClose={saving ? () => undefined : onClose} width={1080} closeOnBackdrop={false}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 16, alignItems: 'start', fontFamily: F }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(400px,_1fr))] gap-4 items-start font-sans">
         {/* Left: project + customer */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+        <div className="flex flex-col gap-4 min-w-0">
           <div style={section}>
             <Head icon={<FolderPlus size={16} />} title="Project" />
-            <Field title="Project name" required><input autoFocus value={form.name} onChange={(e) => up('name', e.target.value)} style={input} placeholder="e.g. Workplaze for SGS" /></Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <Field title="Project code"><input value={form.code} onChange={(e) => up('code', e.target.value)} style={input} placeholder="e.g. HPO26023-201" /></Field>
+            <Field title="Project name" required><input autoFocus value={form.name} onChange={(e) => up('name', e.target.value)} className={tw.input} placeholder="e.g. Workplaze for SGS" /></Field>
+            <div className="grid grid-cols-[1fr_1fr] gap-2.5">
+              <Field title="Project code"><input value={form.code} onChange={(e) => up('code', e.target.value)} className={tw.input} placeholder="e.g. HPO26023-201" /></Field>
               <Field title="Status">
-                <select value={form.status} onChange={(e) => up('status', e.target.value)} style={input}>
+                <select value={form.status} onChange={(e) => up('status', e.target.value)} className={tw.input}>
                   {(statusOptions.length ? statusOptions.map((c) => ({ v: c.codeValue, l: c.label })) : [{ v: 'Planning', l: 'Planning' }]).map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
                 </select>
               </Field>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div className="grid grid-cols-[1fr_1fr] gap-2.5">
               <Field title="Team" required>
-                <select value={form.teamId} disabled={!isSuper} onChange={(e) => up('teamId', e.target.value)} style={input}>
+                <select value={form.teamId} disabled={!isSuper} onChange={(e) => up('teamId', e.target.value)} className={tw.input}>
                   <option value="">Select…</option>
                   {(teams?.teams || []).filter((t) => isSuper || t.id === form.teamId).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </Field>
               <Field title="Sub-team" required>
-                <select value={form.subTeamId} onChange={(e) => up('subTeamId', e.target.value)} style={input}>
+                <select value={form.subTeamId} onChange={(e) => up('subTeamId', e.target.value)} className={tw.input}>
                   <option value="">Select…</option>
                   {subTeams.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
                 </select>
               </Field>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <Field title="Start date"><input type="date" value={form.startDate} onChange={(e) => up('startDate', e.target.value)} style={input} /></Field>
-              <Field title="Go-live date"><input type="date" value={form.endDate} onChange={(e) => up('endDate', e.target.value)} style={input} /></Field>
+            <div className="grid grid-cols-[1fr_1fr] gap-2.5">
+              <Field title="Start date"><input type="date" value={form.startDate} onChange={(e) => up('startDate', e.target.value)} className={tw.input} /></Field>
+              <Field title="Go-live date"><input type="date" value={form.endDate} onChange={(e) => up('endDate', e.target.value)} className={tw.input} /></Field>
             </div>
           </div>
 
           <div style={section}>
             <Head icon={<Building2 size={16} />} title="Customer" />
-            <Field title="Customer name" required><input value={form.client} onChange={(e) => up('client', e.target.value)} style={input} placeholder="e.g. SGS (THAILAND) LIMITED" /></Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <Field title="Abbreviation"><input value={form.customerAbbreviation} onChange={(e) => up('customerAbbreviation', e.target.value)} style={input} placeholder="e.g. SGS" /></Field>
-              <Field title="Customer ID"><input value={form.customerId} onChange={(e) => up('customerId', e.target.value)} style={input} /></Field>
+            <Field title="Customer name" required><input value={form.client} onChange={(e) => up('client', e.target.value)} className={tw.input} placeholder="e.g. SGS (THAILAND) LIMITED" /></Field>
+            <div className="grid grid-cols-[1fr_1fr] gap-2.5">
+              <Field title="Abbreviation"><input value={form.customerAbbreviation} onChange={(e) => up('customerAbbreviation', e.target.value)} className={tw.input} placeholder="e.g. SGS" /></Field>
+              <Field title="Customer ID"><input value={form.customerId} onChange={(e) => up('customerId', e.target.value)} className={tw.input} /></Field>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 140, height: 52, border: `1px dashed ${C.border2}`, borderRadius: 8, display: 'grid', placeItems: 'center', background: '#fff', overflow: 'hidden', flexShrink: 0 }}>
-                {logo ? <img src={logo} alt="Customer logo" style={{ maxWidth: 130, maxHeight: 46, objectFit: 'contain' }} /> : <span style={{ fontSize: 11, color: C.text3 }}>No logo</span>}
+            <div className="flex items-center gap-3">
+              <div className="w-[140px] h-[52px] border border-line-strong border-dashed rounded-lg grid place-items-center bg-[#fff] overflow-hidden shrink-0">
+                {logo ? <img src={logo} alt="Customer logo" className="max-w-[130px] max-h-[46px]" style={{ objectFit: 'contain' }} /> : <span className="text-[11px] text-ink-3">No logo</span>}
               </div>
-              <span style={{ position: 'relative', fontSize: 13, fontWeight: 600, color: C.primary, cursor: 'pointer' }}>
+              <span className="relative text-[13px] font-semibold text-brand cursor-pointer">
                 {logo ? 'Change logo' : 'Upload logo'}
-                <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}
+                <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" className="absolute inset-0 opacity-[0] cursor-pointer"
                   onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
               </span>
-              {logo && <button type="button" onClick={() => setLogo('')} style={{ border: 0, background: 'transparent', color: C.red, fontSize: 13, cursor: 'pointer' }}>Remove</button>}
+              {logo && <button type="button" onClick={() => setLogo('')} className="border-0 bg-transparent text-red-500 text-[13px] cursor-pointer">Remove</button>}
             </div>
           </div>
         </div>
 
         {/* Right: what they bought + task plan */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+        <div className="flex flex-col gap-4 min-w-0">
           <div style={section}>
             <Head icon={<ShoppingBag size={16} />} title="What the customer bought" sub="Modules and services in the contract" />
             <PurchaseFields software={form.softwareVersion} onSoftware={(v) => up('softwareVersion', v)} projectType={form.projectType} onProjectType={(v) => up('projectType', v)} value={purchase} onChange={setPurchase} />
@@ -188,23 +189,22 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
 
           <div style={section}>
             <Head icon={<ListTree size={16} />} title="Task plan" sub="Tasks come from a task template (no dates; plan them in Tasks)" />
-            <div role="radiogroup" aria-label="Task template" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {templates.length === 0 && <span style={{ fontSize: 12, color: C.text3 }}>No task template yet (Settings › Templates).</span>}
+            <div role="radiogroup" aria-label="Task template" className="flex flex-col gap-2">
+              {templates.length === 0 && <span className="text-[12px] text-ink-3">No task template yet (Settings › Templates).</span>}
               {templates.map((t) => {
                 const on = templateId === t.id;
                 return (
                   <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => { setTemplateId(t.id); setTemplateTouched(true); }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: F,
-                      border: on ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: on ? C.primaryBg : C.white }}>
-                    <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${on ? C.primary : C.border2}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                      {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.primary }} />}
+                    className="flex items-center gap-2.5 text-left py-2.5 px-3 rounded-[10px] cursor-pointer font-sans" style={{ border: on ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: on ? C.primaryBg : C.white }}>
+                    <span aria-hidden="true" className="w-4 h-4 rounded-full grid place-items-center shrink-0" style={{ border: `2px solid ${on ? C.primary : C.border2}` }}>
+                      {on && <span className="w-2 h-2 rounded-full bg-brand" />}
                     </span>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{t.name}</span>
-                      <span style={{ display: 'block', fontSize: 11, color: C.text2 }}>{t.items} tasks · {t.md.toLocaleString('en-US', { maximumFractionDigits: 1 })} man-days</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="text-[13px] font-bold text-ink">{t.name}</span>
+                      <span className="block text-[11px] text-ink-2">{t.items} tasks · {t.md.toLocaleString('en-US', { maximumFractionDigits: 1 })} man-days</span>
                     </span>
                     {suggested?.id === t.id && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap' }}>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857] bg-[#D1FAE5] py-0.5 px-2 rounded-full whitespace-nowrap">
                         <Sparkles size={11} />Suggested
                       </span>
                     )}
@@ -212,12 +212,12 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
                 );
               })}
             </div>
-            <span style={{ fontSize: 11, color: C.text3 }}>{custom ? 'Customization or integration was bought, so the plan with customization is suggested.' : 'Standard implementation suggested from what was bought.'}</span>
+            <span className="text-[11px] text-ink-3">{custom ? 'Customization or integration was bought, so the plan with customization is suggested.' : 'Standard implementation suggested from what was bought.'}</span>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+      <div className="flex gap-2.5 justify-end mt-4">
         <Btn variant="ghost" onClick={onClose} disabled={saving}>Cancel</Btn>
         <Btn onClick={() => void create()} disabled={saving}>{saving ? 'Creating…' : 'Create project'}</Btn>
       </div>

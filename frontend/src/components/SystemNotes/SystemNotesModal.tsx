@@ -80,39 +80,39 @@ export default function SystemNotesModal({ onClose, inline = false }: { onClose:
 
   return (
     <Modal title="System Notes" onClose={onClose} width={1450} closeOnBackdrop={false} inline={inline}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 13, color: C.text2 }}>Admin-only records for system-level announcements and internal notes.</div>
+      <div className="flex justify-between items-center gap-2.5 mb-3.5 flex-wrap">
+        <div className="text-[13px] text-ink-2">Admin-only records for system-level announcements and internal notes.</div>
         <Btn small onClick={openCreate}><Plus size={14} /> Add Note</Btn>
       </div>
 
       <Card style={{ overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <table className="w-full" style={{ borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: C.bg }}>
-              <th style={{ ...TH, width: 70 }}>No.</th>
-              <th style={{ ...TH, width: 320 }}>Title</th>
+            <tr className="bg-page">
+              <th className="w-[70px]" style={{ ...TH }}>No.</th>
+              <th className="w-[320px]" style={{ ...TH }}>Title</th>
               <th style={TH}>Details</th>
-              <th style={{ ...TH, width: 100 }}>Status</th>
-              <th style={{ ...TH, width: 110 }}>Actions</th>
+              <th className="w-[100px]" style={{ ...TH }}>Status</th>
+              <th className="w-[110px]" style={{ ...TH }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {sortedNotes.map((note, index) => (
               <tr key={note.id} style={{ background: index % 2 === 0 ? C.white : C.bg }}>
-                <td style={{ ...TD, fontSize: 11, color: C.text3, whiteSpace: 'nowrap', textAlign: 'center' }}>{index + 1}</td>
-                <td style={{ ...TD, fontWeight: 700, minWidth: 320 }}>{note.title}</td>
-                <td style={{ ...TD, color: C.text2 }}>{note.details || '-'}</td>
+                <td className="text-[11px] text-ink-3 whitespace-nowrap text-center" style={{ ...TD }}>{index + 1}</td>
+                <td className="font-bold min-w-[320px]" style={{ ...TD }}>{note.title}</td>
+                <td className="text-ink-2" style={{ ...TD }}>{note.details || '-'}</td>
                 <td style={TD}>
-                  <span style={{ display: 'inline-flex', padding: '3px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: note.status === 'active' ? C.greenBg : C.bg2, color: note.status === 'active' ? C.green : C.text2 }}>
+                  <span className="inline-flex py-[3px] px-2 rounded-full text-[11px] font-bold" style={{ background: note.status === 'active' ? C.greenBg : C.bg2, color: note.status === 'active' ? C.green : C.text2 }}>
                     {note.status}
                   </span>
                 </td>
                 <td style={TD}>
-                  <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-                    <button onClick={() => setEditing(note)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.primary, cursor: 'pointer' }}>
+                  <div className="flex gap-1.5 justify-center">
+                    <button onClick={() => setEditing(note)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-brand cursor-pointer">
                       <Pencil size={11} />
                     </button>
-                    <button onClick={() => setDeleting(note)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.red, cursor: 'pointer' }}>
+                    <button onClick={() => setDeleting(note)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-red-500 cursor-pointer">
                       <Trash2 size={11} />
                     </button>
                   </div>
@@ -121,7 +121,7 @@ export default function SystemNotesModal({ onClose, inline = false }: { onClose:
             ))}
             {sortedNotes.length === 0 && (
               <tr>
-                <td colSpan={5} style={{ padding: 30, textAlign: 'center', color: C.text3 }}>No notes yet.</td>
+                <td colSpan={5} className="p-[30px] text-center text-ink-3">No notes yet.</td>
               </tr>
             )}
           </tbody>
@@ -178,7 +178,7 @@ function NoteModal({
       <FormRow label="Details">
         <Textarea value={form.details ?? ''} onChange={(v) => up('details', v)} rows={5} placeholder="Details" />
       </FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Start Date">
           <Input type="date" value={form.startDate ?? ''} onChange={(v) => up('startDate', v)} />
         </FormRow>
@@ -189,7 +189,7 @@ function NoteModal({
           <Select value={form.status ?? 'active'} onChange={(v) => up('status', v)} options={STATUS_OPTIONS} />
         </FormRow>
       </div>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => onSave(form)}>Save</Btn>
       </div>

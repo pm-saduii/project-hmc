@@ -36,8 +36,7 @@ export function PhaseIconBadge({ phase, index, size = 64 }: { phase: Pick<Method
   const Icon = phaseIcon(phase, index);
   const color = phaseColor(phase, index);
   return (
-    <span aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0,
-      background: `radial-gradient(circle at 30% 30%, ${color}CC, ${color})`, color: '#FFFFFF', boxShadow: `0 6px 16px ${color}55` }}>
+    <span aria-hidden="true" className="rounded-full grid place-items-center shrink-0 text-[#FFFFFF]" style={{ width: size, height: size, background: `radial-gradient(circle at 30% 30%, ${color}CC, ${color})`, boxShadow: `0 6px 16px ${color}55` }}>
       <Icon size={Math.round(size * 0.46)} strokeWidth={1.8} />
     </span>
   );
@@ -70,29 +69,28 @@ export default function MethodBoard({ phases, stepsOf, deliverablesOf, onStep, o
   const rows: React.ReactNode[] = [];
   // 1 · icon and name
   phases.forEach((p, i) => rows.push(
-    <div key={`h${p.id}`} style={{ ...cellBase(i, p), paddingTop: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
+    <div key={`h${p.id}`} className="pt-4 flex flex-col items-center gap-2.5 text-center" style={{ ...cellBase(i, p), borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
       <PhaseIconBadge phase={p} index={i} />
-      <div style={{ fontSize: 16, fontWeight: 800, color: C.text, lineHeight: 1.2 }}>{p.name}</div>
+      <div className="text-[16px] font-extrabold text-ink leading-[1.2]">{p.name}</div>
       {phaseExtra?.(p, i)}
     </div>,
   ));
   // 2 · steps
   phases.forEach((p, i) => rows.push(
-    <ul key={`s${p.id}`} style={{ ...cellBase(i, p), margin: 0, paddingTop: 12, paddingBottom: 12, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <ul key={`s${p.id}`} className="m-0 pt-3 pb-3 flex flex-col gap-0.5" style={{ ...cellBase(i, p), listStyle: 'none' }}>
       {stepsOf(p.id).map((st) => {
         const mark = stepMark?.(p, st);
         const icon = mark === 'done' ? <CheckCircle2 size={13} color="#047857" />
           : mark === 'current' ? <CircleDot size={13} color={C.primary} />
           : mark === 'upcoming' ? <Circle size={13} color={C.text3} />
-          : <span style={{ width: 6, height: 6, borderRadius: '50%', background: OWNER_COLOR[st.owner], marginTop: 6 }} />;
+          : <span className="w-1.5 h-1.5 rounded-full mt-1.5" style={{ background: OWNER_COLOR[st.owner] }} />;
         return (
           <li key={st.id}>
             <button type="button" onClick={() => onStep?.(st)} title={`${st.objective}${st.owner ? ` · led by ${st.owner}` : ''}`} disabled={!onStep}
-              style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 7, textAlign: 'left', padding: '4px 6px', border: 0, borderRadius: 6, background: 'transparent',
-                cursor: onStep ? 'pointer' : 'default', fontFamily: F, fontSize: 13, lineHeight: 1.35, color: mark === 'upcoming' ? C.text2 : C.text }}
+              className="w-full flex items-start gap-[7px] text-left py-1 px-1.5 border-0 rounded-md bg-transparent font-sans text-[13px] leading-[1.35]" style={{ cursor: onStep ? 'pointer' : 'default', color: mark === 'upcoming' ? C.text2 : C.text }}
               onMouseEnter={(e) => { if (onStep) e.currentTarget.style.background = C.bg; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-              <span style={{ display: 'inline-flex', flexShrink: 0, marginTop: 2 }}>{icon}</span>
+              <span className="inline-flex shrink-0 mt-0.5">{icon}</span>
               <span>{st.name}</span>
             </button>
           </li>
@@ -102,18 +100,18 @@ export default function MethodBoard({ phases, stepsOf, deliverablesOf, onStep, o
   ));
   // 3 · number
   phases.forEach((p, i) => rows.push(
-    <div key={`n${p.id}`} style={{ ...cellBase(i, p), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, paddingBottom: 14 }}>
-      <span style={{ fontSize: 32, fontWeight: 800, color: '#0F172A', lineHeight: 1, letterSpacing: '0.02em' }}>{String(i + 1).padStart(2, '0')}</span>
-      <span style={{ width: 64, height: 4, borderRadius: 2, background: phaseColor(p, i) }} />
+    <div key={`n${p.id}`} className="flex flex-col items-center gap-1.5 pb-3.5" style={{ ...cellBase(i, p) }}>
+      <span className="text-[32px] font-extrabold text-[#0F172A] leading-none tracking-[0.02em]">{String(i + 1).padStart(2, '0')}</span>
+      <span className="w-16 h-1 rounded-sm" style={{ background: phaseColor(p, i) }} />
     </div>,
   ));
   // 4 · deliverables
   phases.forEach((p, i) => {
     const list = deliverablesOf(p.id);
     rows.push(
-      <div key={`d${p.id}`} style={{ ...cellBase(i, p), borderLeft: 'none', paddingBottom: 10 }}>
-        <div style={{ height: '100%', boxSizing: 'border-box', border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, padding: '10px 8px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', gap: 4, minHeight: 64 }}>
-          {list.length === 0 && <span style={{ fontSize: 11, color: C.text3 }}>No deliverables</span>}
+      <div key={`d${p.id}`} className="border-l-0 pb-2.5" style={{ ...cellBase(i, p) }}>
+        <div className="h-full box-border border border-line rounded-xl bg-white py-2.5 px-2 flex flex-wrap justify-center gap-1 min-h-16" style={{ alignContent: 'center' }}>
+          {list.length === 0 && <span className="text-[11px] text-ink-3">No deliverables</span>}
           {list.map((d) => {
             const tone = deliverableTone?.(d);
             const content = <>{d.shortName || d.name}{tone?.after}</>;
@@ -129,12 +127,12 @@ export default function MethodBoard({ phases, stepsOf, deliverablesOf, onStep, o
   });
   // 5 · footer (gate)
   if (phaseFooter) phases.forEach((p, i) => rows.push(
-    <div key={`f${p.id}`} style={{ ...cellBase(i, p), borderLeft: 'none', paddingBottom: 14, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>{phaseFooter(p, i)}</div>,
+    <div key={`f${p.id}`} className="border-l-0 pb-3.5" style={{ ...cellBase(i, p), borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>{phaseFooter(p, i)}</div>,
   ));
 
   return (
-    <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, minmax(180px, 1fr))`, minWidth: n * 190, fontFamily: F }}>{rows}</div>
+    <div className="overflow-x-auto pb-1">
+      <div className="grid font-sans" style={{ gridTemplateColumns: `repeat(${n}, minmax(180px, 1fr))`, minWidth: n * 190 }}>{rows}</div>
     </div>
   );
 }

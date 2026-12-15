@@ -1,3 +1,5 @@
+import { cx } from '../utils/cx';
+import { tw } from '../components/Admin/AdminUi';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isValid, parseISO } from 'date-fns';
@@ -106,59 +108,55 @@ export default function MyTasksPage() {
 
   return (
     <PageBody>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+      <div className="flex items-start justify-between gap-3 flex-wrap mb-3.5">
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 800, color: C.text }}>My Tasks</h2>
-          <p style={{ margin: 0, fontSize: 13, color: C.text2 }}>Tasks whose Resource is you, across all your projects.</p>
+          <h2 className="mt-0 mx-0 mb-1 text-[20px] font-extrabold text-ink">My Tasks</h2>
+          <p className="m-0 text-[13px] text-ink-2">Tasks whose Resource is you, across all your projects.</p>
         </div>
         <button type="button" onClick={() => void load()} disabled={loading}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.text2, fontSize: 13, fontWeight: 600, cursor: loading ? 'wait' : 'pointer', fontFamily: 'Poppins, sans-serif' }}>
+          className="inline-flex items-center gap-1.5 h-8 py-0 px-3 rounded-lg border border-line bg-white text-ink-2 text-[13px] font-semibold font-sans" style={{ cursor: loading ? 'wait' : 'pointer' }}>
           <RefreshCw size={14} /> Refresh
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        <nav aria-label="Task filters" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <div className="flex gap-2 flex-wrap items-center mb-3.5">
+        <nav aria-label="Task filters" className="flex gap-1.5 flex-wrap">
           {FILTERS.map((item) => {
             const active = item.key === filter;
             const danger = item.key === 'overdue' && counts.overdue > 0;
             return (
               <button key={item.key} type="button" aria-pressed={active} onClick={() => setFilter(item.key)}
-                style={{
-                  height: 30, padding: '0 12px', borderRadius: 999, fontSize: 13, fontWeight: active ? 600 : 500, cursor: 'pointer', fontFamily: 'Poppins, sans-serif',
-                  border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? C.primary : C.text2,
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                }}>
+                className="h-[30px] py-0 px-3 rounded-full text-[13px] cursor-pointer font-sans inline-flex items-center gap-1.5" style={{ fontWeight: active ? 600 : 500, border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? C.primary : C.text2 }}>
                 {item.label}
-                <span style={{ minWidth: 18, padding: '0 5px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: danger ? C.redBg : C.bg2, color: danger ? C.red : C.text2 }}>{counts[item.key]}</span>
+                <span className="min-w-[18px] py-0 px-[5px] rounded-full text-[11px] font-bold" style={{ background: danger ? C.redBg : C.bg2, color: danger ? C.red : C.text2 }}>{counts[item.key]}</span>
               </button>
             );
           })}
         </nav>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search task or project" aria-label="Search my tasks"
-          style={{ marginLeft: 'auto', height: 32, minWidth: 200, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif', background: C.white, color: C.text }} />
+          className="ml-auto h-8 min-w-[200px] py-0 px-2.5 rounded-lg border border-line text-[13px] font-sans bg-white text-ink" />
       </div>
 
-      <div data-card="" style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow, overflowX: 'auto' }}>
+      <div data-card="" className="bg-white border border-line rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] overflow-x-auto">
         {loading ? (
-          <div style={{ padding: 24, fontSize: 13, color: C.text2 }}>Loading tasks…</div>
+          <div className="p-6 text-[13px] text-ink-2">Loading tasks…</div>
         ) : error ? (
-          <div style={{ padding: 24, fontSize: 13, color: C.red }}>{error}</div>
+          <div className="p-6 text-[13px] text-red-500">{error}</div>
         ) : rows.length === 0 ? (
-          <div style={{ padding: 24, fontSize: 13, color: C.text2 }}>
+          <div className="p-6 text-[13px] text-ink-2">
             {mine.length === 0
               ? 'No tasks are assigned to you. A task counts as yours when its Resource is your email, your name, or your name/nickname in the project member list.'
               : 'No tasks match this filter.'}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
+          <table className="w-full min-w-[720px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={th}>Task</th>
-                <th style={th}>Project</th>
-                <th style={th}>Due</th>
-                <th style={{ ...th, width: 160 }}>Progress</th>
-                <th style={th}>Status</th>
+                <th className={tw.th}>Task</th>
+                <th className={tw.th}>Project</th>
+                <th className={tw.th}>Due</th>
+                <th className={cx(tw.th, '!w-[160px]')}>Progress</th>
+                <th className={tw.th}>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -166,29 +164,29 @@ export default function MyTasksPage() {
                 const p = projectById.get(t.projectId);
                 const overdue = isOverdue(t);
                 return (
-                  <tr key={t.id} onClick={() => navigate(projectPath(t.projectId, 'tasks'))} style={{ cursor: 'pointer' }}
+                  <tr key={t.id} onClick={() => navigate(projectPath(t.projectId, 'tasks'))} className="cursor-pointer"
                     onMouseEnter={(e) => { e.currentTarget.style.background = C.bg; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = ''; }}>
-                    <td style={td}>
-                      <div style={{ fontWeight: 600 }}>{t.taskName || '(untitled)'}</div>
-                      {t.wbs && <div style={{ fontSize: 11, color: C.text3 }}>WBS {t.wbs}</div>}
+                    <td className={tw.td}>
+                      <div className="font-semibold">{t.taskName || '(untitled)'}</div>
+                      {t.wbs && <div className="text-[11px] text-ink-3">WBS {t.wbs}</div>}
                     </td>
-                    <td style={td}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ width: 8, height: 8, borderRadius: 2, background: p?.color || C.primary, flexShrink: 0 }} />
+                    <td className={tw.td}>
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p?.color || C.primary }} />
                         <span>{p ? `${p.code} · ${p.name}` : '—'}</span>
                       </div>
                     </td>
-                    <td style={{ ...td, whiteSpace: 'nowrap', color: overdue ? C.red : C.text, fontWeight: overdue ? 600 : 400 }}>
+                    <td className={cx(tw.td, '!whitespace-nowrap')} style={{ color: overdue ? C.red : C.text, fontWeight: overdue ? 600 : 400 }}>
                       {t.endDate ? fmtDate(t.endDate) : '—'}{overdue ? ' · Overdue' : ''}
                     </td>
-                    <td style={td}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <div style={{ flex: 1 }}><ProgressBar value={Number(t.percentComplete) || 0} /></div>
-                        <span style={{ fontSize: 13, color: C.text2, width: 36, textAlign: 'right' }}>{Number(t.percentComplete) || 0}%</span>
+                    <td className={tw.td}>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1"><ProgressBar value={Number(t.percentComplete) || 0} /></div>
+                        <span className="text-[13px] text-ink-2 w-9 text-right">{Number(t.percentComplete) || 0}%</span>
                       </div>
                     </td>
-                    <td style={{ ...td, whiteSpace: 'nowrap', fontSize: 13, color: C.text2 }}>{t.status}</td>
+                    <td className={cx(tw.td, '!whitespace-nowrap !text-[13px] !text-ink-2')}>{t.status}</td>
                   </tr>
                 );
               })}

@@ -37,8 +37,8 @@ function ConfirmBox({ title, message, confirmLabel, busy, onConfirm, onCancel }:
 }) {
   return (
     <Modal title={title} onClose={busy ? () => undefined : onCancel} width={440}>
-      <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>{message}</p>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+      <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">{message}</p>
+      <div className="flex gap-2.5 justify-end">
         <Btn variant="ghost" onClick={onCancel} disabled={busy}>Cancel</Btn>
         <Btn onClick={onConfirm} disabled={busy}>{busy ? 'Working…' : confirmLabel}</Btn>
       </div>
@@ -263,44 +263,44 @@ export default function OnePagePage() {
     const blocked = dir > 0 && period >= thisMonth; // no reports for future months
     return (
       <button type="button" aria-label={dir < 0 ? 'Previous month' : 'Next month'} disabled={blocked} onClick={() => setPeriod(shiftPeriod(period, dir))}
-        style={{ width: 28, height: 28, border: 0, background: 'transparent', color: blocked ? C.border2 : C.text2, cursor: blocked ? 'default' : 'pointer', display: 'grid', placeItems: 'center' }}>
+        className="w-7 h-7 border-0 bg-transparent grid place-items-center" style={{ color: blocked ? C.border2 : C.text2, cursor: blocked ? 'default' : 'pointer' }}>
         {dir < 0 ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
       </button>
     );
   };
 
   const listPane = (
-    <aside aria-label="Projects" style={{ width: narrow ? '100%' : 300, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, background: C.white, borderRight: narrow ? 0 : `1px solid ${C.border}` }}>
-      <div style={{ padding: 16, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>One Page</h2>
+    <aside aria-label="Projects" className="shrink-0 flex flex-col min-h-0 bg-white" style={{ width: narrow ? '100%' : 300, borderRight: narrow ? 0 : `1px solid ${C.border}` }}>
+      <div className="p-4 border-b border-b-line flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="m-0 text-[20px] font-extrabold text-ink">One Page</h2>
           {!narrow && <HideProjectListButton onClick={() => setListHidden(true)} />}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8 }}>
+        <div className="flex items-center justify-between h-[34px] py-0 px-1 border border-line rounded-lg">
           {monthButton(-1)}
-          <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{periodLabel(period)}</span>
+          <span className="text-[13px] font-semibold text-ink">{periodLabel(period)}</span>
           {monthButton(1)}
         </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.bg }}>
+        <label className="flex items-center gap-2 h-[34px] py-0 px-2.5 rounded-lg border border-line bg-page">
           <Search size={14} color={C.text3} aria-hidden="true" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects" aria-label="Search projects"
-            style={{ flex: 1, border: 0, outline: 'none', background: 'transparent', fontSize: 13, fontFamily: F, color: C.text }} />
+            className="flex-1 border-0 outline-none bg-transparent text-[13px] font-sans text-ink" />
         </label>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, color: C.text2 }}>
+        <div className="flex gap-2 flex-wrap text-[11px] text-ink-2">
           <span>{list.length} projects</span>
-          <span style={{ color: '#047857' }}>{stateCounts.published} published</span>
-          <span style={{ color: '#B45309' }}>{stateCounts.draft} draft</span>
+          <span className="text-[#047857]">{stateCounts.published} published</span>
+          <span className="text-[#B45309]">{stateCounts.draft} draft</span>
           <span>{stateCounts.none} not started</span>
         </div>
       </div>
-      <nav style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
+      <nav className="flex-1 overflow-y-auto p-2">
         {/* Portfolio overview (home of One Page) */}
         <Link to={withMonth('/one-page')} aria-current={!projectId ? 'page' : undefined}
           style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, textDecoration: 'none', marginBottom: 6, background: !projectId ? C.primaryBg : C.bg, border: `1px solid ${!projectId ? C.primary : C.border}` }}>
           <Home size={16} color={C.primary} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: C.primary }}>All projects overview</span>
+          <span className="text-[13px] font-bold text-brand">All projects overview</span>
         </Link>
-        {list.length === 0 && <div style={{ padding: 12, fontSize: 13, color: C.text2 }}>No running projects found.</div>}
+        {list.length === 0 && <div className="p-3 text-[13px] text-ink-2">No running projects found.</div>}
         {list.map((p) => {
           const active = p.id === projectId;
           const st = states[p.id];
@@ -308,17 +308,17 @@ export default function OnePagePage() {
           return (
             <Link key={p.id} to={withMonth(`/one-page/${encodeURIComponent(p.id)}`)} aria-current={active ? 'page' : undefined}
               style={{ display: 'flex', gap: 10, padding: 10, borderRadius: 10, textDecoration: 'none', marginBottom: 2, background: active ? C.primaryBg : 'transparent' }}>
-              <span style={{ width: 4, borderRadius: 2, background: p.color || C.primary, flexShrink: 0 }} />
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: active ? C.primary : C.text }}>
+              <span className="w-1 rounded-sm shrink-0" style={{ background: p.color || C.primary }} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[13px] font-semibold" style={{ color: active ? C.primary : C.text }}>
                   {p.code || '—'}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''}
                 </span>
-                <span style={{ display: 'block', fontSize: 11, color: C.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                <span className="block text-[11px] text-ink-2 whitespace-nowrap overflow-hidden text-ellipsis">{p.name}</span>
+                <span className="flex items-center gap-1.5 mt-1">
                   {overall && st?.state === 'published' && (
-                    <span style={{ fontSize: 11, fontWeight: 600, padding: '0 8px', borderRadius: 999, background: overall.bg, color: overall.fg }}>{overall.label}</span>
+                    <span className="text-[11px] font-semibold py-0 px-2 rounded-full" style={{ background: overall.bg, color: overall.fg }}>{overall.label}</span>
                   )}
-                  <span style={{ fontSize: 11, color: st?.state === 'published' ? '#047857' : st?.state === 'draft' ? '#B45309' : C.text3 }}>
+                  <span className="text-[11px]" style={{ color: st?.state === 'published' ? '#047857' : st?.state === 'draft' ? '#B45309' : C.text3 }}>
                     {st?.state === 'published' ? 'Published' : st?.state === 'draft' ? 'Draft' : 'Not started'}
                   </span>
                 </span>
@@ -334,9 +334,9 @@ export default function OnePagePage() {
   if (!projectId) {
     report = <OnePageOverview projects={running} onOpen={openProject} />;
   } else if (!selected) {
-    report = <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Project not found or no access.</div>;
+    report = <div className="p-8 text-[13px] text-ink-2">Project not found or no access.</div>;
   } else if (!data) {
-    report = <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Loading…</div>;
+    report = <div className="p-8 text-[13px] text-ink-2">Loading…</div>;
   } else {
     report = (
       <>
@@ -358,13 +358,13 @@ export default function OnePagePage() {
   }
 
   return (
-    <div style={{ display: 'flex', height: '100%', minHeight: 0, background: C.bg, fontFamily: F }}>
+    <div className="flex h-full min-h-0 bg-page font-sans">
       {showList && listPane}
       {showReport && (
-        <section aria-label="Monthly report" style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
+        <section aria-label="Monthly report" className="flex-1 min-w-0 overflow-y-auto">
           {/* Home: back to the portfolio overview; and the project list when it is hidden */}
           {!narrow && (projectId || hideList) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px 0' }}>
+            <div className="flex items-center gap-2 pt-3 px-6 pb-0">
               {projectId && (
                 <Link to={withMonth('/one-page')} title="All projects overview" aria-label="Home: all projects overview"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.primary, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
@@ -375,7 +375,7 @@ export default function OnePagePage() {
             </div>
           )}
           {narrow && (
-            <div style={{ padding: '12px 16px 0' }}>
+            <div className="pt-3 px-4 pb-0">
               <Link to={withMonth('/one-page')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, color: C.primary, fontWeight: 600, textDecoration: 'none' }}>
                 <ChevronLeft size={16} /> All projects
               </Link>

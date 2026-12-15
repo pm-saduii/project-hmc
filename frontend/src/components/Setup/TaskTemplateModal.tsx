@@ -362,8 +362,8 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
 
   return (
     <Modal title={only === 'templates' ? 'Task Templates' : only === 'copy' ? 'Replace Tasks' : 'Task Copy & WBS Template'} onClose={onClose} width={1180} closeOnBackdrop={false} inline={inline}>
-      <div style={{ display: 'grid', gap: 10 }}>
-        {!only && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="grid gap-2.5">
+        {!only && <div className="flex gap-2 flex-wrap">
           <Btn small variant={activeView === 'copy' ? 'primary' : 'ghost'} onClick={() => setActiveView('copy')}>
             <Copy size={14} /> Copy Tasks
           </Btn>
@@ -373,8 +373,8 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
         </div>}
 
         {activeView === 'copy' && (
-          <div style={{ display: 'grid', gap: 12 }}>
-            <div style={{ fontSize: 13, color: C.text2 }}>
+          <div className="grid gap-3">
+            <div className="text-[13px] text-ink-2">
               Target Project: <strong>{activeProject?.name || '-'}</strong>
             </div>
 
@@ -391,11 +391,11 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
               <Input value={password} onChange={setPassword} placeholder="*********" />
             </FormRow>
 
-            <div style={{ padding: '10px 12px', borderRadius: 10, background: C.amberBg, fontSize: 13, color: C.text2 }}>
+            <div className="py-2.5 px-3 rounded-[10px] bg-amber-100 text-[13px] text-ink-2">
               This action replaces all tasks in the target project.
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={onClose} disabled={loading}>Cancel</Btn>
               <Btn
                 onClick={handleConfirmCopy}
@@ -408,18 +408,18 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
         )}
 
         {activeView === 'templates' && (
-          <div style={{ display: 'grid', gap: 8 }}>
+          <div className="grid gap-2">
             {!isAdmin && (
-              <div style={{ padding: '6px 10px', borderRadius: 8, background: C.redBg, color: C.red, fontSize: 11 }}>
+              <div className="py-1.5 px-2.5 rounded-lg bg-red-100 text-red-500 text-[11px]">
                 Template create/edit/delete is available for admin only.
               </div>
             )}
 
             {/* Create Template — turned off: the company templates (Standard / with Customization) are maintained, not added to */}
             {TEMPLATE_CREATE_ENABLED && (
-            <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '8px 12px', display: 'grid', gap: 6 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: 1 }}>Create Template From Project</div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div className="border border-line rounded-[10px] py-2 px-3 grid gap-1.5">
+              <div className="text-[11px] font-bold text-ink-2 uppercase tracking-[1px]">Create Template From Project</div>
+              <div className="flex gap-2 items-center flex-wrap">
                 <Input value={createName} onChange={setCreateName} placeholder="Template name" />
                 <Select
                   value={createSourceProjectId}
@@ -435,16 +435,16 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
             )}
 
             {/* Edit Template */}
-            <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '8px 12px', display: 'grid', gap: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: 1 }}>Edit Template</div>
+            <div className="border border-line rounded-[10px] py-2 px-3 grid gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[11px] font-bold text-ink-2 uppercase tracking-[1px]">Edit Template</div>
                 <Btn small variant="ghost" onClick={loadTemplates} disabled={templatesLoading}>
                   <FolderOpen size={13} /> Refresh
                 </Btn>
               </div>
 
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div style={{ flex: 1, minWidth: 180 }}>
+              <div className="flex gap-2 items-center flex-wrap">
+                <div className="flex-1 min-w-[180px]">
                   <Select
                     value={selectedTemplateId}
                     onChange={setSelectedTemplateId}
@@ -454,10 +454,10 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                 </div>
                 {selectedTemplate && (
                   <>
-                    <div style={{ flex: 1, minWidth: 160 }}>
+                    <div className="flex-1 min-w-[160px]">
                       <Input value={templateNameDraft} onChange={setTemplateNameDraft} placeholder="Template name" />
                     </div>
-                    {savingTemplateName && <span role="status" style={{ color: C.text3, fontSize: 11 }}>Saving…</span>}
+                    {savingTemplateName && <span role="status" className="text-ink-3 text-[11px]">Saving…</span>}
                     <Btn small variant="danger" onClick={handleDeleteTemplate} disabled={!isAdmin || loading}>
                       <Trash2 size={13} />
                     </Btn>
@@ -468,17 +468,11 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
               {selectedTemplate && (
                 <>
                   {/* Compact items table */}
-                  <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden', marginTop: 2 }}>
+                  <div className="border border-line rounded-lg overflow-hidden mt-0.5">
                     {/* Header */}
-                    <div style={{
-                      display: 'grid',
-                      gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 190px 60px 70px 56px',
-                      background: C.bg2,
-                      height: 32,
-                      borderBottom: `1px solid ${C.border}`,
-                    }}>
+                    <div className="grid grid-cols-[64px_64px_1fr_92px_34px_58px_190px_60px_70px_56px] bg-page-2 h-8 border-b border-b-line">
                       {['WBS', 'Parent', 'Task Name', 'Owner', '◆', 'Internal', 'Methodology', 'Days', 'MD', ''].map((label) => (
-                        <div key={label} style={{ display: 'flex', alignItems: 'center', padding: '0 6px', fontSize: 11, fontWeight: 700, color: C.text2 }}>
+                        <div key={label} className="flex items-center py-0 px-1.5 text-[11px] font-bold text-ink-2">
                           {label}
                         </div>
                       ))}
@@ -487,33 +481,27 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                     {/* In Settings (inline) the whole template shows and the page scrolls; in the dialog the list scrolls. */}
                     <div style={inline ? undefined : { maxHeight: 340, overflowY: 'auto' }}>
                       {itemsDraft.length === 0 && (
-                        <div style={{ height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: C.text3 }}>
+                        <div className="h-9 flex items-center justify-center text-[11px] text-ink-3">
                           No items — click + Add Row below
                         </div>
                       )}
                       {itemsDraft.map((item, index) => (
                         <div
                           key={item.id || `draft-${index}`}
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '64px 64px 1fr 92px 34px 58px 190px 60px 70px 56px',
-                            height: 36,
-                            borderBottom: `1px solid ${C.border}`,
-                            background: index % 2 === 1 ? C.bg2 : C.white,
-                          }}
+                          className="grid grid-cols-[64px_64px_1fr_92px_34px_58px_190px_60px_70px_56px] h-9 border-b border-b-line" style={{ background: index % 2 === 1 ? C.bg2 : C.white }}
                         >
                           <input style={cellInput} value={item.wbs} onChange={(e) => updateItemField(index, 'wbs', e.target.value)} onBlur={() => commitWbs(index)} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} title="Parent and order follow the WBS" />
-                          <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}` }} value={item.parentWbs || ''} onChange={(e) => updateItemField(index, 'parentWbs', e.target.value)} />
-                          <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, fontWeight: Number(item.level || 0) < 2 ? 700 : 400, paddingLeft: 6 + Number(item.level || 0) * 12 }} value={item.taskName} onChange={(e) => updateItemField(index, 'taskName', e.target.value)} />
+                          <input className="border-l border-l-line" style={{ ...cellInput }} value={item.parentWbs || ''} onChange={(e) => updateItemField(index, 'parentWbs', e.target.value)} />
+                          <input className="border-l border-l-line" style={{ ...cellInput, fontWeight: Number(item.level || 0) < 2 ? 700 : 400, paddingLeft: 6 + Number(item.level || 0) * 12 }} value={item.taskName} onChange={(e) => updateItemField(index, 'taskName', e.target.value)} />
                           <select aria-label="Owner" value={item.resource || ''} onChange={(e) => updateItemFlag(index, { resource: e.target.value })} disabled={!isAdmin}
-                            style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, padding: '0 2px' }}>
+                            className="border-l border-l-line py-0 px-0.5" style={{ ...cellInput }}>
                             <option value="">—</option><option value="HMC">HMC</option><option value="Customer">Customer</option><option value="Joint">Joint</option>
                           </select>
-                          <label title="Key milestone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: `1px solid ${C.border}` }}>
-                            <input type="checkbox" checked={!!item.isMilestone} disabled={!isAdmin} onChange={(e) => updateItemFlag(index, { isMilestone: e.target.checked })} style={{ accentColor: C.primary }} />
+                          <label title="Key milestone" className="flex items-center justify-center border-l border-l-line">
+                            <input type="checkbox" checked={!!item.isMilestone} disabled={!isAdmin} onChange={(e) => updateItemFlag(index, { isMilestone: e.target.checked })} className="accent-brand" />
                           </label>
-                          <label title="Internal: never shown to the customer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, borderLeft: `1px solid ${C.border}`, fontSize: 11 }}>
-                            <input type="checkbox" checked={item.visibility === 'internal'} disabled={!isAdmin} onChange={(e) => updateItemFlag(index, { visibility: e.target.checked ? 'internal' : 'external' })} style={{ accentColor: '#B45309' }} />
+                          <label title="Internal: never shown to the customer" className="flex items-center justify-center gap-[3px] border-l border-l-line text-[11px]">
+                            <input type="checkbox" checked={item.visibility === 'internal'} disabled={!isAdmin} onChange={(e) => updateItemFlag(index, { visibility: e.target.checked ? 'internal' : 'external' })} className="accent-[#B45309]" />
                             {item.visibility === 'internal' ? '🔒' : ''}
                           </label>
                           {Number(item.level || 0) === 0 ? (
@@ -525,7 +513,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                                 // One top-level row per phase: picking it here clears it from any other row.
                                 setItemsDraft((prev) => prev.map((x, k) => (k === index ? { ...x, methodologyPhaseId: id, deliverableId: null } : id && x.methodologyPhaseId === id ? { ...x, methodologyPhaseId: null } : x)));
                               }}
-                              style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, padding: '0 2px', color: item.methodologyPhaseId ? C.primary : C.text3, fontWeight: item.methodologyPhaseId ? 600 : 400 }}>
+                              className="border-l border-l-line py-0 px-0.5" style={{ ...cellInput, color: item.methodologyPhaseId ? C.primary : C.text3, fontWeight: item.methodologyPhaseId ? 600 : 400 }}>
                               <option value="">— no phase —</option>
                               {methodLists.phases.map((p) => <option key={p.id} value={p.id}>Phase · {p.name}</option>)}
                               {item.methodologyPhaseId && !methodLists.phases.some((p) => p.id === item.methodologyPhaseId) && <option value={item.methodologyPhaseId}>{methodNames.phases[item.methodologyPhaseId] || 'Inactive phase'}</option>}
@@ -541,7 +529,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                                 setItemsDraft((prev) => prev.map((x, k) => (k === index ? { ...x, deliverableId: id, methodologyPhaseId: null } : id && x.deliverableId === id ? { ...x, deliverableId: null } : x)));
                                 if (other) toast(`Moved from ${other.wbs || 'another row'} ${other.taskName}`.trim());
                               }}
-                              style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, padding: '0 2px', color: item.deliverableId ? '#047857' : C.text3, fontWeight: item.deliverableId ? 600 : 400 }}>
+                              className="border-l border-l-line py-0 px-0.5" style={{ ...cellInput, color: item.deliverableId ? '#047857' : C.text3, fontWeight: item.deliverableId ? 600 : 400 }}>
                               <option value="">— no deliverable —</option>
                               {methodLists.phases.map((p) => {
                                 const list = methodLists.deliverables.filter((d) => d.phaseId === p.id);
@@ -557,19 +545,19 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                               {item.deliverableId && !methodLists.deliverables.some((d) => d.id === item.deliverableId) && <option value={item.deliverableId}>{methodNames.deliverables[item.deliverableId] || 'Inactive deliverable'}</option>}
                             </select>
                           )}
-                          <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, textAlign: 'right' }} type="number" value={item.duration || 0} onChange={(e) => updateItemField(index, 'duration', e.target.value)} />
-                          <input style={{ ...cellInput, borderLeft: `1px solid ${C.border}`, textAlign: 'right' }} type="number" value={item.effortManday || 0} onChange={(e) => updateItemField(index, 'effortManday', e.target.value)} />
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: `1px solid ${C.border}` }}>
+                          <input className="border-l border-l-line text-right" style={{ ...cellInput }} type="number" value={item.duration || 0} onChange={(e) => updateItemField(index, 'duration', e.target.value)} />
+                          <input className="border-l border-l-line text-right" style={{ ...cellInput }} type="number" value={item.effortManday || 0} onChange={(e) => updateItemField(index, 'effortManday', e.target.value)} />
+                          <div className="flex items-center justify-center border-l border-l-line">
                             <button type="button" onClick={() => addItem(item.wbs)} disabled={!isAdmin || !item.wbs || Number(item.level || 0) >= 2}
                               title={`Add a sub-task under ${item.wbs}`}
-                              style={{ background: 'none', border: 'none', cursor: isAdmin ? 'pointer' : 'default', color: C.primary, opacity: isAdmin && item.wbs && Number(item.level || 0) < 2 ? 1 : 0.25, padding: 4, display: 'flex', alignItems: 'center' }}>
+                              className="border-0 text-brand p-1 flex items-center" style={{ background: 'none', cursor: isAdmin ? 'pointer' : 'default', opacity: isAdmin && item.wbs && Number(item.level || 0) < 2 ? 1 : 0.25 }}>
                               <Plus size={13} />
                             </button>
                             <button
                               type="button"
                               onClick={() => removeItem(index)}
                               disabled={!isAdmin}
-                              style={{ background: 'none', border: 'none', cursor: isAdmin ? 'pointer' : 'default', color: C.red, opacity: isAdmin ? 1 : 0.3, padding: 4, display: 'flex', alignItems: 'center' }}
+                              className="border-0 text-red-500 p-1 flex items-center" style={{ background: 'none', cursor: isAdmin ? 'pointer' : 'default', opacity: isAdmin ? 1 : 0.3 }}
                               title="Delete row"
                             >
                               <Trash2 size={13} />
@@ -581,11 +569,11 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
                   </div>
 
                   {/* Add row */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                  <div className="flex justify-between items-center gap-2 mt-0.5">
                     <Btn small variant="ghost" onClick={() => addItem()} disabled={!isAdmin} title="Add the next top-level item (use + on a row to add a sub-task under it)">
                       <Plus size={13} /> Add Row
                     </Btn>
-                    {savingItems && <span role="status" style={{ color: C.text3, fontSize: 11 }}>Saving…</span>}
+                    {savingItems && <span role="status" className="text-ink-3 text-[11px]">Saving…</span>}
                   </div>
                 </>
               )}

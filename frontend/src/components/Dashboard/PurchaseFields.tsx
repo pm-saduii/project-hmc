@@ -1,3 +1,5 @@
+import { cx } from '../../utils/cx';
+import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import { Check } from 'lucide-react';
 import { C } from '../Common';
@@ -12,19 +14,18 @@ const input: React.CSSProperties = { height: 36, border: `1.5px solid ${C.border
 
 function Chips({ options, value, onChange, disabled }: { options: { value: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+    <div className="flex flex-wrap gap-1.5">
       {options.map((o) => {
         const on = value.includes(o.value);
         return (
           <button key={o.value} type="button" aria-pressed={on} disabled={disabled}
             onClick={() => onChange(on ? value.filter((x) => x !== o.value) : [...value, o.value])}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 30, padding: '0 11px', borderRadius: 999, cursor: disabled ? 'default' : 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600,
-              border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primaryBg : C.white, color: on ? C.primary : C.text2 }}>
+            className="inline-flex items-center gap-[5px] h-[30px] py-0 px-[11px] rounded-full font-sans text-[12px] font-semibold" style={{ cursor: disabled ? 'default' : 'pointer', border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primaryBg : C.white, color: on ? C.primary : C.text2 }}>
             {on && <Check size={13} />}{o.label}
           </button>
         );
       })}
-      {options.length === 0 && <span style={{ fontSize: 12, color: C.text3 }}>No items set up yet (Settings).</span>}
+      {options.length === 0 && <span className="text-[12px] text-ink-3">No items set up yet (Settings).</span>}
     </div>
   );
 }
@@ -32,19 +33,17 @@ function Chips({ options, value, onChange, disabled }: { options: { value: strin
 /** One choice shown as cards side by side (Software, Type of project). */
 function CardPick({ options, value, onChange, disabled, name }: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; disabled?: boolean; name: string }) {
   return (
-    <span role="radiogroup" aria-label={name} style={{ display: 'flex', gap: 6 }}>
+    <span role="radiogroup" aria-label={name} className="flex gap-1.5">
       {options.map((o) => {
         const on = value === o.value;
         return (
           <button key={o.value} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => onChange(o.value)}
-            style={{ flex: 1, minWidth: 0, height: 38, padding: '0 8px', borderRadius: 10, cursor: disabled ? 'default' : 'pointer', fontFamily: F, fontSize: 13, fontWeight: 700,
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primary : C.white, color: on ? '#fff' : C.text2, boxShadow: on ? '0 2px 6px rgba(12,76,125,0.25)' : 'none' }}>
+            className="flex-1 min-w-0 h-[38px] py-0 px-2 rounded-[10px] font-sans text-[13px] font-bold whitespace-nowrap overflow-hidden text-ellipsis" style={{ cursor: disabled ? 'default' : 'pointer', border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primary : C.white, color: on ? '#fff' : C.text2, boxShadow: on ? '0 2px 6px rgba(12,76,125,0.25)' : 'none' }}>
             {o.label}
           </button>
         );
       })}
-      {options.length === 0 && <span style={{ fontSize: 12, color: C.text3 }}>Set up in Settings.</span>}
+      {options.length === 0 && <span className="text-[12px] text-ink-3">Set up in Settings.</span>}
     </span>
   );
 }
@@ -61,37 +60,37 @@ export default function PurchaseFields({ software, onSoftware, projectType, onPr
   const set = <K extends keyof ProjectPurchase>(k: K, v: ProjectPurchase[K]) => onChange({ ...value, [k]: v });
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v) || 0)));
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="flex flex-col gap-3">
       {/* Software and type of project on one line, as cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr)', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <div className="grid grid-cols-[minmax(0,_2fr)_minmax(0,_3fr)] gap-3">
+        <div className="flex flex-col gap-1.5 min-w-0">
           <span style={label}>Software</span>
           <CardPick options={SOFTWARE.map((s) => ({ value: s, label: s }))} value={software} onChange={(v) => onSoftware(v as Project['softwareVersion'])} disabled={disabled} name="Software" />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-          <span style={label}>Type of project<span style={{ color: C.red, marginLeft: 2 }}>*</span></span>
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <span style={label}>Type of project<span className="text-red-500 ml-0.5">*</span></span>
           <CardPick options={opts('project_type')} value={projectType} onChange={onProjectType} disabled={disabled} name="Type of project" />
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="flex flex-col gap-1.5">
         <span style={label}>Modules</span>
         <Chips options={opts('work_system')} value={value.modules || []} onChange={(v) => set('modules', v)} disabled={disabled} />
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="flex flex-col gap-1.5">
         <span style={label}>Services</span>
         <Chips options={opts('purchased_service')} value={value.services || []} onChange={(v) => set('services', v)} disabled={disabled} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Companies in scope</span>
-          <input type="number" min={0} value={value.companies ?? ''} disabled={disabled} onChange={(e) => set('companies', num(e.target.value))} style={input} placeholder="e.g. 3" /></label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Employees in scope</span>
-          <input type="number" min={0} value={value.employees ?? ''} disabled={disabled} onChange={(e) => set('employees', num(e.target.value))} style={input} placeholder="e.g. 850" /></label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>System users / licences</span>
-          <input type="number" min={0} value={value.users ?? ''} disabled={disabled} onChange={(e) => set('users', num(e.target.value))} style={input} placeholder="e.g. 20" /></label>
+      <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2.5">
+        <label className="flex flex-col gap-1"><span style={label}>Companies in scope</span>
+          <input type="number" min={0} value={value.companies ?? ''} disabled={disabled} onChange={(e) => set('companies', num(e.target.value))} className={tw.input} placeholder="e.g. 3" /></label>
+        <label className="flex flex-col gap-1"><span style={label}>Employees in scope</span>
+          <input type="number" min={0} value={value.employees ?? ''} disabled={disabled} onChange={(e) => set('employees', num(e.target.value))} className={tw.input} placeholder="e.g. 850" /></label>
+        <label className="flex flex-col gap-1"><span style={label}>System users / licences</span>
+          <input type="number" min={0} value={value.users ?? ''} disabled={disabled} onChange={(e) => set('users', num(e.target.value))} className={tw.input} placeholder="e.g. 20" /></label>
       </div>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Notes on the purchase</span>
+      <label className="flex flex-col gap-1"><span style={label}>Notes on the purchase</span>
         <textarea rows={2} value={value.notes || ''} disabled={disabled} onChange={(e) => set('notes', e.target.value)} placeholder="e.g. Quotation no., options, things not included"
-          style={{ ...input, height: 'auto', padding: '8px 10px', resize: 'vertical' }} /></label>
+          className={cx(tw.input, '!h-auto !py-2 !px-2.5 !resize-y')} /></label>
     </div>
   );
 }

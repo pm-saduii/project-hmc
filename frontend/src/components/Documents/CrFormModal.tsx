@@ -1,8 +1,9 @@
+import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { FileText } from 'lucide-react';
-import { Btn, C, Input } from '../Common';
-import { FormModal, fieldLabel, hint, input } from '../Admin/AdminUi';
+import { Btn, Input } from '../Common';
+import { FormModal, input, tw } from '../Admin/AdminUi';
 import { supabase } from '../../services/supabase';
 import { CR_MILESTONES, CR_MODULES, contactsFromMembers, defaultCrForm, downloadCrForm, type CrForm } from '../../utils/companyDocs';
 import type { ChangeRequest, CRItem, Member, Project } from '../../types';
@@ -11,7 +12,7 @@ type CR = ChangeRequest & { items?: CRItem[]; form?: Partial<CrForm> | null };
 const F = 'Poppins, sans-serif';
 const area: React.CSSProperties = { ...input, height: 'auto', padding: '8px 12px', lineHeight: 1.5, resize: 'vertical' };
 const grid2: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 };
-const section = (title: string) => <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: C.text2, borderBottom: `1px solid ${C.border}`, paddingBottom: 4, marginTop: 4 }}>{title}</div>;
+const section = (title: string) => <div className="text-[11px] font-bold tracking-[0.04em] text-ink-2 border-b border-b-line pb-1 mt-1">{title}</div>;
 
 /** Fill in the company Change Request Form v1.4 for one CR, save it with the CR, and download it as Word. */
 export default function CrFormModal({ cr, project, members, canEdit, onClose, onSaved }: {
@@ -45,28 +46,28 @@ export default function CrFormModal({ cr, project, members, canEdit, onClose, on
 
   const ro = !canEdit;
   const text = (k: keyof CrForm, label: string, rows = 3, placeholder = '') => (
-    <label style={fieldLabel}>{label}<textarea rows={rows} value={String(form[k] || '')} readOnly={ro} placeholder={placeholder} onChange={(e) => set(k, e.target.value as never)} style={area} /></label>
+    <label className={tw.fieldLabel}>{label}<textarea rows={rows} value={String(form[k] || '')} readOnly={ro} placeholder={placeholder} onChange={(e) => set(k, e.target.value as never)} style={area} /></label>
   );
 
   return (
     <FormModal title={`Change Request Form · ${cr.crId}`} subtitle={`${cr.title} · company template v1.4`} onClose={onClose} busy={busy} width={920}
       footer={<>
-        <span style={{ ...hint, maxWidth: 420 }}>Client, job code, request date, status and decision date come from the project and the CR. Signatories come from the Members list (Project Sponsor / Project Manager).</span>
-        <span style={{ marginLeft: 'auto' }} />
+        <span className={cx(tw.hint, '!max-w-[420px]')}>Client, job code, request date, status and decision date come from the project and the CR. Signatories come from the Members list (Project Sponsor / Project Manager).</span>
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Close</Btn>
         {canEdit && <Btn variant="outline" onClick={() => void run(false)} disabled={busy}>Save</Btn>}
-        <Btn onClick={() => void run(true)} disabled={busy}><FileText size={14} style={{ marginRight: 6 }} />{busy ? 'Working…' : canEdit ? 'Save & download Word' : 'Download Word'}</Btn>
+        <Btn onClick={() => void run(true)} disabled={busy}><FileText size={14} className="mr-1.5" />{busy ? 'Working…' : canEdit ? 'Save & download Word' : 'Download Word'}</Btn>
       </>}>
       {section('GENERAL')}
       <div style={grid2}>
-        <label style={fieldLabel}>Service type
-          <select value={form.serviceType} disabled={ro} onChange={(e) => set('serviceType', e.target.value as CrForm['serviceType'])} style={{ ...input, padding: '0 10px' }}>
+        <label className={tw.fieldLabel}>Service type
+          <select value={form.serviceType} disabled={ro} onChange={(e) => set('serviceType', e.target.value as CrForm['serviceType'])} className={cx(tw.input, '!py-0 !px-2.5')}>
             <option>Chargeable</option><option>Non-chargeable</option>
           </select>
         </label>
-        <label style={fieldLabel}>Prepared by<input value={form.preparedBy} readOnly={ro} onChange={(e) => set('preparedBy', e.target.value)} style={input} /></label>
-        <label style={fieldLabel}>Project model<input value={form.projectModel} readOnly={ro} onChange={(e) => set('projectModel', e.target.value)} style={input} placeholder="e.g. Cloud" /></label>
-        <label style={fieldLabel}>Expected finish date<Input type="date" value={form.expectedFinish} disabled={ro} onChange={(v) => set('expectedFinish', v)} /></label>
+        <label className={tw.fieldLabel}>Prepared by<input value={form.preparedBy} readOnly={ro} onChange={(e) => set('preparedBy', e.target.value)} className={tw.input} /></label>
+        <label className={tw.fieldLabel}>Project model<input value={form.projectModel} readOnly={ro} onChange={(e) => set('projectModel', e.target.value)} className={tw.input} placeholder="e.g. Cloud" /></label>
+        <label className={tw.fieldLabel}>Expected finish date<Input type="date" value={form.expectedFinish} disabled={ro} onChange={(v) => set('expectedFinish', v)} /></label>
       </div>
 
       {section('PART 1 · REQUEST')}
@@ -77,40 +78,40 @@ export default function CrFormModal({ cr, project, members, canEdit, onClose, on
         {text('risks', 'Risks', 2)}
         {text('remarks', 'Remarks', 2)}
       </div>
-      <label style={{ ...fieldLabel, flexDirection: 'row', alignItems: 'center', gap: 16 }}>Priority
+      <label className={cx(tw.fieldLabel, '!flex-row !items-center !gap-4')}>Priority
         {(['Normal', 'Urgent'] as const).map((p) => (
-          <span key={p} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
-            <input type="radio" name="cr-prio" checked={form.priority === p} disabled={ro} onChange={() => set('priority', p)} style={{ accentColor: C.primary }} />{p}
+          <span key={p} className="inline-flex items-center gap-1.5 font-normal">
+            <input type="radio" name="cr-prio" checked={form.priority === p} disabled={ro} onChange={() => set('priority', p)} className="accent-brand" />{p}
           </span>
         ))}
       </label>
 
       {section('PART 2 · IMPACT AND COST')}
-      <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
+      <div className="border border-line rounded-[10px] overflow-hidden">
         {CR_MODULES.map((m) => {
           const on = form.modules.includes(m);
           return (
-            <div key={m} style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 8, alignItems: 'center', padding: '4px 10px', borderBottom: `1px solid ${C.bg2}` }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                <input type="checkbox" checked={on} disabled={ro} style={{ accentColor: C.primary }}
+            <div key={m} className="grid grid-cols-[200px_1fr] gap-2 items-center py-1 px-2.5 border-b border-b-page-2">
+              <label className="flex items-center gap-2 text-[13px]">
+                <input type="checkbox" checked={on} disabled={ro} className="accent-brand"
                   onChange={(e) => set('modules', e.target.checked ? [...form.modules, m] : form.modules.filter((x) => x !== m))} />{m}
               </label>
-              {on ? <input value={form.moduleDetails[m] || ''} readOnly={ro} placeholder="Details" onChange={(e) => set('moduleDetails', { ...form.moduleDetails, [m]: e.target.value })} style={{ ...input, height: 30 }} />
-                : <span style={{ fontSize: 11, color: C.text3 }}>Not impacted</span>}
+              {on ? <input value={form.moduleDetails[m] || ''} readOnly={ro} placeholder="Details" onChange={(e) => set('moduleDetails', { ...form.moduleDetails, [m]: e.target.value })} className={cx(tw.input, '!h-[30px]')} />
+                : <span className="text-[11px] text-ink-3">Not impacted</span>}
             </div>
           );
         })}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(120px,_1fr))] gap-2.5">
         {([['sa', 'SA/SE (MD)'], ['dev', 'DEV (MD)'], ['qa', 'QA (MD)'], ['imp', 'IMP/OP (MD)']] as const).map(([k, l]) => (
-          <label key={k} style={fieldLabel}>{l}<input type="number" min={0} step={0.5} value={form.manday[k] || ''} readOnly={ro}
-            onChange={(e) => set('manday', { ...form.manday, [k]: Number(e.target.value) || 0 })} style={input} /></label>
+          <label key={k} className={tw.fieldLabel}>{l}<input type="number" min={0} step={0.5} value={form.manday[k] || ''} readOnly={ro}
+            onChange={(e) => set('manday', { ...form.manday, [k]: Number(e.target.value) || 0 })} className={tw.input} /></label>
         ))}
-        <label style={fieldLabel}>Rate (฿ / MD)<input type="number" min={0} value={form.rate} readOnly={ro} onChange={(e) => set('rate', Number(e.target.value) || 0)} style={input} /></label>
+        <label className={tw.fieldLabel}>Rate (฿ / MD)<input type="number" min={0} value={form.rate} readOnly={ro} onChange={(e) => set('rate', Number(e.target.value) || 0)} className={tw.input} /></label>
       </div>
-      <div style={{ fontSize: 13, color: C.text2 }}>Total {total} MD · Estimated cost ฿{(total * form.rate - (Number(cr.discount) || 0)).toLocaleString('en-US')}{cr.discount ? ` (after ฿${Number(cr.discount).toLocaleString('en-US')} discount)` : ''}</div>
-      <label style={fieldLabel}>Payment terms
-        <select value={form.payment} disabled={ro} onChange={(e) => set('payment', e.target.value as CrForm['payment'])} style={{ ...input, padding: '0 10px' }}>
+      <div className="text-[13px] text-ink-2">Total {total} MD · Estimated cost ฿{(total * form.rate - (Number(cr.discount) || 0)).toLocaleString('en-US')}{cr.discount ? ` (after ฿${Number(cr.discount).toLocaleString('en-US')} discount)` : ''}</div>
+      <label className={tw.fieldLabel}>Payment terms
+        <select value={form.payment} disabled={ro} onChange={(e) => set('payment', e.target.value as CrForm['payment'])} className={cx(tw.input, '!py-0 !px-2.5')}>
           <option value="">— (not chargeable / not set)</option>
           <option value="Partial">Partial payment (50% on signing, 50% on completion)</option>
           <option value="Advance">Paid in advance (100%)</option>
@@ -118,16 +119,16 @@ export default function CrFormModal({ cr, project, members, canEdit, onClose, on
       </label>
 
       {section('PART 3 · PLAN')}
-      <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
+      <div className="border border-line rounded-[10px] overflow-hidden">
         {CR_MILESTONES.map((m, i) => (
-          <div key={m.name} style={{ display: 'grid', gridTemplateColumns: '1fr 90px 160px', gap: 8, alignItems: 'center', padding: '4px 10px', borderBottom: `1px solid ${C.bg2}`, fontSize: 13, fontFamily: F }}>
-            <span>{m.name}</span><span style={{ color: C.text2 }}>{m.pic}</span>
+          <div key={m.name} className="grid grid-cols-[1fr_90px_160px] gap-2 items-center py-1 px-2.5 border-b border-b-page-2 text-[13px] font-sans">
+            <span>{m.name}</span><span className="text-ink-2">{m.pic}</span>
             <Input type="date" value={form.milestones[i] || ''} disabled={ro} aria-label={`${m.name} planned finish`}
               onChange={(v) => set('milestones', form.milestones.map((d, k) => (k === i ? v : d)))} />
           </div>
         ))}
       </div>
-      <div style={hint}>Leave a date empty for N/A.</div>
+      <div className={tw.hint}>Leave a date empty for N/A.</div>
 
       {section('PART 4–5')}
       <div style={grid2}>

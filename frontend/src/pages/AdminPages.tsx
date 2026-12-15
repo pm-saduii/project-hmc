@@ -19,5 +19,5 @@ export function UsersGuard({ children }: { children: React.ReactNode }) {
 
 /** Scrollable page body used by the routed screens. */
 export function PageBody({ children }: { children: React.ReactNode }) {
-  return <div style={{ height: '100%', overflowY: 'auto', padding: 24, boxSizing: 'border-box' }}>{children}</div>;
+  return <div className="h-full overflow-y-auto p-6 box-border">{children}</div>;
 }

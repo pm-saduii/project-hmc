@@ -4,9 +4,9 @@ import { C } from '../components/Common';
 
 function StatusPage({ title, message }: { title: string; message: string }) {
   return (
-    <div style={{ padding: 32, fontFamily: 'Poppins, sans-serif' }}>
-      <h2 style={{ margin: '0 0 6px', fontSize: 16, color: C.text }}>{title}</h2>
-      <p style={{ margin: '0 0 16px', fontSize: 13, color: C.text2 }}>{message}</p>
+    <div className="p-8 font-sans">
+      <h2 className="mt-0 mx-0 mb-1.5 text-[16px] text-ink">{title}</h2>
+      <p className="mt-0 mx-0 mb-4 text-[13px] text-ink-2">{message}</p>
       <Link to="/" style={{ fontSize: 13, color: C.primary, fontWeight: 600 }}>Back to Dashboard</Link>
     </div>
   );

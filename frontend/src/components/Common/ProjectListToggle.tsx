@@ -25,7 +25,7 @@ const F = 'Poppins, sans-serif';
 export function HideProjectListButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label="Hide project list" title="Hide the project list (for presenting to the customer)"
-      style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.text2, cursor: 'pointer' }}>
+      className="w-[30px] h-[30px] shrink-0 grid place-items-center rounded-lg border border-line bg-white text-ink-2 cursor-pointer">
       <PanelLeftClose size={16} />
     </button>
   );
@@ -35,7 +35,7 @@ export function HideProjectListButton({ onClick }: { onClick: () => void }) {
 export function ShowProjectListButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label="Show project list" title="Show the project list"
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.text2, cursor: 'pointer', fontFamily: F, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+      className="inline-flex items-center gap-1.5 h-[30px] py-0 px-2.5 rounded-lg border border-line bg-white text-ink-2 cursor-pointer font-sans text-[12px] font-semibold shrink-0">
       <PanelLeftOpen size={15} /> Projects
     </button>
   );
