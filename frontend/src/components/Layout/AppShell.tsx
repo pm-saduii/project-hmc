@@ -22,7 +22,7 @@ import { createRevealer, fadePage, installRipple, isCalm } from '../../theme/rev
 const F = 'Poppins, sans-serif';
 const SIDEBAR_KEY = 'hmc-sidebar-collapsed';
 /** Working pages (project workspace, reports, settings, methodology, timesheet) keep solid white cards: sharp text, no blur. */
-const SOLID_PAGES = /^\/(projects\/[^/]+|one-page|external-status|methodology|timesheet|admin\/settings)/;
+const SOLID_PAGES = /^\/(projects\/[^/]+|one-page|external-status|methodology|admin\/settings)/;
 /** Page identity for the entrance fade: switching tabs inside one project is not a new page. */
 const pageKey = (path: string) => (path.match(/^\/projects\/[^/]+/)?.[0] ?? path);
 
