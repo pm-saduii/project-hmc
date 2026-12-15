@@ -16,7 +16,7 @@ import { HEALTH_LOOK, healthLevel, isClosedStatus, isHyperCareStatus, projectHea
 import { isMyTask, myIdentityNames } from '../../utils/myTasks';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Issue, Member, Milestone, Project, Risk, Task } from '../../types';
-import { useTeams } from '../../queries';
+import { useMasterCodes, useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 
@@ -66,7 +66,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const tasks = React.useMemo(() => allTasks.filter((t) => inTeam.has(t.projectId)), [allTasks, inTeam]);
   const milestones = React.useMemo(() => allMilestones.filter((m) => inTeam.has(m.projectId)), [allMilestones, inTeam]);
   const teamsInUse = (teams?.teams || []).filter((t) => allProjects.some((p) => p.teamId === t.id));
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const [allIssues, setIssues] = React.useState<Issue[]>([]);
   const [allRisks, setRisks] = React.useState<Risk[]>([]);
   const [allMembers, setMembers] = React.useState<Member[]>([]);

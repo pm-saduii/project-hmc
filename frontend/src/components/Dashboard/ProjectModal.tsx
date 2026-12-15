@@ -9,7 +9,7 @@ import type { Project, ProjectPurchase } from '../../types';
 import { imageFileToPng } from '../../utils/imagePng';
 import PurchaseFields from './PurchaseFields';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTeams } from '../../queries';
+import { useMasterCodes, useTeams } from '../../queries';
 
 const COLORS = ['#0C4C7D','#0EA5E9','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#F97316'];
 
@@ -45,7 +45,8 @@ function normalizeDescription(raw: string): string {
 }
 
 export default function ProjectModal({ project, onClose, inline = false }: Props) {
-  const { createProject, updateProject, projects, masterCodes } = useStore();
+  const { createProject, updateProject, projects } = useStore();
+  const masterCodes = useMasterCodes();
   const [saving, setSaving] = useState(false);
   const [copyFromProjectId, setCopyFromProjectId] = useState('');
   const [copyScope, setCopyScope] = useState<'all' | 'main'>('all');

@@ -1,5 +1,5 @@
 import { activities, changeRequests, efforts, environments, issues, members, milestones, progressSnapshots, risks, tasks as tasksData } from '../../queries/projectData';
-import { fetchChecklistTopics } from '../../queries';
+import { fetchChecklistTopics, useMasterCodes } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, Copy, Download, Save } from 'lucide-react';
@@ -601,7 +601,7 @@ export default function ProjectDetail({ project }: Props) {
   } = useStore();
   const tasks = tasksData.useList(project?.id ?? '').data ?? NO_TASKS;
 
-  const { masterCodes } = useStore();
+  const masterCodes = useMasterCodes();
   const workSystemOrder = masterCodes
     .filter((code) => code.codeType === 'work_system' && code.active)
     .slice()

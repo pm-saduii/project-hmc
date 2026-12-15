@@ -1,8 +1,6 @@
 import { create } from 'zustand';
-import type { Project, MasterCode } from '../types';
-import { projectApi, masterCodeApi } from '../services/api';
-import { loadEffortItems, toStandardLines } from '../services/effortItems';
-import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
+import type { Project } from '../types';
+import { projectApi } from '../services/api';
 import { compareProjectCode } from '../utils';
 import { queryClient } from '../queries/client';
 
@@ -11,18 +9,10 @@ interface Store {
   projects: Project[];
   projectsLoading: boolean;
   activeProject: Project | null;
-  masterCodes: MasterCode[];
-  /** Effort items (Budget Control lines) from Settings › Effort Items. */
-  effortLines: StandardLine[];
   dataLoading: boolean;
   error: string | null;
 
   fetchProjects: () => Promise<void>;
-  fetchMasterCodes: () => Promise<boolean>;
-  fetchEffortLines: () => Promise<void>;
-  createMasterCode: (code: Partial<MasterCode>) => Promise<MasterCode>;
-  updateMasterCode: (id: string, code: Partial<MasterCode>) => Promise<MasterCode>;
-  deleteMasterCode: (id: string) => Promise<void>;
   createProject: (p: Partial<Project>) => Promise<Project>;
   updateProject: (id: string, p: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
@@ -35,8 +25,6 @@ export const useStore = create<Store>((set, get) => ({
   // Track pending save/delete operations globally for minimal UI loading state.
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
-  masterCodes: [],
-  effortLines: DEFAULT_STANDARD_LINES,
   dataLoading: false, error: null,
 
   // ── Projects ───────────────────────────────────────────────────────────────
@@ -51,40 +39,6 @@ export const useStore = create<Store>((set, get) => ({
       finally { projectsRequest = null; }
     })();
     return projectsRequest;
-  },
-  fetchMasterCodes: async () => {
-    try {
-      set({ masterCodes: (await masterCodeApi.getAll()).data });
-      return true;
-    } catch (e) {
-      set({ error: (e as Error).message });
-      return false;
-    }
-  },
-  fetchEffortLines: async () => {
-    try {
-      const lines = toStandardLines(await loadEffortItems());
-      setStandardLines(lines);
-      set({ effortLines: lines.length ? lines : DEFAULT_STANDARD_LINES });
-    } catch {
-      // Table not created yet (migration pending) or offline: keep the built-in lines.
-      setStandardLines(DEFAULT_STANDARD_LINES);
-      set({ effortLines: DEFAULT_STANDARD_LINES });
-    }
-  },
-  createMasterCode: async (code) => {
-    const res = await masterCodeApi.create(code);
-    set((s) => ({ masterCodes: [...s.masterCodes, res.data] }));
-    return res.data;
-  },
-  updateMasterCode: async (id, code) => {
-    const res = await masterCodeApi.update(id, code);
-    set((s) => ({ masterCodes: s.masterCodes.map((item) => item.id === id ? res.data : item) }));
-    return res.data;
-  },
-  deleteMasterCode: async (id) => {
-    await masterCodeApi.remove(id);
-    set((s) => ({ masterCodes: s.masterCodes.filter((item) => item.id !== id) }));
   },
   createProject: async (p) => {
     set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));

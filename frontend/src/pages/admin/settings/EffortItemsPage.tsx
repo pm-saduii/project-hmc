@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
 import { AdminHeader, FormModal, tw } from '../../../components/Admin/AdminUi';
-import { useStore } from '../../../store';
+import { reloadEffortLines } from '../../../queries';
 import { supabase } from '../../../services/supabase';
 import {
   deleteEffortGroup, deleteEffortItem, groupLabel, itemLabel, loadEffortItems, saveEffortGroup, saveEffortItem, saveEffortOrder,
@@ -22,7 +22,6 @@ const byOrder = <T extends { sortOrder: number; code: string }>(a: T, b: T) => a
 
 /** Settings › Effort Items: main headings and their items (the Budget Control lines on the Effort tab). */
 export default function EffortItemsPage({ eyebrow, description }: { eyebrow: string; description: string }) {
-  const fetchEffortLines = useStore((s) => s.fetchEffortLines);
   const [data, setData] = React.useState<EffortItemSetup | null>(null);
   const [loadError, setLoadError] = React.useState('');
   const [usage, setUsage] = React.useState<Record<string, number>>({});
@@ -35,8 +34,8 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
   const reload = React.useCallback(async () => {
     try { setData(await loadEffortItems()); setLoadError(''); }
     catch (e) { setData({ groups: [], items: [] }); setLoadError(e instanceof Error ? e.message : 'Could not load'); }
-    await fetchEffortLines(); // the Effort tab and reports pick up the change
-  }, [fetchEffortLines]);
+    await reloadEffortLines(); // the Effort tab and reports pick up the change
+  }, []);
   React.useEffect(() => { void reload(); }, [reload]);
 
   // Effort lines per item code, across all projects (warns before a code change or delete).

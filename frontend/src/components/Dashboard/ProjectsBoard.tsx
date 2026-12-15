@@ -5,12 +5,11 @@ import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import {
   ArrowRight, CircleDot, ClipboardList, FileSearch, FlaskConical, Headphones, Pencil, Rocket, Settings, Trash2,
 } from 'lucide-react';
-import { useStore } from '../../store';
 import { C } from '../Common';
 import { compareProjectCode, fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../../utils/projectHealth';
 import type { Project, Task } from '../../types';
-import { useTeams } from '../../queries';
+import { useMasterCodes, useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 
@@ -49,7 +48,7 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   projects: Project[]; tasks: Task[]; /** Per project: Super Admin, the team's lead or the PM. */ canEdit: (p: Project) => boolean; isMobile: boolean; actions?: React.ReactNode;
   onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void;
 }) {
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const [filter, setFilter] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>('ongoing');
   // Main team / sub-team filter (sub-teams are a reference for filtering only)

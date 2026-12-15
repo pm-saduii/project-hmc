@@ -8,7 +8,6 @@ import {
   PanelLeftOpen, Presentation, Search, Settings, StickyNote, Sun, Users, X,
 } from 'lucide-react';
 import { fmtDate } from '../../utils';
-import { useStore } from '../../store';
 import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
 import type { Milestone, Task } from '../../types';
 

@@ -11,7 +11,7 @@ import { supabase } from '../../services/supabase';
 import { imageFileToPng } from '../../utils/imagePng';
 import PurchaseFields from './PurchaseFields';
 import type { Project, ProjectPurchase, TaskTemplate } from '../../types';
-import { useTeams } from '../../queries';
+import { useMasterCodes, useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 const label: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' };
@@ -43,7 +43,8 @@ function Head({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?
  * tasks always come from a task template (copying another project's tasks is not offered).
  */
 export default function NewProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated?: (p: Project) => void }) {
-  const { createProject, masterCodes } = useStore();
+  const { createProject } = useStore();
+  const masterCodes = useMasterCodes();
   const { profile } = useAuth();
   const isSuper = profile?.role === 'admin';
   const statusOptions = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);

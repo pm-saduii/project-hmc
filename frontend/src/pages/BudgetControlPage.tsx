@@ -7,6 +7,7 @@ import { Btn, C } from '../components/Common';
 import { AdminHeader, FormModal, Pill, SearchBox, td, th, tw } from '../components/Admin/AdminUi';
 import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
+import { useMasterCodes } from '../queries';
 import { effortApi, memberApi, taskApi } from '../services/api';
 import { BUDGET_STATUS, budgetReportApi, type BudgetReport, type BudgetStatus } from '../services/budgetReports';
 import {
@@ -28,7 +29,7 @@ export default function BudgetControlPage() {
   const role = profile?.role || '';
   const accessMap = useProjectsAccess();
   const projects = useStore((s) => s.projects);
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const thisMonth = format(new Date(), 'yyyy-MM');
   const [period, setPeriod] = React.useState(defaultPeriod());
   const [efforts, setEfforts] = React.useState<Effort[]>([]);

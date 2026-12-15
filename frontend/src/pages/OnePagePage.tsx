@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, Home, Search } from 'lucide-react';
 import { useStore } from '../store';
+import { useMasterCodes } from '../queries';
 import { useAuth } from '../contexts/AuthContext';
 import { useRolePermissions } from '../hooks/useRolePermissions';
 import { monthlyReportApi } from '../services/api';
@@ -78,7 +79,7 @@ export default function OnePagePage() {
   const withMonth = (path: string) => `${path}?month=${period}`;
 
   const projects = useStore((s) => s.projects);
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const activeProject = useStore((s) => s.activeProject);
 
   const [query, setQuery] = React.useState('');

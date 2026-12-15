@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import { Btn, C } from '../../../components/Common';
 import { AdminHeader, FormModal, tw } from '../../../components/Admin/AdminUi';
-import { useStore } from '../../../store';
+import { useMasterCodes } from '../../../queries';
 import { SECTIONS, goLiveApi, type GoLiveSection, type GoLiveTopic } from '../../../services/goLive';
 import { linkBtn } from './LookupListPage';
 
@@ -12,7 +12,7 @@ type Draft = Partial<GoLiveTopic> & { section: GoLiveSection; title: string };
 
 /** Settings › Checklists › Go-live Checklist: the standard topics a project copies (by section; module / service = only when bought). */
 export default function GoLiveTopicsPage({ eyebrow, description }: { eyebrow: string; description: string }) {
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const [topics, setTopics] = React.useState<GoLiveTopic[] | null>(null);
   const [editing, setEditing] = React.useState<Draft | null>(null);
   const [busy, setBusy] = React.useState(false);

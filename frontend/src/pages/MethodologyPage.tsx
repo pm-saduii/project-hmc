@@ -5,7 +5,7 @@ import { Btn, C } from '../components/Common';
 import { FormModal } from '../components/Admin/AdminUi';
 import { useStore } from '../store';
 import { currentPhase, hasGate, type MethodStep, type Owner } from '../services/methodology';
-import { errorText, useMethodology, usePhaseGates } from '../queries';
+import { errorText, useMasterCodes, useMethodology, usePhaseGates } from '../queries';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { projectPath } from '../utils/projectRoutes';
 import MethodBoard, { OWNER_COLOR } from '../components/Methodology/MethodBoard';
@@ -25,7 +25,7 @@ const CADENCE: { when: string; what: string; note: string; hot?: boolean }[] = [
 export default function MethodologyPage() {
   const navigate = useNavigate();
   const projects = useStore((s) => s.projects);
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const methodQ = useMethodology();
   const method = methodQ.data ?? null;
   const gates = usePhaseGates().data ?? [];

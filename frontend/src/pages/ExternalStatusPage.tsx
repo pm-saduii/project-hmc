@@ -26,7 +26,7 @@ import type { Member, Project } from '../types';
 import { useProjectAccess } from '../services/access';
 import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
 import { compareProjectCode } from '../utils';
-import { fetchMethodology } from '../queries';
+import { fetchMethodology, useMasterCodes } from '../queries';
 
 const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
@@ -49,7 +49,7 @@ export default function ExternalStatusPage() {
   const setPeriod = (p: string) => setParams((x) => { const n = new URLSearchParams(x); n.set('period', p); return n; }, { replace: true });
 
   const projects = useStore((s) => s.projects);
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
 
   const [query, setQuery] = React.useState('');
   const [states, setStates] = React.useState<Record<string, StatusReport>>({});

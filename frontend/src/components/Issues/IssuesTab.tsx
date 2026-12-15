@@ -2,7 +2,6 @@ import { issues as issuesData, useProjectMembers } from '../../queries/projectDa
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useStore } from '../../store';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import ExternalFields from './ExternalFields';
 import { fmtDate, PROCESS_STATUS_STYLE, todayISO } from '../../utils';

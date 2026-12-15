@@ -2,7 +2,6 @@ import { risks as risksData, useProjectMembers } from '../../queries/projectData
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useStore } from '../../store';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import ExternalFields from '../Issues/ExternalFields';
 import { fmtDate, RISK_LEVEL_COLOR, todayISO } from '../../utils';

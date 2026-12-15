@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useStore } from '../../store';
+import { useMasterCodes } from '../../queries';
 import { useAuth } from '../../contexts/AuthContext';
 import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, TD, TH, Textarea } from '../Common';
 import { fmtDate, todayISO } from '../../utils';
@@ -42,7 +43,8 @@ function formatDateDMYDash(value: string | Date): string {
 const EMPTY: Activity[] = [];
 
 export default function ActivitiesTab({ projectId }: Props) {
-  const { masterCodes, activeProject } = useStore();
+  const { activeProject } = useStore();
+  const masterCodes = useMasterCodes();
   const activities = activitiesData.useList(projectId).data ?? EMPTY;
   const { create: createActivity, update: updateActivity, remove: deleteActivity } = activitiesData.useMutations(projectId);
   const { profile } = useAuth();

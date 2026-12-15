@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
 import { AdminHeader, SearchBox, FormModal, tw } from '../../../components/Admin/AdminUi';
-import { useStore } from '../../../store';
+import { useMasterCodes } from '../../../queries';
 import { projectChecklistApi } from '../../../services/api';
 import { supabase } from '../../../services/supabase';
 import { PROJECT_CHECKLIST_STAGES, type ProjectChecklistStageId, type ProjectChecklistTopic } from '../../../utils/projectChecklist';
@@ -19,7 +19,7 @@ export default function ChecklistTopicsPage({ section, topics, onChanged }: {
   topics: ProjectChecklistTopic[] | null;
   onChanged: () => Promise<void>;
 }) {
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const byStage = section.category === 'project';
   const [search, setSearch] = React.useState('');
   const [usage, setUsage] = React.useState<Record<string, number>>({});

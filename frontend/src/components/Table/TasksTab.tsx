@@ -4,6 +4,7 @@ import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Spa
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
+import { useMasterCodes } from '../../queries';
 import { tasks as tasksData } from '../../queries/projectData';
 import { useProjectMembers } from '../../queries/projectData';
 import { taskApi } from '../../services/api';
@@ -29,7 +30,8 @@ interface Props {
 const NO_TASKS: Task[] = [];
 
 export default function TasksTab({ projectId, extraActions }: Props) {
-  const { activeProject, masterCodes } = useStore();
+  const { activeProject } = useStore();
+  const masterCodes = useMasterCodes();
   const tasks = tasksData.useList(projectId).data ?? NO_TASKS;
   const { create: createTask, update: updateTask, reorder, remove: deleteTask } = tasksData.useMutations(projectId);
   const reorderTasks = useCallback((_projectId: string, orderedIds: string[]) => reorder(orderedIds), [reorder]);

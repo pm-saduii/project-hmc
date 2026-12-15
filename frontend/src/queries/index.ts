@@ -4,8 +4,10 @@ import { teamsApi } from '../services/teams';
 import { adminUsersApi } from '../services/adminUsers';
 import { supabase } from '../services/supabase';
 import { methodologyApi } from '../services/methodology';
-import { noteApi, projectChecklistApi } from '../services/api';
-import type { Note } from '../types';
+import { masterCodeApi, noteApi, projectChecklistApi } from '../services/api';
+import { loadEffortItems, toStandardLines } from '../services/effortItems';
+import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
+import type { MasterCode, Note } from '../types';
 import { queryClient } from './client';
 
 export { queryClient, errorText } from './client';
@@ -24,6 +26,8 @@ export const qk = {
   phaseGates: ['methodology', 'gates'] as const,
   checklistTopics: ['checklist-topics'] as const,
   notes: ['system-notes'] as const,
+  masterCodes: ['master-codes'] as const,
+  effortLines: ['effort-lines'] as const,
 };
 
 // ── Shared reference data ─────────────────────────────────────
@@ -107,3 +111,49 @@ export function useNoteMutations() {
     remove: remove.mutateAsync,
   };
 }
+
+// ── Lookup codes (Settings › lookup lists) ────────────────────
+// Read on almost every screen and changed only in Settings, whose saves patch the cache: never stale.
+const NO_CODES: MasterCode[] = [];
+const loadMasterCodes = async () => (await masterCodeApi.getAll()).data;
+export const prefetchMasterCodes = () => queryClient.prefetchQuery({ queryKey: qk.masterCodes, queryFn: loadMasterCodes, staleTime: Infinity });
+export const useMasterCodes = () => useQuery({ queryKey: qk.masterCodes, queryFn: loadMasterCodes, staleTime: Infinity }).data ?? NO_CODES;
+export function useMasterCodeMutations() {
+  const patch = (fn: (list: MasterCode[]) => MasterCode[]) => queryClient.setQueryData<MasterCode[]>(qk.masterCodes, (list) => fn(list ?? []));
+  const create = useMutation({
+    mutationFn: async (code: Partial<MasterCode>) => (await masterCodeApi.create(code)).data,
+    onSuccess: (code) => patch((list) => [...list, code]),
+  });
+  const update = useMutation({
+    mutationFn: async ({ id, code }: { id: string; code: Partial<MasterCode> }) => (await masterCodeApi.update(id, code)).data,
+    onSuccess: (code) => patch((list) => list.map((item) => (item.id === code.id ? code : item))),
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => { await masterCodeApi.remove(id); return id; },
+    onSuccess: (id) => patch((list) => list.filter((item) => item.id !== id)),
+  });
+  return {
+    create: create.mutateAsync,
+    update: (id: string, code: Partial<MasterCode>) => update.mutateAsync({ id, code }),
+    remove: remove.mutateAsync,
+  };
+}
+
+// ── Effort items (Budget Control lines, Settings › Effort Items) ──
+// Also handed to utils/budgetControl (setStandardLines), which reports read without hooks.
+const loadEffortLines = async (): Promise<StandardLine[]> => {
+  try {
+    const lines = toStandardLines(await loadEffortItems());
+    const use = lines.length ? lines : DEFAULT_STANDARD_LINES;
+    setStandardLines(use);
+    return use;
+  } catch {
+    // Table not created yet (migration pending) or offline: keep the built-in lines.
+    setStandardLines(DEFAULT_STANDARD_LINES);
+    return DEFAULT_STANDARD_LINES;
+  }
+};
+export const prefetchEffortLines = () => queryClient.prefetchQuery({ queryKey: qk.effortLines, queryFn: loadEffortLines, staleTime: Infinity });
+/** Reload after Settings › Effort Items changes, so the Effort tab and reports pick it up. */
+export const reloadEffortLines = () => queryClient.fetchQuery({ queryKey: qk.effortLines, queryFn: loadEffortLines, staleTime: 0 });
+export const useEffortLines = () => useQuery({ queryKey: qk.effortLines, queryFn: loadEffortLines, staleTime: Infinity }).data ?? DEFAULT_STANDARD_LINES;

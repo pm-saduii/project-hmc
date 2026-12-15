@@ -2,7 +2,6 @@ import React from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Bell, Building2, FolderKanban, LayoutTemplate, ListChecks, Workflow } from 'lucide-react';
 import { C } from '../../../components/Common';
-import { useStore } from '../../../store';
 import type { ProjectChecklistTopic } from '../../../utils/projectChecklist';
 import { SETTINGS_GROUPS, findSection } from './sections';
 import LookupListPage from './LookupListPage';
@@ -13,7 +12,7 @@ import EffortItemsPage from './EffortItemsPage';
 import TeamsPage from './TeamsPage';
 import GoLiveTopicsPage from './GoLiveTopicsPage';
 import TaskTemplateModal from '../../../components/Setup/TaskTemplateModal';
-import { fetchChecklistTopics } from '../../../queries';
+import { fetchChecklistTopics, useEffortLines, useMasterCodes } from '../../../queries';
 
 const noop = () => undefined;
 /** Icon of each settings group (main heading). */
@@ -26,8 +25,8 @@ const GROUP_ICON: Record<string, React.ReactNode> = {
 export default function SettingsLayout() {
   const path = useParams()['*'] || '';
   const section = findSection(path);
-  const masterCodes = useStore((s) => s.masterCodes);
-  const effortLines = useStore((s) => s.effortLines);
+  const masterCodes = useMasterCodes();
+  const effortLines = useEffortLines();
   const [topics, setTopics] = React.useState<ProjectChecklistTopic[] | null>(null);
   const navigate = useNavigate();
   const [narrow, setNarrow] = React.useState(() => typeof window !== 'undefined' && window.innerWidth < 900);

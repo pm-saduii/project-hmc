@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
+import { useMasterCodes, useEffortLines } from '../../queries';
 import { efforts as effortsData, tasks as tasksData } from '../../queries/projectData';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
@@ -21,7 +22,9 @@ const NO_TASKS: Task[] = [];
 const PHASE_OPTIONS = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Phase 5'];
 
 export default function EffortTab({ projectId, extraActions }: Props) {
-  const { effortLines, masterCodes, activeProject } = useStore();
+  const { activeProject } = useStore();
+  const effortLines = useEffortLines();
+  const masterCodes = useMasterCodes();
   const tasks = tasksData.useList(projectId).data ?? NO_TASKS;
   const projectEfforts = effortsData.useList(projectId).data ?? NO_EFFORTS;
   const { create: createEffort, update: updateEffort, remove: deleteEffort } = effortsData.useMutations(projectId);

@@ -32,7 +32,7 @@ function getTodayDeletePassword(): string {
  *  - mode "projects"  (route /projects): status cards (click to filter) + the project list
  */
 export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' | 'projects' }) {
-  const { projects, deleteProject, masterCodes } = useStore();
+  const { projects, deleteProject } = useStore();
   // Progress per project needs every accessible task; milestones feed the reminder toast.
   const tasks = tasksData.useAll().data ?? NO_TASKS;
   const milestones = msData.useAll().data ?? NO_MILESTONES;

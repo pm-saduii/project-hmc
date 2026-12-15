@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, Plus, Printer, RefreshCw, Trash2, UserCheck } from 'lucide-react';
 import { Btn, C } from '../Common';
-import { useStore } from '../../store';
+import { useMasterCodes } from '../../queries';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { projectPath } from '../../utils/projectRoutes';
@@ -32,7 +32,7 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
   const canWrite = useRolePermissions().getScreenAccess('checklists') === 'full';
   const members = useProjectMembers(project.id);
   const issues = issuesData.useList(project.id).data ?? NO_ISSUES;
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const [items, setItems] = React.useState<GoLiveItem[] | null>(null);
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState(false);

@@ -12,7 +12,6 @@ import type { Project, ProjectProgressSnapshot, Task } from '../../types';
 
 const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
 const NO_TASKS: Task[] = [];
-import { useStore } from '../../store';
 
 interface Props { project: Project; }
 

@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
 import { notificationsApi, teamsHookProblem } from '../services/notifications';
 import { useQueryClient } from '@tanstack/react-query';
-import { errorText, qk, useNotifyHooks, useNotifyLog, useNotifyPreview } from '../queries';
+import { errorText, qk, useMasterCodes, useNotifyHooks, useNotifyLog, useNotifyPreview } from '../queries';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { useProjectsAccess } from '../services/access';
 
@@ -20,7 +20,7 @@ export default function NotificationsPage() {
   const accessMap = useProjectsAccess();
   const canSend = role === 'admin' || role === 'team_lead' || [...(accessMap?.values() || [])].some((a) => a.canManage);
   const projects = useStore((s) => s.projects);
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const qc = useQueryClient();
   const previewQ = useNotifyPreview();
   const log = useNotifyLog().data ?? [];

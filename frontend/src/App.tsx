@@ -14,6 +14,7 @@ import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
 import { useProjectsAccess } from './services/access';
 import { useIsMutating } from '@tanstack/react-query';
+import { prefetchEffortLines, prefetchMasterCodes } from './queries';
 import { preloadAllPages } from './utils/preloadPages';
 
 const noop = () => undefined;
@@ -57,8 +58,6 @@ export default function App() {
   const { user, loading: authLoading, configured } = useAuth();
   const { theme } = useTheme();
   const fetchProjects = useStore(state => state.fetchProjects);
-  const fetchMasterCodes = useStore(state => state.fetchMasterCodes);
-  const fetchEffortLines = useStore(state => state.fetchEffortLines);
   const activeProject = useStore(state => state.activeProject);
   const projectsLoading = useStore(state => state.projectsLoading);
   const projects = useStore(state => state.projects);
@@ -75,8 +74,8 @@ export default function App() {
     // Use user?.id (not user object) to avoid re-fetching on every token refresh (tab switch).
     // Signed-in users get their projects from AuthContext (after their memberships are linked).
     if (!configured) fetchProjects();
-    if (!configured || user) { fetchMasterCodes(); fetchEffortLines(); }
-  }, [fetchProjects, fetchMasterCodes, fetchEffortLines, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!configured || user) { void prefetchMasterCodes(); void prefetchEffortLines(); }
+  }, [fetchProjects, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Signed in: load every page's code in the background, so a deploy cannot force a full reload on a menu click.
   useEffect(() => { if (user?.id) preloadAllPages(); }, [user?.id]);

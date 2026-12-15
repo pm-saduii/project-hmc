@@ -4,7 +4,7 @@ import { Btn, C } from '../Common';
 import { fmtDate, fmtMoney } from '../../utils';
 import { periodLabel, shiftPeriod, type MonthlyReportData } from '../../utils/monthlyReport';
 import type { MonthlyReport, Project, ReportStatus } from '../../types';
-import { useStore } from '../../store';
+import { useMasterCodes } from '../../queries';
 import { MethodologyStages, PhaseTimeline, ProgressOverview } from './ReportSections';
 import { splitSummary } from '../../utils/externalStatus';
 import { HEALTH_LOOK } from '../../utils/projectHealth';
@@ -82,7 +82,7 @@ interface Props {
 
 /** What the customer bought: software, type, modules, services, companies and employees (Project Settings › Purchase). */
 function ScopeStrip({ project }: { project: Project }) {
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const labelOf = (type: string, v: string) => masterCodes.find((c) => c.codeType === type && c.codeValue === v)?.label || v;
   const pu = project.purchase || {};
   const modules = pu.modules || [];

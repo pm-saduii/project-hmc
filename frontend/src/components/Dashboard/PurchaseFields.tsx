@@ -3,7 +3,7 @@ import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import { Check } from 'lucide-react';
 import { C } from '../Common';
-import { useStore } from '../../store';
+import { useMasterCodes } from '../../queries';
 import type { Project, ProjectPurchase } from '../../types';
 
 const F = 'Poppins, sans-serif';
@@ -55,7 +55,7 @@ export default function PurchaseFields({ software, onSoftware, projectType, onPr
   projectType: string; onProjectType: (v: string) => void;
   value: ProjectPurchase; onChange: (v: ProjectPurchase) => void; disabled?: boolean;
 }) {
-  const masterCodes = useStore((s) => s.masterCodes);
+  const masterCodes = useMasterCodes();
   const opts = (type: string) => masterCodes.filter((c) => c.codeType === type && c.active).sort((a, b) => a.sortOrder - b.sortOrder).map((c) => ({ value: c.codeValue, label: c.label }));
   const set = <K extends keyof ProjectPurchase>(k: K, v: ProjectPurchase[K]) => onChange({ ...value, [k]: v });
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v) || 0)));

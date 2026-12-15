@@ -2,7 +2,7 @@ import React from 'react';
 import { format, parseISO } from 'date-fns';
 import { Btn, C } from '../Common';
 import { standardGroups, standardLineOf } from '../../utils/budgetControl';
-import { useStore } from '../../store';
+import { useEffortLines } from '../../queries';
 import type { Effort } from '../../types';
 
 const F = 'Poppins, sans-serif';
@@ -37,7 +37,7 @@ interface Props {
 
 /** Effort in the layout of the Budget Control report: template lines by group × months, with totals. */
 export default function BudgetLinesSection({ lines, months, currentMonth, canEdit, missingCount, adding, onAddMissing, onBudget, onMonthly }: Props) {
-  const effortLines = useStore((s) => s.effortLines);
+  const effortLines = useEffortLines();
   const groups = standardGroups(effortLines);
   const byCode = (code: string) => lines.filter((e) => standardLineOf(e.module, effortLines)?.code === code);
   const used = (e: Effort) => Object.values(e.monthly || {}).reduce((a, v) => a + (Number(v) || 0), 0);
