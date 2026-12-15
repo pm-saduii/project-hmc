@@ -119,7 +119,7 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
       )}
 
       {data === null ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : !loadError && (
-        <section style={{ ...panel, overflow: 'hidden' }}>
+        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
           {groups.length === 0 && <div style={{ padding: 14, fontSize: 13, color: C.text3 }}>No main headings yet.</div>}
           {groups.map((g) => {
             const list = itemsOf(g.id);

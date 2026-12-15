@@ -160,7 +160,7 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
   );
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', background: C.bg }}>
+    <div style={{ height: '100%', overflow: 'auto' }}>
       {mode === 'dashboard' ? (
         <PortfolioDashboard isMobile={isMobile} />
       ) : permissions.canViewPortfolioOverview ? (

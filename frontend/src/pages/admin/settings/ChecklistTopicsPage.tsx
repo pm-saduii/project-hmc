@@ -123,7 +123,7 @@ export default function ChecklistTopicsPage({ section, topics, onChanged }: {
       <div style={{ display: 'flex' }}><SearchBox value={search} onChange={setSearch} placeholder="Search topics" /></div>
 
       {topics === null ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : (
-        <section style={{ ...panel, overflow: 'hidden' }}>
+        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
           {groups.map((g) => {
             const list = inGroup(g.key).filter((t) => !q || t.title.toLowerCase().includes(q));
             if (q && !list.length) return null;

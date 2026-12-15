@@ -106,7 +106,7 @@ export default function UsersPage() {
         {!isLead && ROLE_ORDER.map((r) => chip(r, ROLE_INFO[r].label, counts[r]))}
       </div>
 
-      <section style={{ ...panel, overflow: 'hidden' }}>
+      <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, alignItems: 'center' }}>
           <SearchBox value={search} onChange={setSearch} placeholder="Search name or email" />
           <label style={{ fontSize: 13, color: C.text2, display: 'flex', alignItems: 'center', gap: 6 }}>Status

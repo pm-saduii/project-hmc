@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Calendar } from 'lucide-react';
+import { motion } from 'motion/react';
+import { LiquidPill } from '../../theme/Motion';
 import { avatarColor, getInitials, dmyToIso, isoToDmy } from '../../utils';
 
 export const C = {
@@ -23,16 +25,21 @@ export const C = {
  */
 export const FONT_SIZE = { caption: 11, body: 13, section: 16, title: 20, stat: 24 } as const;
 
+/** Card (KMS Theme): frosted glass in light mode; lifts toward the pointer when clickable. A coloured `style.background` keeps its colour. */
 export const Card: React.FC<{
   children: React.ReactNode; style?: React.CSSProperties;
   onClick?: () => void; onMouseEnter?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onMouseLeave?: (e: React.MouseEvent<HTMLDivElement>) => void;
-}> = ({ children, style, onClick, onMouseEnter, onMouseLeave }) => (
-  <div onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}
-    style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, ...style }}>
-    {children}
-  </div>
-);
+}> = ({ children, style, onClick, onMouseEnter, onMouseLeave }) => {
+  const tinted = style?.background != null && !['#fff', '#FFF', '#ffffff', '#FFFFFF', C.white].includes(String(style.background));
+  return (
+    <div data-card="" data-tint={tinted ? '' : undefined} className={onClick ? 'lift' : undefined}
+      onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}
+      style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, ...style }}>
+      {children}
+    </div>
+  );
+};
 
 type BtnVariant = 'primary' | 'outline' | 'ghost' | 'danger';
 export const Btn: React.FC<{
@@ -40,8 +47,8 @@ export const Btn: React.FC<{
   small?: boolean; disabled?: boolean; style?: React.CSSProperties; title?: string; className?: string;
 }> = ({ children, onClick, variant = 'primary', small = false, disabled = false, style, title, className }) => {
   const base: React.CSSProperties = {
-    fontFamily: 'Poppins, sans-serif', fontWeight: 600, borderRadius: 8,
-    cursor: disabled ? 'not-allowed' : 'pointer', transition: 'all 0.15s',
+    fontFamily: 'Poppins, sans-serif', fontWeight: 600, borderRadius: 999,
+    cursor: disabled ? 'not-allowed' : 'pointer',
     display: 'inline-flex', alignItems: 'center', gap: 6, opacity: disabled ? 0.55 : 1,
     padding: small ? '6px 14px' : '9px 18px', fontSize: 13,
   };
@@ -52,9 +59,8 @@ export const Btn: React.FC<{
     danger:  { background: C.redBg, color: C.red, border: `1px solid #FECACA` },
   };
   return (
-    <button disabled={disabled} onClick={onClick} title={title} className={className} style={{ ...base, ...v[variant], ...style }}
-      onMouseEnter={e => { if (!disabled) { e.currentTarget.style.opacity = '0.85'; e.currentTarget.style.transform = 'translateY(-1px)'; } }}
-      onMouseLeave={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.transform = 'translateY(0)'; }}>
+    // KMS Theme: pill shape, squish on press with a spring back, ripple from the pointer
+    <button data-ripple="" disabled={disabled} onClick={onClick} title={title} className={['press', className].filter(Boolean).join(' ')} style={{ ...base, ...v[variant], ...style }}>
       {children}
     </button>
   );
@@ -190,13 +196,15 @@ export const Avatar: React.FC<{ name: string; size?: number }> = ({ name, size =
 
 export const ProgressBar: React.FC<{ value: number; color?: string; height?: number }> = ({ value, color = C.primary, height = 6 }) => (
   <div style={{ width: '100%', height, background: C.bg2, borderRadius: height / 2, overflow: 'hidden' }}>
-    <div style={{ width: `${Math.min(100, Math.max(0, value))}%`, height: '100%', background: color, borderRadius: height / 2, transition: 'width 0.4s' }} />
+    {/* shows its value straight away; glides only when the value changes */}
+    <motion.div style={{ height: '100%', background: color, borderRadius: height / 2 }} initial={false}
+      animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ type: 'spring', stiffness: 90, damping: 20 }} />
   </div>
 );
 
 export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; width?: number; height?: number | string; contentStyle?: React.CSSProperties; closeOnBackdrop?: boolean; inline?: boolean }> = ({ title, onClose, children, width = 540, height, contentStyle, closeOnBackdrop = true, inline = false }) => inline ? (
   // Page mode: the same content rendered as a section of a routed page (no backdrop, no close button).
-  <section style={{ display: 'flex', flexDirection: 'column', background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, height, minHeight: 0, fontFamily: 'Poppins, sans-serif' }}>
+  <section data-card="" style={{ display: 'flex', flexDirection: 'column', background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, height, minHeight: 0, fontFamily: 'Poppins, sans-serif' }}>
     <div style={{ padding: '14px 20px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
       <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{title}</span>
     </div>
@@ -204,14 +212,17 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
   </section>
 ) : (
   <div style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <div style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(4px)' }} onClick={closeOnBackdrop ? onClose : undefined} />
-    <div style={{ position: 'relative', display: height ? 'flex' : undefined, flexDirection: height ? 'column' : undefined, background: C.white, borderRadius: 16, width, height, maxWidth: 'calc(100vw - 32px)', maxHeight: '92vh', overflowY: height ? 'hidden' : 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.18)', fontFamily: 'Poppins, sans-serif' }}>
+    {/* KMS Theme: the backdrop fades in, the dialog pops up with a small overshoot */}
+    <motion.div className="glass-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
+      style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(4px)' }} onClick={closeOnBackdrop ? onClose : undefined} />
+    <motion.div className="glass-pop" initial={{ opacity: 0, y: 20, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.34, 1.3, 0.64, 1] }}
+      style={{ position: 'relative', display: height ? 'flex' : undefined, flexDirection: height ? 'column' : undefined, background: C.white, borderRadius: 16, width, height, maxWidth: 'calc(100vw - 32px)', maxHeight: '92vh', overflowY: height ? 'hidden' : 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.18)', fontFamily: 'Poppins, sans-serif' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 24px', borderBottom: `1px solid ${C.border}`, position: 'sticky', top: 0, background: C.white, zIndex: 1, flexShrink: 0 }}>
         <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{title}</span>
         <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: C.text3 }}>✕</button>
       </div>
       <div style={{ padding: 24, ...(height ? { flex: '1 1 auto', minHeight: 0, overflowY: 'auto' as const } : {}), ...contentStyle }}>{children}</div>
-    </div>
+    </motion.div>
   </div>
 );
 
@@ -229,6 +240,7 @@ export const Tabs: React.FC<{
   active: string; onChange: (id: string) => void;
 }> = ({ tabs, active, onChange }) => {
   const [isMobile, setIsMobile] = useState(false);
+  const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => setIsMobile(window.innerWidth < 768);
@@ -258,10 +270,12 @@ export const Tabs: React.FC<{
   }
 
   return (
-    <div style={{ display: 'flex', borderBottom: `1px solid ${C.border}`, overflowX: 'auto' }}>
+    // KMS Theme: the underline stretches like liquid from the old tab to the new one
+    <div ref={track} style={{ position: 'relative', display: 'flex', borderBottom: `1px solid ${C.border}`, overflowX: 'auto' }}>
+      <LiquidPill track={track} active={active} style={{ top: 'auto', bottom: 0, height: 2, borderRadius: 2, background: C.primary }} />
       {tabs.map(t => (
-        <button key={t.id} onClick={() => onChange(t.id)}
-          style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, fontWeight: active === t.id ? 600 : 500, padding: '10px 8px', border: 'none', background: 'none', cursor: 'pointer', color: active === t.id ? C.primary : C.text2, borderBottom: active === t.id ? `2px solid ${C.primary}` : '2px solid transparent', marginBottom: -1, transition: 'all 0.15s', display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
+        <button key={t.id} data-pill-key={t.id} className="press" onClick={() => onChange(t.id)}
+          style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, fontWeight: active === t.id ? 600 : 500, padding: '10px 8px', border: 'none', background: 'none', cursor: 'pointer', color: active === t.id ? C.primary : C.text2, borderBottom: '2px solid transparent', marginBottom: -1, display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
           {t.icon && <span>{t.icon}</span>}
           {t.label}
           {t.count != null && (

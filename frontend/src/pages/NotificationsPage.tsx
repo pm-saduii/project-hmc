@@ -75,10 +75,10 @@ export default function NotificationsPage() {
         {tabBtn('queue', `Today${date ? ` · ${date.split('-').reverse().join('/')}` : ''}`)}{tabBtn('history', 'History')}{canSend && tabBtn('teams', 'Teams channels')}
       </div>
 
-      {error && <div style={{ ...panel, padding: 16, fontSize: 13, color: C.red }}>{migrationMissing ? 'Notifications are not set up yet: run the migration 2026-11-29-notifications.sql.' : error}</div>}
+      {error && <div data-card="" style={{ ...panel, padding: 16, fontSize: 13, color: C.red }}>{migrationMissing ? 'Notifications are not set up yet: run the migration 2026-11-29-notifications.sql.' : error}</div>}
 
       {tab === 'queue' && (
-        <section style={{ ...panel, overflow: 'hidden' }}>
+        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
           {queue === null ? <div style={{ padding: 16, fontSize: 13, color: C.text2 }}>Working out today's notifications…</div>
             : queue.length === 0 ? <div style={{ padding: 16, fontSize: 13, color: C.text2 }}>Nothing to send today.</div> : (
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -117,7 +117,7 @@ export default function NotificationsPage() {
       )}
 
       {tab === 'history' && (
-        <section style={{ ...panel, overflowX: 'auto' }}>
+        <section data-card="" style={{ ...panel, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}>
             <thead><tr><th style={th}>When</th><th style={th}>Rule</th><th style={th}>Channel</th><th style={th}>To</th><th style={th}>Project</th><th style={th}>Status</th></tr></thead>
             <tbody>
@@ -140,7 +140,7 @@ export default function NotificationsPage() {
       )}
 
       {tab === 'teams' && (
-        <section style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section data-card="" style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, color: C.text2, lineHeight: 1.6 }}>
             In the Teams channel: <strong>⋯ › Workflows › "Post to a channel when a webhook request is received"</strong>, copy the link it gives and paste it here.
             Projects without a link use the default channel set by an admin in Settings › Notifications.

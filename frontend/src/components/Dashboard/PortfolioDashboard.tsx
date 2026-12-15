@@ -218,7 +218,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   );
 
   const myWorkCard = showTasks && role !== 'client' && (
-    <section style={card} aria-label="My work">
+    <section data-card="" style={card} aria-label="My work">
       {sectionTitle('My work', <Link to="/my-tasks" style={{ fontSize: 13, color: C.primary, fontWeight: 600, textDecoration: 'none' }}>All my tasks →</Link>)}
       <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
         <div style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: myOverdue.length ? C.redBg : C.bg }}>
@@ -253,7 +253,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   );
 
   const attentionCard = (
-    <section style={card} aria-label="Needs attention">
+    <section data-card="" style={card} aria-label="Needs attention">
       {sectionTitle('Needs attention', <span style={{ fontSize: 11, color: C.text3 }}>{attention.length} project{attention.length === 1 ? '' : 's'}</span>)}
       {attention.length === 0 ? empty('All projects are on track. Nothing overdue.') : (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -300,7 +300,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
 
   const chartRows = [...activeRows].sort((a, b) => compareProjectCode(a.project, b.project));
   const healthCard = (
-    <section style={card} aria-label="Portfolio health">
+    <section data-card="" style={card} aria-label="Portfolio health">
       {sectionTitle('Portfolio health', (
         <span style={{ display: 'flex', gap: 12, fontSize: 11, color: C.text2 }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 10, height: 6, borderRadius: 3, background: C.primary }} />Actual</span>
@@ -341,7 +341,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
     Tasks: { color: C.text2, bg: C.bg2 },
   };
   const upcomingCard = (
-    <section style={{ ...card, display: 'flex', flexDirection: 'column' }} aria-label="Next 14 days">
+    <section data-card="" style={{ ...card, display: 'flex', flexDirection: 'column' }} aria-label="Next 14 days">
       {sectionTitle('Next 14 days', <CalendarClock size={16} color={C.text3} aria-hidden="true" />)}
       {upcomingDays.size === 0 ? empty('Nothing due in the next 14 days.') : (
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, maxHeight: 420, overflowY: 'auto' }}>
@@ -375,7 +375,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   );
 
   const billingCard = canSeeBilling && (
-    <section style={card} aria-label="Billing">
+    <section data-card="" style={card} aria-label="Billing">
       {sectionTitle('Billing')}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginBottom: 16 }}>
         {[
@@ -452,7 +452,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
       </div>
       {billingCard && <div style={{ marginBottom: 16 }}>{billingCard}</div>}
       {!projects.length && (
-        <div style={{ ...card, textAlign: 'center', color: C.text2, fontSize: 13 }}>
+        <div data-card="" style={{ ...card, textAlign: 'center', color: C.text2, fontSize: 13 }}>
           <ListChecks size={20} style={{ marginBottom: 6 }} /><br />No projects yet. <Link to="/projects" style={{ color: C.primary }}>Go to Projects</Link>
         </div>
       )}

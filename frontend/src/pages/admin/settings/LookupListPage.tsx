@@ -125,7 +125,7 @@ export default function LookupListPage({ section }: { section: LookupSection & {
       <AdminHeader eyebrow={`Settings › ${section.group}`} title={section.label} description={section.description}
         actions={<Btn onClick={() => setEditing({ active: true, textColor: '#0F172A', bgColor: '#E8F1F8' })}><Plus size={14} style={{ marginRight: 6 }} />Add {section.noun}</Btn>} />
 
-      <section style={{ ...panel, overflow: 'hidden' }}>
+      <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, alignItems: 'center', flexWrap: 'wrap' }}>
           <SearchBox value={search} onChange={setSearch} placeholder="Search" />
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2 }}>

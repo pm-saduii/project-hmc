@@ -190,7 +190,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
     <div className="one-page-print" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F, color: C.text }}>
       <style>{PRINT_CSS}</style>
       {/* Header */}
-      <section style={{ ...card, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+      <section data-card="" style={{ ...card, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
         <div style={{ flex: '1 1 360px', minWidth: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: C.text2 }}>MONTHLY EXECUTIVE REPORT · INTERNAL · {periodLabel(data.period).toUpperCase()}</div>
           <h1 style={{ margin: '4px 0 2px', fontSize: 20, fontWeight: 800 }}>{projectTitle} · {data.project.name}</h1>
@@ -215,7 +215,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
       {/* KPIs */}
       <section aria-label="Key numbers" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
         {kpis.map((k) => (
-          <div key={k.label} style={{ ...card, padding: '14px 16px', borderTop: `3px solid ${k.color}` }}>
+          <div data-card="" data-tint="" key={k.label} style={{ ...card, padding: '14px 16px', borderTop: `3px solid ${k.color}` }}>
             <div style={{ fontSize: 11, fontWeight: 600, color: C.text2 }}>{k.label}</div>
             <div style={{ fontSize: 24, fontWeight: 800, margin: '2px 0' }}>{k.value}</div>
             <div style={{ fontSize: 11, fontWeight: 600, color: k.deltaFg }}>{k.delta}</div>
@@ -226,7 +226,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
 
       {/* Summary + status + decisions */}
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-        <div style={card}>
+        <div data-card="" style={card}>
           <h3 style={{ ...h3, marginBottom: 10 }}>Executive summary</h3>
           {summaryParts.execSummary || summaryParts.summaryPoints.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -256,7 +256,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
             <div style={{ fontSize: 13, color: C.text3 }}>{canEdit ? `No summary yet. Use "Edit summary": it opens with an auto draft from this month's numbers.` : 'No summary for this month yet.'}</div>
           )}
         </div>
-        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div data-card="" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
             <h3 style={{ ...h3, marginBottom: 10 }}>Status by area</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
@@ -285,7 +285,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
 
       {/* Timeline */}
       {data.phasePlan ? <PhaseTimeline plan={data.phasePlan} asOf={data.asOf} published={published} /> : (
-      <section style={card}>
+      <section data-card="" style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <h3 style={h3}>Timeline</h3>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11, color: C.text2 }}>
@@ -348,7 +348,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
 
       {/* Progress by methodology stage (falls back to the old phase summary) */}
       {data.stages && data.stages.length > 0 ? <MethodologyStages stages={data.stages} asOf={data.asOf} startDate={data.project.startDate} /> : (
-      <section style={card}>
+      <section data-card="" style={card}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
           <h3 style={h3}>Completed since project start</h3>
           <span style={sub}>{shortDate(data.project.startDate)} – {shortDate(data.asOf)}</span>
@@ -394,7 +394,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
 
       {/* Done / next / issues */}
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
-        <div style={card}>
+        <div data-card="" style={card}>
           <h3 style={h3}>Done this month</h3>
           <div style={{ ...sub, margin: '2px 0 10px' }}>Tasks finished in {monthName} · {data.doneThisMonth.count}</div>
           {data.doneThisMonth.items.length ? data.doneThisMonth.items.map((t, i) => (
@@ -402,7 +402,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
           )) : <div style={{ fontSize: 13, color: C.text3 }}>No tasks finished this month.</div>}
           {data.doneThisMonth.count > data.doneThisMonth.items.length && <div style={{ ...sub, marginTop: 6 }}>+{data.doneThisMonth.count - data.doneThisMonth.items.length} more</div>}
         </div>
-        <div style={card}>
+        <div data-card="" style={card}>
           <h3 style={h3}>Plan for next month</h3>
           <div style={{ ...sub, margin: '2px 0 10px' }}>Tasks due in {nextName} · {data.nextMonth.count}</div>
           {data.nextMonth.items.length ? data.nextMonth.items.map((t, i) => (
@@ -410,7 +410,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
           )) : <div style={{ fontSize: 13, color: C.text3 }}>No tasks due next month.</div>}
           {data.nextMonth.count > data.nextMonth.items.length && <div style={{ ...sub, marginTop: 6 }}>+{data.nextMonth.count - data.nextMonth.items.length} more</div>}
         </div>
-        <div style={card}>
+        <div data-card="" style={card}>
           <h3 style={h3}>Top issues &amp; risks</h3>
           <div style={{ ...sub, margin: '2px 0 10px' }}>Open · {issues.open} issues · {issues.risksOpen} risks</div>
           {data.topIssues.length ? data.topIssues.map((it, i) => {
@@ -431,7 +431,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
 
       {/* Billing + CR */}
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-        <div style={{ ...card, overflowX: 'auto' }}>
+        <div data-card="" style={{ ...card, overflowX: 'auto' }}>
           <h3 style={{ ...h3, marginBottom: 10 }}>Milestones &amp; billing</h3>
           {data.billing.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No milestones.</div> : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 420 }}>
@@ -462,7 +462,7 @@ export default function MonthlyReportView({ data, record, showAmounts, canEdit, 
             </table>
           )}
         </div>
-        <div style={card}>
+        <div data-card="" style={card}>
           <h3 style={{ ...h3, marginBottom: 10 }}>Change requests this month</h3>
           {cr.inMonth.length ? cr.inMonth.map((c, i) => (
             <div key={i} style={row}>

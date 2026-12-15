@@ -102,9 +102,9 @@ export default function CommandPalette({ open, onClose, pages }: { open: boolean
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Search" style={{ position: 'fixed', inset: 0, zIndex: 500, fontFamily: F }} onKeyDown={onKeyDown}>
-      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
-      <div style={{
-        position: 'absolute', top: '12vh', left: '50%', transform: 'translateX(-50%)', width: 'min(600px, calc(100vw - 32px))',
+      <div className="glass-overlay animate-fade-in" onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
+      <div className="glass-pop animate-pop-in" style={{
+        position: 'absolute', top: '12vh', left: 0, right: 0, marginLeft: 'auto', marginRight: 'auto', width: 'min(600px, calc(100vw - 32px))',
         background: C.white, borderRadius: 14, boxShadow: '0 20px 50px rgba(0,0,0,0.25)', overflow: 'hidden', border: `1px solid ${C.border}`,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', borderBottom: `1px solid ${C.border}` }}>

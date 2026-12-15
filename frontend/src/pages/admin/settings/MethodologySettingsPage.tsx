@@ -49,7 +49,7 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
   }, []);
   React.useEffect(() => { void load(); }, [load]);
 
-  if (error) return <div style={{ ...panel, padding: 18, color: C.red, fontSize: 13 }}>{/relation|schema cache/i.test(error) ? 'Run the migration 2026-11-27-methodology-and-budget-control.sql first.' : error}</div>;
+  if (error) return <div data-card="" style={{ ...panel, padding: 18, color: C.red, fontSize: 13 }}>{/relation|schema cache/i.test(error) ? 'Run the migration 2026-11-27-methodology-and-budget-control.sql first.' : error}</div>;
   if (!method) return <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div>;
   const phases = [...method.phases].sort((a, b) => a.sortOrder - b.sortOrder);
   const phaseName = (id: string) => phases.find((p) => p.id === id)?.name || id;
@@ -104,7 +104,7 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
         {phases.map((p, pi) => {
           const list = stepsOf(p.id);
           return (
-            <section key={p.id} style={{ ...panel, overflow: 'hidden', opacity: p.active ? 1 : 0.6 }}>
+            <section data-card="" key={p.id} style={{ ...panel, overflow: 'hidden', opacity: p.active ? 1 : 0.6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: `1px solid ${C.border}`, background: '#F8FAFC' }}>
                 <PhaseIconBadge phase={p} index={pi} size={28} />
                 <span style={{ fontSize: 13, fontWeight: 700, color: C.text, flex: 1 }}>{String(pi + 1).padStart(2, '0')} · {p.name}</span>
@@ -173,7 +173,7 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
       <>
         <AdminHeader eyebrow={eyebrow} title="Phases & Gates" description="The phases of the implementation methodology, their icon and colour on the board, and the gate each must pass. Leave the gate empty for a phase without one (e.g. Hypercare)."
           actions={<Btn onClick={() => setPhase({ isNew: true, id: '', name: '', description: '', gate: '', sortOrder: Math.max(0, ...phases.map((p) => p.sortOrder)) + 10, active: true, icon: 'flag', color: '' })}><Plus size={14} style={{ marginRight: 6 }} />Add phase</Btn>} />
-        <section style={{ ...panel, overflow: 'hidden' }}>
+        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr><th style={{ ...th, width: 70 }}>Order</th><th style={th}>Phase</th><th style={th}>Gate</th><th style={{ ...th, width: 150 }}>Contents</th><th style={{ ...th, width: 70 }}><span style={{ position: 'absolute', left: -9999 }}>Actions</span></th></tr></thead>
             <tbody>
@@ -278,7 +278,7 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
       {phases.map((p, pi) => {
         const group = list.filter((y) => y.phaseId === p.id);
         return (
-          <section key={p.id} style={{ ...panel, overflow: 'hidden', opacity: p.active ? 1 : 0.6 }}>
+          <section data-card="" key={p.id} style={{ ...panel, overflow: 'hidden', opacity: p.active ? 1 : 0.6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: `1px solid ${C.border}`, background: '#F8FAFC' }}>
               <PhaseIconBadge phase={p} index={pi} size={28} />
               <span style={{ fontSize: 13, fontWeight: 700, color: C.text, flex: 1 }}>{String(pi + 1).padStart(2, '0')} · {p.name}</span>

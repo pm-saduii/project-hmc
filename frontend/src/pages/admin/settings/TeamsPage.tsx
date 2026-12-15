@@ -55,7 +55,7 @@ export default function TeamsPage({ eyebrow, description }: { eyebrow: string; d
           const nProjects = projects.filter((p) => p.teamId === t.id).length;
           const free = users.filter((u) => !leadTeamOf.has(u.id));
           return (
-            <section key={t.id} style={{ ...panel, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <section data-card="" key={t.id} style={{ ...panel, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <input defaultValue={t.name} aria-label={`${t.code} name`} style={{ ...input, fontWeight: 700, fontSize: 15 }}
                   onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.name) void run(() => teamsApi.saveTeam({ ...t, name: v }), 'Team renamed'); }} />

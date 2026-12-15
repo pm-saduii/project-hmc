@@ -65,7 +65,7 @@ export default function OnePageOverview({ projects, onOpen }: { projects: Projec
         <div style={{ fontSize: 13, color: C.text2 }}>{projects.length} running projects · click a project to open its One Page</div>
       </div>
 
-      <section style={card} aria-label="Projects by methodology phase">
+      <section data-card="" style={card} aria-label="Projects by methodology phase">
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
           <h2 style={h2}><LayoutGrid size={16} color={C.text3} />Projects by methodology phase</h2>
           <span style={{ fontSize: 11, color: C.text3 }}>Phase = first phase whose gate is not passed yet</span>
@@ -75,7 +75,7 @@ export default function OnePageOverview({ projects, onOpen }: { projects: Projec
         )}
       </section>
 
-      <section style={card} aria-label="Overall plan">
+      <section data-card="" style={card} aria-label="Overall plan">
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
           <h2 style={h2}><CalendarRange size={16} color={C.text3} />Overall plan</h2>
           <span style={{ fontSize: 11, color: C.text3 }}>Project start → end date · fill = progress · line = today</span>

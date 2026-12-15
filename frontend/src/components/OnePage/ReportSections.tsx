@@ -20,7 +20,7 @@ const legendDot = (color: string, label: string, w = 14) => (
 /* ── Overall Project Timeline (as in the External report) ─────────────── */
 export function PhaseTimeline({ plan, asOf, published }: { plan: NonNullable<MonthlyReportData['phasePlan']>; asOf: string; published: boolean }) {
   const phases = plan.phases.filter((p) => toDate(p.start) && toDate(p.end));
-  if (!phases.length) return <section style={card}><h3 style={h3}>Overall Project Timeline</h3><div style={{ fontSize: 13, color: C.text3, marginTop: 8 }}>No plan dates yet.</div></section>;
+  if (!phases.length) return <section data-card="" style={card}><h3 style={h3}>Overall Project Timeline</h3><div style={{ fontSize: 13, color: C.text3, marginTop: 8 }}>No plan dates yet.</div></section>;
   const first = startOfMonth(new Date(Math.min(...phases.map((p) => toDate(p.start)!.getTime()))));
   const last = new Date(Math.max(...phases.map((p) => toDate(p.end)!.getTime())));
   const months: Date[] = [];
@@ -32,7 +32,7 @@ export function PhaseTimeline({ plan, asOf, published }: { plan: NonNullable<Mon
   const todayX = today && today >= first && today <= end ? X(today) : null;
   const grid = '300px 56px 110px 1fr';
   return (
-    <section style={card}>
+    <section data-card="" style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
         <h3 style={h3}>Overall Project Timeline</h3>
         <span style={{ fontSize: 11, color: C.text2 }}>Light bar = planned window · solid fill = % completed · yellow line = {published ? 'report date' : 'today'} ({dmy(asOf)})</span>
@@ -136,7 +136,7 @@ export function ProgressOverview({ chart }: { chart: NonNullable<MonthlyReportDa
   const path = (arr: (number | null)[]) => { let d = ''; let on = false; arr.forEach((v, i) => { if (v == null) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; on = true; }); return d; };
   const gapColor = (g: number) => (g < 0 ? '#d64545' : g > 0 ? '#2e9e6b' : C.text2);
   return (
-    <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section data-card="" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <h3 style={h3}>Progress Overview</h3>
         <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11, color: C.text2 }}>
@@ -187,7 +187,7 @@ export function MethodologyStages({ stages, asOf, startDate }: { stages: NonNull
   const days = toDate(startDate) && toDate(asOf) ? differenceInCalendarDays(toDate(asOf)!, toDate(startDate)!) : null;
   const LIM = 12;
   return (
-    <section style={card}>
+    <section data-card="" style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         <h3 style={h3}>Progress by methodology stage</h3>
         <span style={{ fontSize: 11, color: C.text3 }}>Methodology steps of each stage{days != null && days >= 0 ? ` · day ${days + 1} since project start (${dmy(startDate)})` : ''}</span>

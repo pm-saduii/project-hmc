@@ -46,3 +46,106 @@
 @media (prefers-reduced-motion: no-preference) {
   .hmc-ease { transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
+
+/* ═════════════ KMS Theme (motion + glass, same as project-kms) ═════════════ */
+
+/* Sidebar: the light "tab" slides from the old menu item to the new one (motion layoutId) */
+.hmc-pill { position: absolute; inset: 0; z-index: 0; background: var(--hmc-page); border-radius: 999px 0 0 999px; }
+.hmc-pill::before, .hmc-pill::after { content: ""; position: absolute; right: 0; width: 20px; height: 20px; pointer-events: none; }
+.hmc-pill::before { top: -20px; border-bottom-right-radius: 20px; box-shadow: 6px 6px 0 6px var(--hmc-page); }
+.hmc-pill::after { bottom: -20px; border-top-right-radius: 20px; box-shadow: 6px -6px 0 6px var(--hmc-page); }
+.hmc-nav-link { transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Lists that fade in one item after another: add .stagger to the parent */
+.stagger > * { animation: item-in 200ms ease-out both; }
+.stagger > *:nth-child(2) { animation-delay: 30ms; }
+.stagger > *:nth-child(3) { animation-delay: 60ms; }
+.stagger > *:nth-child(4) { animation-delay: 90ms; }
+.stagger > *:nth-child(5) { animation-delay: 120ms; }
+.stagger > *:nth-child(6) { animation-delay: 150ms; }
+.stagger > *:nth-child(7) { animation-delay: 170ms; }
+.stagger > *:nth-child(n+8) { animation-delay: 190ms; }
+@keyframes item-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Clickable cards lift toward the pointer (mouse / trackpad only) */
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -14px rgb(12 76 125 / 0.35) !important; }
+  .press:hover:not(:disabled) { filter: brightness(1.06); }
+}
+
+/* Press: buttons, tabs and menu items squish a little while held, then spring back with a small
+   overshoot; clickable cards sink slightly. Colours ease softly. */
+.press, .lift {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.press:active:not(:disabled) { transform: scale(0.95); transition-duration: 0.1s !important; transition-timing-function: ease-out !important; }
+.lift:active { transform: translateY(-1px) scale(0.985); transition-duration: 0.1s !important; transition-timing-function: ease-out !important; }
+
+/* Sidebar items: only the icon + label squish, so the active tab keeps meeting the page edge */
+.press-child { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: left center; }
+:active > .press-child { transform: scale(0.95); transition-duration: 0.1s; transition-timing-function: ease-out; }
+
+/* Ripple (see installRipple) */
+.ripple-wrap { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+.ripple-dot { position: absolute; border-radius: 9999px; background: currentColor; transform: scale(0); }
+
+/* People who turn motion off in their OS get none (spinners keep working) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-page-in, .animate-pop-in, .animate-sheet-up, .animate-drop-in, .animate-item-in, .animate-drawer-in,
+  .stagger > * { animation: none !important; }
+  * { transition-duration: 0.01ms !important; }
+  .lift:hover, .lift:active, .press:active:not(:disabled), :active > .press-child { transform: none; }
+}
+
+/* ───────── Glass look (html[data-look="glass"], light mode only) ─────────
+   Frosted cards over soft spheres: translucent fill + top-left glint + blur/saturate of what is behind.
+   Screens are drawn with inline styles, so the card rules use !important; [data-tint] opts a card out. */
+html[data-look="glass"] {
+  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0.58) 100%);
+  --glass-glint: linear-gradient(135deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 34%);
+  --glass-edge: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --glass-drop: 0 18px 40px -22px rgb(12 50 90 / 0.35), 0 2px 6px -2px rgb(12 50 90 / 0.08);
+  --frost: 22px;
+}
+.glass-orbs { display: none; }
+html[data-look="glass"] .glass-orbs { display: block; }
+html[data-look="glass"] .glass-orbs .orb-a,
+html[data-look="glass"] .glass-orbs .orb-b,
+html[data-look="glass"] .glass-orbs .orb-d { background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--o) 30%, #fff) 0, var(--o) 48%, color-mix(in srgb, var(--o) 72%, #000) 100%); }
+.glass-orbs .orb-a { --o: #2B8FD6; }
+.glass-orbs .orb-b { --o: #0C4C7D; }
+.glass-orbs .orb-d { --o: #F5B83D; }
+.glass-orbs .orb-c { border: 2.2vmax solid #7DB9E8; background: transparent; opacity: 0.8; }
+.glass-orbs .orb-e { background: radial-gradient(circle at 35% 30%, #fff 0, #BFDDF5 45%, #7DB9E8 100%); opacity: 0.7; }
+
+html[data-look="glass"] [data-card]:not([data-tint]),
+html[data-look="glass"] .glass-pop {
+  background: var(--glass-glint), var(--glass-fill) !important;
+  border-color: rgb(255 255 255 / 0.55) !important;
+  box-shadow: var(--glass-edge), var(--glass-drop) !important;
+  -webkit-backdrop-filter: blur(var(--frost)) saturate(1.6);
+  backdrop-filter: blur(var(--frost)) saturate(1.6);
+}
+html[data-look="glass"] .glass-pop { --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.94) 0%, rgb(255 255 255 / 0.86) 100%); }
+html[data-look="glass"] .glass-overlay { background: rgb(15 23 42 / 0.28) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Modal header bar sits on the frosted dialog */
+html[data-look="glass"] .glass-pop > .glass-pop-head { background: transparent !important; }
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html[data-look="glass"] [data-card]:not([data-tint]), html[data-look="glass"] .glass-pop { background: #fff !important; }
+}
+@media (forced-colors: active) { .glass-orbs { display: none !important; } }
+
+/* Roomier cards: a softer corner */
+[data-card] { border-radius: 1.25rem !important; }
+
+/* Working pages (project workspace, reports, settings): solid white cards, sharp text, no blur */
+html[data-look="glass"] [data-solid] [data-card]:not([data-tint]) {
+  background: #fff !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -18px rgb(12 50 90 / 0.18) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

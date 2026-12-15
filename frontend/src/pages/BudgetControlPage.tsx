@@ -133,9 +133,9 @@ export default function BudgetControlPage() {
       </div>
 
       {noTable ? (
-        <div style={{ ...panel, padding: 18, fontSize: 13, color: C.red }}>Budget Control is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.</div>
+        <div data-card="" style={{ ...panel, padding: 18, fontSize: 13, color: C.red }}>Budget Control is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.</div>
       ) : (
-        <section style={{ ...panel, overflow: 'hidden' }}>
+        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '12px 14px', borderBottom: `1px solid ${C.border}` }}>
             <SearchBox value={search} onChange={setSearch} placeholder="Search project or PM" />
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2, cursor: 'pointer' }}>

@@ -26,6 +26,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     localStorage.setItem('projectms-theme', theme);
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    // KMS Theme: frosted-glass cards over soft spheres in light mode; dark mode keeps solid cards.
+    if (theme === 'light') document.documentElement.dataset.look = 'glass';
+    else delete document.documentElement.dataset.look;
   }, [theme]);
 
   const toggle = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'));

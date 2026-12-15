@@ -267,7 +267,7 @@ function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow
   const td: React.CSSProperties = { padding: '12px 14px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' };
   const today = new Date();
   return (
-    <div style={{ overflowX: 'auto', background: C.white, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 18px rgba(15, 23, 42, 0.05)' }}>
+    <div data-card="" style={{ overflowX: 'auto', background: C.white, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 18px rgba(15, 23, 42, 0.05)' }}>
       <table style={{ width: '100%', minWidth: 1120, borderCollapse: 'separate', borderSpacing: 0, fontFamily: F }}>
         <colgroup>
           <col style={{ width: 210 }} /><col /><col style={{ width: 190 }} /><col style={{ width: 180 }} /><col style={{ width: 230 }} /><col style={{ width: 110 }} /><col style={{ width: 110 }} />

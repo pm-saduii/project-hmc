@@ -28,13 +28,13 @@ export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) 
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }
   };
 
-  if (error) return <div style={{ ...panel, padding: 18, color: C.red, fontSize: 13 }}>{/relation|schema cache/i.test(error) ? 'Run the migration 2026-11-29-notifications.sql first.' : error}</div>;
+  if (error) return <div data-card="" style={{ ...panel, padding: 18, color: C.red, fontSize: 13 }}>{/relation|schema cache/i.test(error) ? 'Run the migration 2026-11-29-notifications.sql first.' : error}</div>;
 
   return (
     <>
       <AdminHeader eyebrow={eyebrow} title="Notification rules"
         description="Checked every morning at 08:30 (Bangkok). Email goes to the people named in each rule; Teams posts one card per project to the project's channel." />
-      <section style={{ ...panel, overflowX: 'auto' }}>
+      <section data-card="" style={{ ...panel, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 820 }}>
           <thead><tr><th style={th}>Rule</th><th style={th}>Sent to</th><th style={{ ...th, width: 90 }}>Days</th><th style={{ ...th, width: 70 }}>On</th><th style={{ ...th, width: 70 }}>Email</th><th style={{ ...th, width: 70 }}>Teams</th></tr></thead>
           <tbody>
@@ -55,7 +55,7 @@ export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) 
         </table>
       </section>
 
-      <section style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <section data-card="" style={{ ...panel, padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>Default Teams channel</h2>
         <div style={hint}>Used for projects that have no channel of their own (set in Notifications › Teams channels). In Teams: ⋯ › Workflows › "Post to a channel when a webhook request is received".</div>
         <div style={{ display: 'flex', gap: 8 }}>

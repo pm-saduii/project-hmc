@@ -139,7 +139,7 @@ export default function MyTasksPage() {
           style={{ marginLeft: 'auto', height: 32, minWidth: 200, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif', background: C.white, color: C.text }} />
       </div>
 
-      <div style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow, overflowX: 'auto' }}>
+      <div data-card="" style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow, overflowX: 'auto' }}>
         {loading ? (
           <div style={{ padding: 24, fontSize: 13, color: C.text2 }}>Loading tasks…</div>
         ) : error ? (

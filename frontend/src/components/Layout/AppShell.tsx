@@ -15,9 +15,16 @@ import CommandPalette from './CommandPalette';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { ROLE_LABEL, useProjectsAccess } from '../../services/access';
 import type { UserRole } from '../../types';
+import { MotionConfig, motion } from 'motion/react';
+import GlassBackdrop from '../../theme/GlassBackdrop';
+import { createRevealer, fadePage, installRipple, isCalm } from '../../theme/reveal';
 
 const F = 'Poppins, sans-serif';
 const SIDEBAR_KEY = 'hmc-sidebar-collapsed';
+/** Working pages (project workspace, reports, settings, methodology, timesheet) keep solid white cards: sharp text, no blur. */
+const SOLID_PAGES = /^\/(projects\/[^/]+|one-page|external-status|methodology|timesheet|admin\/settings)/;
+/** Page identity for the entrance fade: switching tabs inside one project is not a new page. */
+const pageKey = (path: string) => (path.match(/^\/projects\/[^/]+/)?.[0] ?? path);
 
 /**
  * Sidebar colours (layout as in project-home "Sage"; project-hmc brand blue #0C4C7D).
@@ -126,6 +133,35 @@ export default function AppShell() {
   // Close the phone drawer and search after navigating.
   React.useEffect(() => { setDrawerOpen(false); setSearchOpen(false); setTip(null); }, [location.pathname]);
 
+  // KMS Theme: ripple on buttons and clickable cards, one listener for the app.
+  React.useEffect(() => installRipple(), []);
+
+  // KMS Theme page entrance: a new page fades in softly; its cards ([data-card]) on screen rise into place
+  // row by row, cards further down rise as they scroll into view. Content that arrives a moment later
+  // (after loading) is caught for 1.5 s; nested cards move with their parent. Off for OS reduced motion.
+  const pageRef = React.useRef<HTMLDivElement>(null);
+  const lastPage = React.useRef('');
+  React.useLayoutEffect(() => {
+    const root = pageRef.current;
+    if (!root || isCalm()) return;
+    const key = pageKey(location.pathname);
+    if (key !== lastPage.current) fadePage(root);
+    lastPage.current = key;
+    const seen = new WeakSet<Element>();
+    const rv = createRevealer();
+    const run = () => {
+      const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')]
+        .filter((el) => !seen.has(el) && !el.parentElement?.closest('[data-card]'));
+      cards.forEach((el) => seen.add(el));
+      if (cards.length) rv.add(cards);
+    };
+    run();
+    const mo = new MutationObserver(run);
+    mo.observe(root, { childList: true, subtree: true });
+    const stop = window.setTimeout(() => mo.disconnect(), 1500);
+    return () => { mo.disconnect(); window.clearTimeout(stop); rv.stop(); };
+  }, [location.pathname]);
+
   const surface = isDark ? '#1E293B' : C.white;
   const border = isDark ? '#334155' : C.border;
   const textMuted = isDark ? '#94A3B8' : C.text2;
@@ -172,20 +208,24 @@ export default function AppShell() {
                   const on = isActivePath(item);
                   return (
                     <NavLink key={item.to} to={item.to} end={item.end} aria-label={item.label}
-                      className={on ? 'hmc-active' : 'hmc-nav-link'}
+                      className={on ? undefined : 'hmc-nav-link'}
                       onMouseEnter={(e) => rail && showTip(e.currentTarget, item.label)}
                       onMouseLeave={() => setTip(null)}
                       onFocus={(e) => rail && showTip(e.currentTarget, item.label)}
                       onBlur={() => setTip(null)}
                       onClick={() => { setTip(null); onNavigate?.(); }}
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 13, height: 42, marginLeft: 12, marginRight: on ? 0 : 12,
+                        position: 'relative', display: 'flex', alignItems: 'center', gap: 13, height: 42, marginLeft: 12, marginRight: on ? 0 : 12,
                         padding: rail ? '0 0 0 17px' : '0 16px 0 17px', borderRadius: on ? '999px 0 0 999px' : 999,
                         textDecoration: 'none', fontFamily: F, fontSize: 13, fontWeight: on ? 600 : 500,
                         color: on ? SIDE.activeText(isDark) : 'rgb(255 255 255 / 0.9)',
                       }}>
-                      <span style={{ display: 'inline-flex', flexShrink: 0 }} aria-hidden="true">{item.icon}</span>
-                      {!rail && <span style={{ minWidth: 0, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
+                      {/* KMS Theme: the light "tab" slides from the old menu item to the new one */}
+                      {on && <motion.span layoutId={onNavigate ? 'side-active-drawer' : 'side-active'} className="hmc-pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                      <span className="press-child" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 13, minWidth: 0, flex: 1 }}>
+                        <span style={{ display: 'inline-flex', flexShrink: 0 }} aria-hidden="true">{item.icon}</span>
+                        {!rail && <span style={{ minWidth: 0, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
+                      </span>
                     </NavLink>
                   );
                 })}
@@ -253,8 +293,11 @@ export default function AppShell() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: page,
       ['--hmc-page' as string]: page, ['--hmc-accent' as string]: SIDE.accent } as React.CSSProperties}>
+      {/* KMS Theme: soft spheres behind the page for the frosted cards (light mode only) */}
+      <GlassBackdrop />
       {/* ── Sidebar (tablet = icon rail, PC = full or collapsed) ────────── */}
       {!isMobile && (
         <aside className="hmc-ease" style={{ width: isRail ? 84 : 256, flexShrink: 0, display: 'flex', flexDirection: 'column', background: SIDE.bg, color: '#fff', position: 'relative', zIndex: 30 }}>
@@ -263,7 +306,7 @@ export default function AppShell() {
         </aside>
       )}
 
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
         {/* ── Top bar: phone = coloured bar with menu; tablet / PC = search, notifications, profile on the right ── */}
         {isMobile ? (
           <header style={{ display: 'flex', alignItems: 'center', gap: 4, height: 56, padding: '0 6px', flexShrink: 0, background: SIDE.bg, color: '#fff', fontFamily: F, zIndex: 100 }}>
@@ -281,7 +324,7 @@ export default function AppShell() {
             </div>
           </header>
         ) : (
-          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, height: 60, padding: '0 24px', flexShrink: 0, background: page, fontFamily: F, zIndex: 100 }}>
+          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, height: 60, padding: '0 24px', flexShrink: 0, background: isDark ? page : 'transparent', fontFamily: F, zIndex: 100 }}>
             {searchButton}
             <NotificationBell isDark={isDark} isMobile={false} round />
             <button type="button" onClick={toggle} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}
@@ -300,7 +343,9 @@ export default function AppShell() {
           </div>
         )}
         <main style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
-          <Outlet />
+          <div ref={pageRef} data-solid={SOLID_PAGES.test(location.pathname) ? '' : undefined} style={{ height: '100%' }}>
+            <Outlet />
+          </div>
         </main>
 
         {/* ── Phone bottom bar (white, rounded top; the current page's icon sits in a coloured pill) ── */}
@@ -315,7 +360,10 @@ export default function AppShell() {
                 <NavLink key={item.to} to={item.to} end={item.end}
                   style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 54,
                     textDecoration: 'none', fontSize: 11, fontWeight: on ? 600 : 500, color: on ? SIDE.bg : textMuted }}>
-                  <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 46, height: 30, borderRadius: 999, background: on ? SIDE.bg : 'transparent', color: on ? '#fff' : textMuted }}>{item.icon}</span>
+                  <span aria-hidden="true" className="press-child" style={{ position: 'relative', display: 'grid', placeItems: 'center', width: 46, height: 30, borderRadius: 999, color: on ? '#fff' : textMuted, transformOrigin: 'center' }}>
+                    {on && <motion.span layoutId="tab-active" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: SIDE.bg }} transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                    <span style={{ position: 'relative', display: 'grid' }}>{item.icon}</span>
+                  </span>
                   <span style={{ maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
                 </NavLink>
               );
@@ -342,8 +390,8 @@ export default function AppShell() {
       {/* ── Phone drawer ──────────────────────────────────────────────── */}
       {isMobile && drawerOpen && (
         <div role="dialog" aria-modal="true" aria-label="Menu" style={{ position: 'fixed', inset: 0, zIndex: 400 }}>
-          <div onClick={() => setDrawerOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
-          <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 290, maxWidth: '88%', background: SIDE.bg, color: '#fff', display: 'flex', flexDirection: 'column', boxShadow: C.shadow2 }}>
+          <div className="animate-fade-in" onClick={() => setDrawerOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
+          <div className="animate-drawer-in" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 290, maxWidth: '88%', background: SIDE.bg, color: '#fff', display: 'flex', flexDirection: 'column', boxShadow: C.shadow2 }}>
             {sideHeader(false, (
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu"
                 style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', border: 0, borderRadius: 10, background: 'transparent', color: '#fff', cursor: 'pointer' }}>
@@ -355,6 +403,7 @@ export default function AppShell() {
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 }
 
@@ -423,7 +472,7 @@ function NotificationBell({ isDark, isMobile, onDark = false, round = false }: {
         )}
       </button>
       {open && (
-        <div style={{
+        <div className="glass-pop animate-drop-in" style={{
           position: isMobile ? 'fixed' : 'absolute', top: isMobile ? 56 : 42, right: isMobile ? 12 : 0, left: isMobile ? 12 : 'auto',
           width: isMobile ? 'auto' : 320, background: C.white, border: `1px solid ${C.border}`, borderRadius: 14,
           boxShadow: C.shadow2, zIndex: 300, padding: 12, maxHeight: 360, overflowY: 'auto', fontFamily: F,
@@ -491,7 +540,7 @@ function UserMenu({ name, email, role, roles, isDark, isMobile, onDark = false, 
         )}
       </button>
       {open && (
-        <div style={{ position: 'absolute', right: 0, top: 52, width: 230, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, overflow: 'hidden', zIndex: 300 }}>
+        <div className="glass-pop animate-drop-in" style={{ position: 'absolute', right: 0, top: 52, width: 230, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, overflow: 'hidden', zIndex: 300 }}>
           <div style={{ padding: '10px 14px', borderBottom: `1px solid ${C.border}`, fontFamily: F }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
             <div style={{ fontSize: 11, color: C.text2, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div>

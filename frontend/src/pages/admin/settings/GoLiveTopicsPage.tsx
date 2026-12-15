@@ -49,7 +49,7 @@ export default function GoLiveTopicsPage({ eyebrow, description }: { eyebrow: st
       {!topics ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : SECTIONS.map((s) => {
         const list = topics.filter((t) => t.section === s.key).sort((a, b) => a.scope.localeCompare(b.scope) || a.sortOrder - b.sortOrder);
         return (
-          <section key={s.key} style={{ ...panel, overflow: 'hidden' }}>
+          <section data-card="" key={s.key} style={{ ...panel, overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: `1px solid ${C.border}`, background: '#F8FAFC' }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: C.text, flex: 1 }}>{s.label} <span style={{ fontSize: 11, fontWeight: 400, color: C.text3 }}>· {s.hint}</span></span>
               <span style={{ fontSize: 11, color: C.text3 }}>{list.filter((t) => t.active).length} active</span>
