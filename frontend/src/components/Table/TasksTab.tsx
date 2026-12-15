@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ChevronsUp, ChevronsDown, SlidersHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
@@ -9,10 +8,9 @@ import { tasks as tasksData } from '../../queries/projectData';
 import { useProjectMembers } from '../../queries/projectData';
 import { taskApi } from '../../services/api';
 import { methodologyApi, type DeliverableStatus } from '../../services/methodology';
-import { Btn, Modal, C, ConfirmModal } from '../Common';
+import { C, ConfirmModal } from '../Common';
 import { flattenTree, hasChildren, calcDuration, compareWbs } from '../../utils';
-import SuggestMilestonesModal from './SuggestMilestonesModal';
-import GanttChart, { ZOOM_LEVELS } from '../Gantt/GanttChart';
+import GanttChart from '../Gantt/GanttChart';
 import type { Task, ViewMode } from '../../types';
 import { TaskEditModal, TaskModal } from './TaskModals';
 import { COLS, DEFAULT_COLUMN_VISIBILITY, HDR_H, InsertAction, MANDATORY_COLUMN_IDS, MIN_COLUMN_WIDTHS, NewTaskInsert, PHASE_OPTIONS, PhaseOption, ROW_H, TABLE_BOTTOM_SPACER_ROWS, TASK_STATUS_OPTIONS, TaskColumnId, TaskImportPreview, TaskRow, TaskStatus, calculateDependencyDateRange, calculateEndDateFromWorkingDays, getColumnPrefsUserKeyFromLocalStorage, getLocalIsoDate, getTaskStatus, getTodayPassword, isNewTaskInsert, makeColumnVisibilityStorageKey, normalizeColumnVisibility, normalizeDateInputToIso, normalizeTaskDateRange, parsePredecessorInput, roundEffortManday, toDependencyType } from './taskUtils';
@@ -21,6 +19,7 @@ import { parseImportRows } from './taskImport';
 import { buildSuggestionPreview } from './taskSuggestions';
 import { TaskCardList, TaskKanban } from './TaskViews';
 import { TaskTableRow, type TaskRowCtx } from './TaskTableRow';
+import TasksToolbar from './TasksToolbar';
 import { ImportPreviewModal, MoveToMainModal, MoveToSubModal, SuggestDatesModal, TaskColumnsModal, TaskContextMenu, UnlockSuggestionModal, type MoveToMainState, type MoveToSubState } from './TaskDialogs';
 
 interface Props {
@@ -45,17 +44,14 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const [editModal, setEditModal] = useState<Task | null>(null);
   const [loading, setLoading]   = useState(false);
   const [todayIsoDate, setTodayIsoDate] = useState(() => getLocalIsoDate());
-  const [showExport, setShowExport] = useState(false);
   const [importing, setImporting] = useState(false);
   const [savingBaseline, setSavingBaseline] = useState(false);
   const [confirmResave, setConfirmResave] = useState(false);
-  const [suggestingMilestones, setSuggestingMilestones] = useState(false);
   const [importPreview, setImportPreview] = useState<TaskImportPreview | null>(null);
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const [tableViewportWidth, setTableViewportWidth] = useState(0);
   const [tableWidthRatio, setTableWidthRatio] = useState(1);
   const isMobile = windowWidth < 768;
-  const [buttonFocus, setButtonFocus] = useState<'expand' | 'collapse' | null>(null);
   const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; task: Task | null; taskLevel: number }>({ visible: false, x: 0, y: 0, task: null, taskLevel: 0 });
   const [newTaskInsert, setNewTaskInsert] = useState<NewTaskInsert | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
@@ -1078,15 +1074,12 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   }, [onResizeMove, onResizeEnd, onColumnResizeMove, onColumnResizeEnd]);
 
   // ── XLSX export ──────────────────────────────────────────────────────────
-  const exportCtx = { projectId, projectTasks, tasks, phaseOptions: effectivePhaseOptions, activeProject, onDone: () => setShowExport(false) };
+  const exportCtx = { projectId, projectTasks, tasks, phaseOptions: effectivePhaseOptions, activeProject, onDone: () => undefined };
   const exportXLSX = () => exportTasksXlsx(exportCtx);
 
   const exportPlanVsBaselineXLSX = () => exportPlanVsBaselineXlsx(exportCtx);
 
-  const openImportDialog = () => {
-    setShowExport(false);
-    importInputRef.current?.click();
-  };
+  const openImportDialog = () => importInputRef.current?.click();
 
   const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1220,109 +1213,16 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Sub-toolbar with zoom controls */}
-      <div className="flex items-center justify-between py-2 px-4 border-b border-b-line shrink-0 bg-white">
-        <div className="flex gap-2 items-center">
-          <div className="flex gap-[3px] bg-page rounded-lg p-[3px]">
-            {viewModes.map(m => (
-              <button key={m} onClick={()=>setView(m)}
-                className="py-[5px] px-3 rounded-md border-0 cursor-pointer text-[13px] font-semibold font-sans" style={{ background:view===m?C.white:C.bg, color:view===m?C.primary:C.text2, boxShadow:view===m?C.shadow:'none', transition:'all 0.15s' }}>
-                {m==='table' ? '☰ Table' : m==='split' ? '⊟ Split' : m==='gantt' ? '▦ Gantt' : '▦ Kanban'}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2 ml-2 items-center">
-            <button onClick={expandAll} title="Expand All" onFocus={() => setButtonFocus('expand')} onBlur={() => setButtonFocus(null)}
-              className="w-[30px] h-[30px] inline-flex items-center justify-center rounded-md cursor-pointer outline-none" style={{ border:'1px solid transparent', background: buttonFocus === 'expand' ? C.primary : C.primaryBg, color: buttonFocus === 'expand' ? C.white : C.primary }}>
-              <ChevronsDown size={15} />
-            </button>
-            <button onClick={collapseAll} title="Collapse All" onFocus={() => setButtonFocus('collapse')} onBlur={() => setButtonFocus(null)}
-              className="w-[30px] h-[30px] inline-flex items-center justify-center rounded-md cursor-pointer outline-none" style={{ border:'1px solid transparent', background: buttonFocus === 'collapse' ? C.text : C.bg, color: buttonFocus === 'collapse' ? C.white : C.text2 }}>
-              <ChevronsUp size={15} />
-            </button>
-          </div>
-          {/* Zoom controls (visible when Gantt is showing) */}
-          {(view==='split'||view==='gantt') && (
-            <div className="flex gap-1 items-center ml-2">
-              <button onClick={()=>setZoomIndex(Math.max(0, zoomIndex-1))}
-                disabled={zoomIndex===0}
-                className="bg-white border border-line rounded-md py-1 px-[7px] flex items-center gap-[3px] text-[11px] text-ink-2 font-sans" style={{ cursor:zoomIndex===0?'not-allowed':'pointer', opacity:zoomIndex===0?0.4:1 }}
-                title="Zoom out">
-                <ZoomOut size={13} />
-              </button>
-              <span className="text-[11px] font-semibold text-brand min-w-14 text-center font-sans">
-                {ZOOM_LEVELS[zoomIndex].name}
-              </span>
-              <button onClick={()=>setZoomIndex(Math.min(ZOOM_LEVELS.length-1, zoomIndex+1))}
-                disabled={zoomIndex===ZOOM_LEVELS.length-1}
-                className="bg-white border border-line rounded-md py-1 px-[7px] flex items-center gap-[3px] text-[11px] text-ink-2 font-sans" style={{ cursor:zoomIndex===ZOOM_LEVELS.length-1?'not-allowed':'pointer', opacity:zoomIndex===ZOOM_LEVELS.length-1?0.4:1 }}
-                title="Zoom in">
-                <ZoomIn size={13} />
-              </button>
-            </div>
-          )}
-        </div>
-        <div className="flex gap-2 relative">
-          {extraActions}
-          <input ref={importInputRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFileChange} />
-          <Btn
-            small
-            variant="ghost"
-            onClick={handleSaveBaseline}
-            disabled={savingBaseline || projectTasks.length === 0}
-            title={hasSavedBaseline ? 'Replace the baseline with the current plan dates' : 'Save the current plan as the baseline'}
-          >
-            {savingBaseline ? 'Saving…' : hasSavedBaseline ? 'Re-save Baseline' : 'Save Baseline'}
-          </Btn>
-          <Btn small variant="ghost" onClick={() => setSuggestingMilestones(true)} disabled={projectTasks.length === 0}
-            title="Suggest which tasks are key milestones (External Status report)">◆ Suggest milestones</Btn>
-          {suggestingMilestones && <SuggestMilestonesModal projectId={projectId} tasks={projectTasks} onClose={() => setSuggestingMilestones(false)} />}
-          {confirmResave && (
-            <Modal title="Re-save baseline" onClose={() => setConfirmResave(false)} width={440}>
-              <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
-                The baseline of every task is replaced with its current start and end dates. Plan-vs-baseline comparisons then start again from today's plan.
-              </p>
-              <div className="flex gap-2.5 justify-end">
-                <Btn variant="ghost" onClick={() => setConfirmResave(false)}>Cancel</Btn>
-                <Btn onClick={() => void handleResaveBaseline()}>Re-save baseline</Btn>
-              </div>
-            </Modal>
-          )}
-          <div className="relative">
-            <Btn variant="ghost" small onClick={()=>setShowExport(v=>!v)} title="Export">
-              <Download size={13} /> <ChevronDown size={11} />
-            </Btn>
-            {showExport && (
-              <div className="absolute right-0 top-[110%] bg-white border border-line rounded-[10px] shadow-[0_4px_16px_rgba(0,0,0,0.10)] z-[50] min-w-[160px] overflow-hidden">
-                {[
-                  ['📊 Excel Template (.xlsx)', exportXLSX],
-                  ['📄 PDF + Gantt', () => exportPDF()],
-                  ['📄 PDF + Gantt · Customer version (no internal tasks)', () => exportPDF({ customer: true, fileName: `tasks-customer-${projectId}.pdf`, successMessage: 'Exported customer PDF (internal tasks left out)' })],
-                  ['📄 Export Plan vs Baseline', () => exportPDF({ includeBaselineColumns: true, fileName: `tasks-plan-vs-baseline-${projectId}.pdf`, successMessage: 'Exported Plan vs Baseline PDF' })],
-                  ['📗 Export Plan vs Baseline (.xlsx)', exportPlanVsBaselineXLSX],
-                  ['📥 Import Overwrite (.xlsx)', openImportDialog],
-                ].map(([label, fn]) => (
-                  <button key={label as string} onClick={fn as ()=>void}
-                    className="block w-full py-2.5 px-4 text-left border-0 cursor-pointer text-[13px] text-ink font-sans" style={{ background:'none' }}
-                    onMouseEnter={e=>e.currentTarget.style.background=C.bg}
-                    onMouseLeave={e=>e.currentTarget.style.background='none'}>
-                    {label as string}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <Btn small variant="ghost" onClick={() => setColumnModalOpen(true)} title="Show/Hide Columns">
-            <SlidersHorizontal size={13} />
-          </Btn>
-          <Btn small onClick={openImportDialog} title={importing ? 'Importing' : 'Import Excel'} style={{ opacity: importing ? 0.7 : 1 }}><Upload size={13} /></Btn>
-          <Btn small variant="ghost" onClick={toggleSuggestionLock} title={isSuggestionLocked ? 'Unlock Suggestion' : 'Lock Suggestion'}>
-            {isSuggestionLocked ? <Lock size={13} /> : <Unlock size={13} />}
-          </Btn>
-          <Btn small onClick={openSuggestionModal} disabled={isSuggestionLocked} title="Suggest Dates"><Sparkles size={13} /></Btn>
-          <Btn small onClick={openAddTaskDefault} title="Add Task"><Plus size={13} /></Btn>
-        </div>
-      </div>
+      <TasksToolbar projectId={projectId} projectTasks={projectTasks}
+        view={view} viewModes={viewModes} onViewChange={setView} onExpandAll={expandAll} onCollapseAll={collapseAll}
+        zoomIndex={zoomIndex} onZoomChange={setZoomIndex} extraActions={extraActions}
+        importInputRef={importInputRef} onImportFile={handleImportFileChange} importing={importing} onImport={openImportDialog}
+        savingBaseline={savingBaseline} hasSavedBaseline={hasSavedBaseline} onSaveBaseline={() => { void handleSaveBaseline(); }}
+        confirmResave={confirmResave} onCancelResave={() => setConfirmResave(false)} onConfirmResave={() => { void handleResaveBaseline(); }}
+        onExportXlsx={exportXLSX} onExportPdf={exportPDF} onExportPlanVsBaselineXlsx={exportPlanVsBaselineXLSX}
+        onOpenColumns={() => setColumnModalOpen(true)}
+        isSuggestionLocked={isSuggestionLocked} onToggleSuggestionLock={toggleSuggestionLock} onSuggestDates={openSuggestionModal}
+        onAddTask={openAddTaskDefault} />
 
       {/* Content */}
       <div className="flex-1 overflow-hidden flex">
