@@ -1,7 +1,7 @@
 import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
-import { FileDown, FileText, Plus, X } from 'lucide-react';
+import { ChevronDown, FileDown, FileText, Plus, X } from 'lucide-react';
 import { Btn, Input } from '../Common';
 import { FormModal, input, tw } from '../Admin/AdminUi';
 import { defaultSignoffForm, downloadSignoff, downloadSignoffPdf, type Participant, type SignoffForm } from '../../utils/companyDocs';
@@ -65,11 +65,14 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
         ))}
         {canEdit && (
           <div className="flex items-center gap-3 flex-wrap">
-            <select value="" onChange={(e) => addMember(e.target.value)} disabled={!choices.length} aria-label={`${title}: add from Members`}
-              className={cx(tw.input, '!h-8 !w-auto max-w-[260px] text-[13px]')}>
-              <option value="">{choices.length ? `+ Add from Members (${choices.length})` : 'All members added'}</option>
-              {choices.map((m) => <option key={m.id} value={m.id}>{m.name}{m.position || m.role ? ` — ${m.position || m.role}` : ''}</option>)}
-            </select>
+            <span className="relative inline-flex max-w-[260px]">
+              <select value="" onChange={(e) => addMember(e.target.value)} disabled={!choices.length} aria-label={`${title}: add from Members`}
+                className={cx(tw.input, '!h-8 !w-auto appearance-none !pl-3 !pr-9 text-[13px] cursor-pointer disabled:cursor-default')}>
+                <option value="">{choices.length ? `+ Add from Members (${choices.length})` : 'All members added'}</option>
+                {choices.map((m) => <option key={m.id} value={m.id}>{m.name}{m.position || m.role ? ` — ${m.position || m.role}` : ''}</option>)}
+              </select>
+              <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-2" />
+            </span>
             <button type="button" onClick={() => set(key, [...list, { name: '', title: '' } as Participant])}
               className="border-0 bg-transparent text-brand font-semibold text-[13px] cursor-pointer inline-flex items-center gap-1 p-0"><Plus size={14} />Add other person</button>
           </div>
@@ -81,12 +84,13 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
   return (
     <FormModal title={`Sign-off · ${deliverableName}`} subtitle="Project Deliverable Sign-off · company template v1.3" onClose={onClose} busy={busy} width={820}
       footer={<>
-        <span className={cx(tw.hint, '!max-w-[340px]')}>{signedDate ? `The signing date (${fmtDate(signedDate)}) is the deliverable's completed date.` : 'Signing dates are left blank until the deliverable is Signed.'}</span>
-        <span className="ml-auto" />
-        <Btn variant="ghost" onClick={onClose} disabled={busy}>Close</Btn>
-        {canEdit && <Btn variant="outline" onClick={() => void run('save')} disabled={busy}>Save</Btn>}
-        <Btn variant="outline" onClick={() => void run('pdf')} disabled={busy}><FileDown size={14} className="mr-1.5" />{canEdit ? 'Save & PDF' : 'PDF'}</Btn>
-        <Btn onClick={() => void run('word')} disabled={busy}><FileText size={14} className="mr-1.5" />{busy ? 'Working…' : canEdit ? 'Save & Word' : 'Word'}</Btn>
+        <span className={cx(tw.hint, 'min-w-0 flex-1')}>{signedDate ? `The signing date (${fmtDate(signedDate)}) is the deliverable's completed date.` : 'Signing dates are left blank until the deliverable is Signed.'}</span>
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <Btn variant="ghost" onClick={onClose} disabled={busy}>Close</Btn>
+          {canEdit && <Btn variant="outline" onClick={() => void run('save')} disabled={busy}>Save</Btn>}
+          <Btn variant="outline" onClick={() => void run('pdf')} disabled={busy}><FileDown size={14} className="mr-1.5" />{canEdit ? 'Save & PDF' : 'PDF'}</Btn>
+          <Btn onClick={() => void run('word')} disabled={busy}><FileText size={14} className="mr-1.5" />{busy ? 'Working…' : canEdit ? 'Save & Word' : 'Word'}</Btn>
+        </div>
       </>}>
       <div style={grid}>
         <label className={tw.fieldLabel}>Document no.<input value={form.documentNo} readOnly={ro} onChange={(e) => set('documentNo', e.target.value)} className={tw.input} /></label>
