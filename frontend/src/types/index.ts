@@ -149,6 +149,10 @@ export interface Member {
   type: 'internal' | 'client';
   notes: string;         // ← new
   signature?: string;    // PNG data URL; used for the Project Manager on reports
+  /** Short code from the English first + last name (PS), unique in the project; set by the database. Task Resource stores these. */
+  code?: string;
+  /** Small photo (JPEG data URL) shown in the Resource cell instead of the initials. */
+  photo?: string;
   /** Internal members: role in this project (access). */
   projectRole?: ProjectRole | null;
   canViewBudget?: boolean;

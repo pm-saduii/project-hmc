@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { useProjectMembers } from '../../queries/projectData';
+import { ResourcePicker } from '../Common/Resource';
 import { Btn, Modal, FormRow, Input, Select, C } from '../Common';
-import { hasChildren, calcDuration, compareWbs, formatNameWithLastInitial } from '../../utils';
+import { hasChildren, calcDuration, compareWbs } from '../../utils';
 import type { Task } from '../../types';
 import { EFFORT_STEP, PHASE_OPTIONS, PhaseOption, TASK_DEPENDENCY_OPTIONS, normalizeTaskDateRange, roundEffortManday, toDependencyType } from './taskUtils';
 
@@ -115,18 +116,8 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
         </FormRow>
 
         <FormRow label="Resource">
-          <>
-            <input value={form.resource??''} onChange={e=>up('resource',e.target.value)} placeholder="Assigned person"
-              list="task-resource-options"
-              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
-              onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
-            <datalist id="task-resource-options">
-              {members.map((member) => {
-                const displayName = formatNameWithLastInitial(member.name || member.nickname || '');
-                return <option key={member.id} value={displayName} />;
-              })}
-            </datalist>
-          </>
+          <ResourcePicker value={form.resource ?? ''} onChange={(v) => up('resource', v)} members={members}
+            companies={['HMC', activeProject?.customerAbbreviation || ''].filter(Boolean)} />
         </FormRow>
 
         <FormRow label="Parent Task">
@@ -330,18 +321,8 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
         </FormRow>
 
         <FormRow label="Resource">
-          <>
-            <input value={form.resource??''} onChange={e=>up('resource',e.target.value)} placeholder="Assigned person"
-              list="task-resource-options"
-              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
-              onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
-            <datalist id="task-resource-options">
-              {members.map((member) => {
-                const displayName = formatNameWithLastInitial(member.name || member.nickname || '');
-                return <option key={member.id} value={displayName} />;
-              })}
-            </datalist>
-          </>
+          <ResourcePicker value={form.resource ?? ''} onChange={(v) => up('resource', v)} members={members}
+            companies={['HMC', activeProject?.customerAbbreviation || ''].filter(Boolean)} />
         </FormRow>
 
         <FormRow label="Parent Task (change to restructure)">

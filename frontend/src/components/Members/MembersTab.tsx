@@ -5,7 +5,9 @@ import { useStore } from '../../store';
 import { members as membersData, useProjectMembers } from '../../queries/projectData';
 import { StatStrip, Card, Btn, Badge, Avatar, Modal, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import { roleColor } from '../../utils';
-import { imageFileToPng } from '../../utils/imagePng';
+import { imageFileToPng, imageFileToSquareJpeg } from '../../utils/imagePng';
+import { ResourceAvatar } from '../Common/Resource';
+import { memberCode } from '../../utils/resource';
 import type { Member, ProjectRole } from '../../types';
 import { PROJECT_ROLE_LABEL, clearProjectsAccess } from '../../services/access';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
@@ -292,9 +294,9 @@ export default function MembersTab({ projectId, extraActions }: Props) {
                   {/* Member: name / Thai name · nickname */}
                   <td style={TD}>
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Avatar name={mb.name} size={30} />
+                      <ResourceAvatar item={{ kind: 'person', token: memberCode(mb), code: memberCode(mb), member: mb }} size={30} ring={false} />
                       <div className="min-w-0">
-                        <div className="font-semibold" style={{ ...line1 }} title={mb.name}>{mb.name}</div>
+                        <div className="font-semibold" style={{ ...line1 }} title={mb.name}>{mb.name} <span className="ml-1 text-[11px] font-bold text-ink-3" title="Resource code (used in the task plan)">{memberCode(mb)}</span></div>
                         <div style={line2} title={sub}>{sub || '\u00a0'}</div>
                       </div>
                     </div>
@@ -383,6 +385,10 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
     if (!file) return;
     try { up('signature', await imageFileToPng(file, 600, 200)); } catch { toast.error('That image could not be read'); }
   };
+  const pickPhoto = async (file?: File | null) => {
+    if (!file) return;
+    try { up('photo', await imageFileToSquareJpeg(file, 160)); } catch { toast.error('That image could not be read'); }
+  };
   const internal = form.type !== 'client';
   const section: React.CSSProperties = { border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 };
   const head: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: C.text };
@@ -400,6 +406,21 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
                   className="h-7 py-0 px-3 border-0 cursor-pointer text-[12px] font-semibold font-sans" style={{ background: form.type === v ? C.primary : C.white, color: form.type === v ? '#fff' : C.text2 }}>{l}</button>
               ))}
             </span>
+          </div>
+          <div className="flex items-center gap-3">
+            {form.photo
+              ? <img src={form.photo} alt="Photo" className="w-14 h-14 rounded-full object-cover border border-line" />
+              : <span className="w-14 h-14 rounded-full grid place-items-center text-white text-[17px] font-semibold" style={{ background: internal ? C.primary : '#B5650F' }}>{form.code || memberCode({ code: '', name: form.name || '' }) || '?'}</span>}
+            <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex items-center gap-3">
+                <span className="text-[13px] text-brand font-semibold cursor-pointer relative">
+                  {form.photo ? 'Change photo' : 'Upload photo'}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Photo" className="absolute inset-0 opacity-[0] cursor-pointer" onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+                </span>
+                {form.photo && <button type="button" onClick={() => up('photo', '')} className="border-0 bg-transparent text-ink-2 text-[13px] cursor-pointer p-0">Remove</button>}
+              </div>
+              <span className="text-[11px] text-ink-3">Resource code: <b className="text-ink-2">{form.code || 'set when saved'}</b> — from the English first + last name; shown in the task plan instead of the photo when there is none.</span>
+            </div>
           </div>
           {!form.id && internal && people.length > 0 && (
             <Field label="Pick a person (people who can sign in)">

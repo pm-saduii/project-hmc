@@ -2,7 +2,8 @@ import React from 'react';
 import { Pencil, Trash2, Check, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { EditableCell, C } from '../Common';
-import { hasChildren, calcDuration, isoToDmy, resourceLabel } from '../../utils';
+import { hasChildren, calcDuration, isoToDmy } from '../../utils';
+import { ResourceCell } from '../Common/Resource';
 import type { Member, Task, ViewMode } from '../../types';
 import type { DeliverableStatus } from '../../services/methodology';
 import { DeliverablesMark, MilestoneMark, PctCell } from './TaskCells';
@@ -27,6 +28,8 @@ export interface TaskRowCtx {
   isColumnVisible: (columnId: TaskColumnId) => boolean;
   openTaskContextMenu: (task: Task) => (e: React.MouseEvent<HTMLDivElement>) => void;
   projectMembers: Member[];
+  /** Company labels offered in the Resource picker (HMC, the customer). */
+  resourceCompanies: string[];
   projectTasks: Task[];
   renderedColumnWidths: number[];
   requestDelete: (task: Task) => void;
@@ -61,6 +64,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
     isColumnVisible,
     openTaskContextMenu,
     projectMembers,
+    resourceCompanies,
     projectTasks,
     renderedColumnWidths,
     requestDelete,
@@ -276,14 +280,14 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
       )}
       {isColumnVisible('resource') && (
         <div className="py-0 px-1.5 flex items-center gap-[5px] shrink-0" style={{ width:renderedColumnWidths[10], minWidth:renderedColumnWidths[10] }}>
-          <EditableCell
-            value={isNew ? newRow.resource : rowTask.resource}
-            display={isNew ? undefined : resourceLabel(rowTask.resource, projectMembers)}
+          <ResourceCell
+            value={(isNew ? newRow.resource : rowTask.resource) || ''}
+            members={projectMembers}
+            companies={resourceCompanies}
             onSave={(v) => {
               if (isNew) setNewTaskInsert((prev) => prev ? { ...prev, resource: v } : prev);
               else handleUpdate(rowTask.id, { resource: v });
             }}
-            placeholder="Assign..."
           />
         </div>
       )}

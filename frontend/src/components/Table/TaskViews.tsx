@@ -2,7 +2,9 @@
 import React from 'react';
 import { Pencil } from 'lucide-react';
 import { EditableCell, Card, C } from '../Common';
-import { hasChildren, isoToDmy, resourceLabel, PROCESS_STATUS_STYLE } from '../../utils';
+import { hasChildren, isoToDmy, PROCESS_STATUS_STYLE } from '../../utils';
+import { ResourceAvatars } from '../Common/Resource';
+import { resourceCodes } from '../../utils/resource';
 import type { Task, Member } from '../../types';
 import { PctCell } from './TaskCells';
 import { TaskRow, TaskStatus, formatPredecessorInput, getTaskStatus } from './taskUtils';
@@ -56,14 +58,14 @@ export function TaskCardList({ handlePct, handleUpdatePredecessor, loading, proj
                 </div>
                 {!isExpanded ? (
                   <div className="flex flex-wrap gap-2.5 text-[11px] text-ink-2">
-                    <span title={task.resource || undefined}>{task.resource ? resourceLabel(task.resource, projectMembers) : 'No owner'}</span>
+                    <ResourceAvatars value={task.resource} members={projectMembers} size={20} empty={<span>No owner</span>} />
                     <span>{task.startDate ? isoToDmy(task.startDate) : 'TBD'} — {task.endDate ? isoToDmy(task.endDate) : 'TBD'}</span>
                     <span>Predecessor: {formatPredecessorInput(task, projectTasks) || '—'}</span>
                     <span>{Number(task.effortManday || 0).toFixed(3)} MD</span>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2.5 text-[11px] text-ink-2">
-                    <span>Resource: {task.resource || '—'}</span>
+                    <span>Resource: {resourceCodes(task.resource, projectMembers) || '—'}</span>
                     <span>Level: {task.level ?? 0}</span>
                     <span>Effort: {Number(task.effortManday || 0).toFixed(3)} MD</span>
                   </div>
@@ -156,7 +158,7 @@ export function TaskKanban({ handleCardDragStart, handleColumnDragOver, handleCo
                     <div className="min-w-0 flex-1">
                       <div className="text-[13px] font-bold text-ink mb-1 overflow-hidden text-ellipsis whitespace-nowrap">{task.taskName || 'Untitled task'}</div>
                       <div className="flex flex-wrap gap-2 text-[11px] text-ink-2">
-                        <span title={task.resource || undefined}>{task.resource ? resourceLabel(task.resource, projectMembers) : 'No owner'}</span>
+                        <ResourceAvatars value={task.resource} members={projectMembers} size={20} empty={<span>No owner</span>} />
                         <span>{task.startDate ? isoToDmy(task.startDate) : 'TBD'} — {task.endDate ? isoToDmy(task.endDate) : 'TBD'}</span>
                       </div>
                       {isExpanded && (
@@ -194,7 +196,7 @@ export function TaskKanban({ handleCardDragStart, handleColumnDragOver, handleCo
                       <div><strong className="text-ink font-semibold">Start:</strong> {task.startDate ? isoToDmy(task.startDate) : '—'}</div>
                       <div><strong className="text-ink font-semibold">Finish:</strong> {task.endDate ? isoToDmy(task.endDate) : '—'}</div>
                       <div><strong className="text-ink font-semibold">Actual:</strong> {task.actualFinish ? isoToDmy(task.actualFinish) : '—'}</div>
-                      <div><strong className="text-ink font-semibold">Resource:</strong> {task.resource || '—'}</div>
+                      <div><strong className="text-ink font-semibold">Resource:</strong> {resourceCodes(task.resource, projectMembers) || '—'}</div>
                     </div>
                   ) : null}
                 </div>

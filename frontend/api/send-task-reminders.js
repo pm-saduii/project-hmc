@@ -321,14 +321,19 @@ export default async function handler(req, res) {
 
     const memberResp = await supabase
       .from('members')
-      .select('name,nickname,email')
+      .select('name,nickname,email,code')
       .eq('project_id', project.id);
     const members = memberResp.data || [];
     members.forEach((m) => {
       const email = String(m.email || '').trim().toLowerCase();
       if (email) allMembers.set(email, m);
     });
-    const memberMap = new Map(members.map((m) => [String(m.name).trim().toLowerCase(), String(m.email).trim().toLowerCase()]));
+    // a task's Resource may name a member by code (PS) or name; several are separated by commas
+    const memberMap = new Map();
+    members.forEach((m) => {
+      const email = String(m.email || '').trim().toLowerCase();
+      [m.code, m.name, m.nickname].forEach((v) => { const k = String(v || '').trim().toLowerCase(); if (k && !memberMap.has(k)) memberMap.set(k, email); });
+    });
 
     const customRecipients = normalizeRecipients(project.email_notification_recipients || '');
     let anyTaskRecipient = false;
@@ -344,13 +349,13 @@ export default async function handler(req, res) {
       };
 
       const assigned = String(task.resource || '').trim();
-      const taskBasedEmail = isValidEmail(assigned)
-        ? assigned.toLowerCase()
-        : memberMap.get(assigned.toLowerCase()) || null;
+      const taskBasedEmails = [...new Set(assigned.split(/[,;/]/).map((s) => s.trim()).filter(Boolean)
+        .map((who) => (isValidEmail(who) ? who.toLowerCase() : memberMap.get(who.toLowerCase()) || ''))
+        .filter((e) => isValidEmail(e)))];
       const recipients = project.email_notification_mode === 'custom'
         ? customRecipients
-        : taskBasedEmail
-          ? [taskBasedEmail]
+        : taskBasedEmails.length
+          ? taskBasedEmails
           : customRecipients;
 
       if (!recipients.length) continue;

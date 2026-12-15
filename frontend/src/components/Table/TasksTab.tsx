@@ -39,6 +39,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const reorderTasks = useCallback((_projectId: string, orderedIds: string[]) => reorder(orderedIds), [reorder]);
   // Members of this project: their names in Resource are shown as initials.
   const projectMembers = useProjectMembers(projectId);
+  const resourceCompanies = React.useMemo(() => ['HMC', activeProject?.customerAbbreviation || ''].filter(Boolean), [activeProject?.customerAbbreviation]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView]         = useState<ViewMode>('table');
@@ -486,7 +487,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     setColumnVisibility({ ...DEFAULT_COLUMN_VISIBILITY });
   };
 
-  const rowCtx: TaskRowCtx = { cancelNewTask, deliverablesByTask, dragTaskId, dropTarget, expanded, handlePct, handleTableRowDragEnd, handleTableRowDragOver, handleTableRowDragStart, handleTableRowDrop, handleUpdate, handleUpdateDate, handleUpdateDuration, handleUpdatePredecessor, isColumnVisible, openTaskContextMenu, projectMembers, projectTasks, renderedColumnWidths, requestDelete, saveNewTask, selected, setEditModal, setNewTaskInsert, setSelected, tasks, todayIsoDate, toggle, view };
+  const rowCtx: TaskRowCtx = { cancelNewTask, deliverablesByTask, dragTaskId, dropTarget, expanded, handlePct, handleTableRowDragEnd, handleTableRowDragOver, handleTableRowDragStart, handleTableRowDrop, handleUpdate, handleUpdateDate, handleUpdateDuration, handleUpdatePredecessor, isColumnVisible, openTaskContextMenu, projectMembers, resourceCompanies, projectTasks, renderedColumnWidths, requestDelete, saveNewTask, selected, setEditModal, setNewTaskInsert, setSelected, tasks, todayIsoDate, toggle, view };
 
   const tableContent = (
     <div className="flex flex-1 flex-col h-full overflow-hidden min-h-0">
@@ -567,7 +568,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
             <GanttChart tasks={projectTasks} visibleTasks={visible} selectedId={selected}
               onSelect={setSelected} ganttBodyRef={ganttBodyRef} onGanttScroll={onGanttScroll}
               zoomIndex={zoomIndex} onZoomChange={setZoomIndex}
-              bottomSpacerRows={TABLE_BOTTOM_SPACER_ROWS}
+              bottomSpacerRows={TABLE_BOTTOM_SPACER_ROWS} members={projectMembers}
               onUpdate={async(id,field,value)=>handleUpdate(id,{[field]:value})} />
           </div>
         )}

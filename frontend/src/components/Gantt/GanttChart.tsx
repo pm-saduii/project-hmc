@@ -3,7 +3,9 @@ import { format, addDays, parseISO, isValid } from 'date-fns';
 import { C } from '../Common';
 import { getProjectDateRange, getMonths, getDays, dayOffset, fmtDate, hasChildren } from '../../utils';
 import { ROW_H, HDR_H } from '../Table/taskUtils';
-import type { Task } from '../../types';
+import type { Member, Task } from '../../types';
+import { ResourceAvatars } from '../Common/Resource';
+import { resolveResource, resourceCodes } from '../../utils/resource';
 
 // ── Zoom levels (step-by-step) ──────────────────────────────────────────────
 export const ZOOM_LEVELS = [
@@ -16,6 +18,7 @@ export const ZOOM_LEVELS = [
 
 export type ZoomLevel = typeof ZOOM_LEVELS[number];
 
+const NO_MEMBERS: Member[] = [];
 interface Props {
   tasks: Task[];
   visibleTasks: Task[];
@@ -27,9 +30,11 @@ interface Props {
   zoomIndex: number;
   onZoomChange: (idx: number) => void;
   bottomSpacerRows?: number;
+  /** Project members: Resource codes are shown after each bar, avatars in the tooltip. */
+  members?: Member[];
 }
 
-export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, onUpdate, ganttBodyRef, onGanttScroll, zoomIndex, bottomSpacerRows = 0 }: Props) {
+export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, onUpdate, ganttBodyRef, onGanttScroll, zoomIndex, bottomSpacerRows = 0, members = NO_MEMBERS }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [tooltip, setTooltip] = useState<{ task: Task; x: number; y: number } | null>(null);
   const [drag, setDrag]       = useState<{ taskId: string; startX: number; deltaDays: number } | null>(null);
@@ -229,6 +234,11 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
                     <polygon points={`${bx + bw},${by + bh / 2} ${bx + bw - 6},${by} ${bx + bw - 6},${by + bh}`} fill={bc} />
                   </>
                 )}
+                {!isParent && task.resource && (
+                  <text x={bx + bw + 6} y={by + bh / 2 + 4} fill={C.text2} fontSize={10} fontWeight={600} fontFamily="Poppins, sans-serif" className="pointer-events-none">
+                    {resourceCodes(task.resource, members)}
+                  </text>
+                )}
                 {bw > 48 && (
                   <>
                     <defs><clipPath id={`clip-${task.id}`}><rect x={bx + 6} y={by} width={bw - 12} height={bh} /></clipPath></defs>
@@ -250,7 +260,7 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
             <div className="text-ink-2">WBS: {tooltip.task.wbs}</div>
             <div className="text-ink-2">{fmtDate(tooltip.task.startDate)} → {fmtDate(tooltip.task.endDate)}</div>
             <div className="text-ink-2">{tooltip.task.duration} days · {tooltip.task.percentComplete}%</div>
-            {tooltip.task.resource && <div className="text-ink-2 mt-1">👤 {tooltip.task.resource}</div>}
+            {tooltip.task.resource && <div className="text-ink-2 mt-1.5 flex items-center gap-2"><ResourceAvatars value={tooltip.task.resource} members={members} size={22} /><span className="text-[12px]">{resolveResource(tooltip.task.resource, members).map((i) => (i.kind === 'person' ? i.member.name : i.code)).join(', ')}</span></div>}
           </div>
         )}
       </div>

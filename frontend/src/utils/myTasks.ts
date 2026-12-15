@@ -1,4 +1,5 @@
 import type { Member, Task } from '../types';
+import { memberCode } from './resource';
 
 const norm = (value: unknown) => String(value ?? '').trim().toLowerCase();
 
@@ -13,6 +14,8 @@ export function myIdentityNames(email: string, fullName: string, members: Member
   if (norm(fullName)) names.add(norm(fullName));
   members.filter((m) => norm(m.email) === me && me).forEach((m) => {
     [m.name, m.nickname, m.thaiName].forEach((value) => { if (norm(value)) names.add(norm(value)); });
+    // a member code (PS) only means this user inside that member's own project
+    names.add(`${m.projectId}::${norm(memberCode(m))}`);
   });
   return names;
 }
@@ -21,5 +24,5 @@ export function myIdentityNames(email: string, fullName: string, members: Member
 export function isMyTask(task: Task, names: Set<string>, parentIds: Set<string>): boolean {
   if (!names.size || parentIds.has(task.id)) return false;
   const owners = String(task.resource || '').split(/[,;/]/).map(norm).filter(Boolean);
-  return owners.some((owner) => names.has(owner));
+  return owners.some((owner) => names.has(owner) || names.has(`${task.projectId}::${owner}`));
 }

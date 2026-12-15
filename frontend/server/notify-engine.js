@@ -32,7 +32,7 @@ export async function loadData(sb, period) {
   const [projects, codes, members, profiles, tasks, milestones, issues, budget, monthly, mDeliv, pDeliv, rules, integrations, settings] = await Promise.all([
     safe(sb.from('projects').select('id,code,name,client,customer_abbreviation,status,start_date,end_date')),
     safe(sb.from('masters_code').select('code_type,code_value,label').eq('code_type', 'project_status')),
-    safe(sb.from('members').select('project_id,name,nickname,thai_name,email,role,type')),
+    safe(sb.from('members').select('project_id,name,nickname,thai_name,email,role,type,code')),
     safe(sb.from('profiles').select('id,email,full_name,role,is_active')),
     safe(sb.from('tasks').select('id,project_id,task_name,end_date,percent_complete,status,resource,parent_id')),
     safe(sb.from('milestones').select('project_id,name,due_date,status')),
@@ -63,7 +63,7 @@ export function buildQueue(data, { today = bangkokToday(), projectIds = null, ap
   const admins = uniq(data.profiles.filter((p) => p.role === 'admin' && p.is_active !== false && isEmail(p.email)).map((p) => norm(p.email)));
   const ownerEmails = (t) => uniq(String(t.resource || '').split(/[,;/]/).map((s) => s.trim()).filter(Boolean).map((who) => {
     if (isEmail(who)) return norm(who);
-    const m = membersOf(t.project_id).find((x) => [x.name, x.nickname, x.thai_name, x.email].some((v) => norm(v) && norm(v) === norm(who)));
+    const m = membersOf(t.project_id).find((x) => [x.code, x.name, x.nickname, x.thai_name, x.email].some((v) => norm(v) && norm(v) === norm(who)));
     return m && isEmail(m.email) ? norm(m.email) : '';
   }));
   const projectTitle = (p) => `${p.code}${p.customer_abbreviation ? ` (${p.customer_abbreviation})` : ''}`;

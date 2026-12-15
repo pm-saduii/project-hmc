@@ -20,3 +20,24 @@ export function imageFileToPng(file: File, maxW: number, maxH: number): Promise<
     img.src = url;
   });
 }
+
+/** A square photo: the centre of the image cropped and scaled to size × size, as a small JPEG data URL (avatars). */
+export function imageFileToSquareJpeg(file: File, size = 160): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const nw = img.naturalWidth || size, nh = img.naturalHeight || size, side = Math.min(nw, nh);
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { URL.revokeObjectURL(url); reject(new Error('no canvas')); return; }
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, (nw - side) / 2, (nh - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}

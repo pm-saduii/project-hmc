@@ -7,6 +7,7 @@ import { addMonths, endOfMonth, format, isValid, parseISO, startOfMonth } from '
 import { HEALTH_LOOK, healthLevel, projectHealth } from './projectHealth';
 import { computeBaselineProgress } from './index';
 import { internalTaskIds, type Issue, type Member, type Milestone, type Project, type ProjectProgressSnapshot, type Risk, type Task } from '../types';
+import { memberCode } from './resource';
 import type { StatusReport } from '../services/statusReports';
 
 /* ── Half-month periods ─────────────────────────────────────────────── */
@@ -79,7 +80,8 @@ export function sideOf(resource: string, members: Member[], customerTag = ''): '
   text.split(/[,/&+;]|\band\b/i).map((x) => x.trim().toLowerCase()).filter(Boolean).forEach((tok) => {
     if (/\b(hmc|humanica)\b/.test(tok)) { sides.add('HMC'); return; }
     if (/\b(client|customer)\b/.test(tok) || (customerTag && tok.includes(customerTag.toLowerCase()))) { sides.add('Client'); return; }
-    const m = members.find((x) => [x.name, x.nickname, x.thaiName].filter(Boolean).some((n) => n.toLowerCase().includes(tok) || tok.includes(n.toLowerCase())));
+    const m = members.find((x) => memberCode(x).toLowerCase() === tok)   // a person's code (PS)
+      || members.find((x) => [x.name, x.nickname, x.thaiName].filter(Boolean).some((n) => n.toLowerCase().includes(tok) || tok.includes(n.toLowerCase())));
     if (m) sides.add(m.type === 'client' ? 'Client' : 'HMC');
   });
   if (sides.has('HMC') && sides.has('Client')) return 'Joint';
