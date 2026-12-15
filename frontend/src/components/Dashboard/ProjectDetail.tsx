@@ -1,4 +1,4 @@
-import { activities, environments } from '../../queries/projectData';
+import { activities, environments, risks } from '../../queries/projectData';
 import { fetchChecklistTopics } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -602,7 +602,6 @@ export default function ProjectDetail({ project }: Props) {
     efforts,
     changeRequests,
     issues,
-    risks,
     fetchProjects,
     fetchTasks,
     fetchProjectProgressSnapshots,
@@ -611,7 +610,6 @@ export default function ProjectDetail({ project }: Props) {
     fetchEfforts,
     fetchCRs,
     fetchIssues,
-    fetchRisks,
   } = useStore();
 
   const { masterCodes } = useStore();
@@ -691,7 +689,7 @@ export default function ProjectDetail({ project }: Props) {
         await fetchEfforts(project.id);
       } else if (copyScope === 'risks') {
         await riskApi.copyFromProject(copySourceProjectId, project.id);
-        await fetchRisks(project.id);
+        await risks.fetch(project.id, true);
       }
 
       toast.success(`${copyTabLabel[copyScope]} copied successfully`);
@@ -737,7 +735,7 @@ export default function ProjectDetail({ project }: Props) {
       fetchEfforts(project.id),
       fetchCRs(project.id),
       fetchIssues(project.id),
-      fetchRisks(project.id),
+      risks.prefetch(project.id),
       activities.prefetch(project.id),
       environments.prefetch(project.id),
     ]);
@@ -750,7 +748,6 @@ export default function ProjectDetail({ project }: Props) {
     fetchEfforts,
     fetchCRs,
     fetchIssues,
-    fetchRisks,
   ]);
 
   return (

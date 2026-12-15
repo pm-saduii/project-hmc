@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -18,7 +18,6 @@ interface Store {
   efforts: Effort[];
   changeRequests: (ChangeRequest & { items: CRItem[] })[];
   issues: Issue[];
-  risks: Risk[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
@@ -70,10 +69,6 @@ interface Store {
   updateIssue:     (id: string, i: Partial<Issue>) => Promise<void>;
   deleteIssue:     (id: string) => Promise<void>;
 
-  fetchRisks:      (pid: string) => Promise<void>;
-  createRisk:      (r: Partial<Risk>) => Promise<void>;
-  updateRisk:      (id: string, r: Partial<Risk>) => Promise<void>;
-  deleteRisk:      (id: string) => Promise<void>;
 
 
 
@@ -98,7 +93,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
-  changeRequests: [], issues: [], risks: [], projectProgressSnapshots: [], masterCodes: [],
+  changeRequests: [], issues: [], projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -189,7 +184,6 @@ export const useStore = create<Store>((set, get) => ({
         efforts: s.efforts.filter(item => item.projectId !== id),
         changeRequests: s.changeRequests.filter(item => item.projectId !== id),
         issues: s.issues.filter(item => item.projectId !== id),
-        risks: s.risks.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -199,7 +193,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [], risks: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -513,44 +507,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Risks ──────────────────────────────────────────────────────────────────
-  fetchRisks: async (pid?)   => { set({ risks: (await riskApi.getByProject(pid)).data }); },
-  createRisk: async (r)     => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await riskApi.create(r);
-      set(s => ({ risks: [...s.risks, res.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateRisk: async (id, r) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await riskApi.update(id, r);
-      set(s => ({ risks: s.risks.map(x => x.id === id ? res.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteRisk: async (id)    => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await riskApi.remove(id);
-      set(s => ({ risks: s.risks.filter(r => r.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
 

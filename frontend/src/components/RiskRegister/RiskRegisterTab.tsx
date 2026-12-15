@@ -1,3 +1,4 @@
+import { risks as risksData } from '../../queries/projectData';
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -15,15 +16,18 @@ interface Props {
   extraActions?: React.ReactNode;
 }
 
+const EMPTY: Risk[] = [];
+
 export default function RiskRegisterTab({ projectId, extraActions }: Props) {
-  const { risks, members, fetchRisks, fetchMembers, createRisk, updateRisk, deleteRisk } = useStore();
+  const { members, fetchMembers } = useStore();
+  const risks = risksData.useList(projectId).data ?? EMPTY;
+  const { create: createRisk, update: updateRisk, remove: deleteRisk } = risksData.useMutations(projectId);
   const [modal, setModal]       = useState<Partial<Risk> | null>(null);
   const [deleting, setDeleting] = useState<Risk | null>(null);
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const isMobile = windowWidth < 768;
 
   useEffect(() => {
-    fetchRisks(projectId);
     fetchMembers(projectId);
   }, [projectId]);
 

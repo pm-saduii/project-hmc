@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, projectEnvironmentApi, projectLessonsApi } from '../services/api';
-import type { Activity, ProjectEnvironment, ProjectLessonLearned } from '../types';
+import { activityApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -25,6 +25,9 @@ function projectList<T extends { id: string }>(name: string, api: ListApi<T>, ne
   const useList = (projectId: string) => useQuery({ queryKey: key(projectId), queryFn: () => fetchList(projectId), enabled: !!projectId });
   /** Load in the background (e.g. when a project opens) so the tab shows at once. */
   const prefetch = (projectId: string) => queryClient.prefetchQuery({ queryKey: key(projectId), queryFn: () => fetchList(projectId) });
+  /** The list for code outside a component (exports, after a bulk copy): cached while fresh; fresh=true reloads. */
+  const fetch = (projectId: string, fresh = false) =>
+    queryClient.fetchQuery({ queryKey: key(projectId), queryFn: () => fetchList(projectId), ...(fresh ? { staleTime: 0 } : {}) });
 
   const useMutations = (projectId: string) => {
     const qc = useQueryClient();
@@ -47,7 +50,7 @@ function projectList<T extends { id: string }>(name: string, api: ListApi<T>, ne
       remove: remove.mutateAsync,
     };
   };
-  return { key, useList, prefetch, useMutations };
+  return { key, useList, prefetch, fetch, useMutations };
 }
 
 // ── Lessons learned ───────────────────────────────────────────
@@ -58,3 +61,6 @@ export const environments = projectList<ProjectEnvironment>('environments', proj
 
 // ── Activities (meetings, deliveries, calls …) ─────────────────
 export const activities = projectList<Activity>('activities', activityApi, 'start');
+
+// ── Risks ─────────────────────────────────────────────────────
+export const risks = projectList<Risk>('risks', riskApi, 'end');

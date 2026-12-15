@@ -1,3 +1,6 @@
+import { risks as risksData } from '../queries/projectData';
+import type { Risk } from '../types';
+const NO_RISKS: Risk[] = [];
 import React from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -74,7 +77,6 @@ export default function OnePagePage() {
   const tasks = useStore((s) => s.tasks);
   const milestones = useStore((s) => s.milestones);
   const issues = useStore((s) => s.issues);
-  const risks = useStore((s) => s.risks);
   const efforts = useStore((s) => s.efforts);
   const changeRequests = useStore((s) => s.changeRequests);
   const progressSnapshots = useStore((s) => s.projectProgressSnapshots);
@@ -101,6 +103,7 @@ export default function OnePagePage() {
     .filter((p) => !q || `${p.code} ${p.name} ${p.client} ${p.customerAbbreviation}`.toLowerCase().includes(q))
     .sort(compareProjectCode);
   const selected = projects.find((p) => p.id === projectId) || null;
+  const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
 
   // Report state of every project for the month (list badges).
   const loadStates = React.useCallback(async () => {
@@ -124,7 +127,7 @@ export default function OnePagePage() {
     const s = useStore.getState();
     void Promise.allSettled([
       s.fetchTasks(selected.id), s.fetchMilestones(selected.id), s.fetchEfforts(selected.id),
-      s.fetchCRs(selected.id), s.fetchIssues(selected.id), s.fetchRisks(selected.id),
+      s.fetchCRs(selected.id), s.fetchIssues(selected.id), risksData.fetch(selected.id),
       s.fetchProjectProgressSnapshots(selected.id),
     ]).then(() => { if (alive) setLoadedKey(selected.id); });
     return () => { alive = false; };

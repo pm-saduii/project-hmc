@@ -1,3 +1,4 @@
+import { risks as risksData } from '../../queries/projectData';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -393,8 +394,8 @@ export default function ProjectSummaryTab({ project }: Props) {
           <Btn variant="ghost" small title="Weekly External Status Report (PowerPoint)" onClick={() => {
             const st = useStore.getState();
             const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === project.id);
-            void import('../../utils/statusPptx').then(({ downloadWeeklyStatus }) => downloadWeeklyStatus({
-              project, tasks: mine(st.tasks), milestones: mine(st.milestones), issues: mine(st.issues), risks: mine(st.risks),
+            void Promise.all([import('../../utils/statusPptx'), risksData.fetch(project.id)]).then(([{ downloadWeeklyStatus }, projectRisks]) => downloadWeeklyStatus({
+              project, tasks: mine(st.tasks), milestones: mine(st.milestones), issues: mine(st.issues), risks: projectRisks,
               changeRequests: mine(st.changeRequests), members: mine(st.members),
             })).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
           }}>Weekly status (PPT)</Btn>
