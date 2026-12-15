@@ -137,6 +137,8 @@ html[data-look="glass"] .glass-pop > .glass-pop-head { background: transparent !
   html[data-look="glass"] [data-card]:not([data-tint]), html[data-look="glass"] .glass-pop { background: #fff !important; }
 }
 @media (forced-colors: active) { .glass-orbs { display: none !important; } }
+/* ภาพพื้นหลัง (ทรงกลม) จาง ไม่ให้เด่นแข่งกับเนื้อหา (เท่า project-home) */
+html[data-look="glass"] .glass-orbs { opacity: 0.22; }
 
 /* Roomier cards: a softer corner */
 [data-card] { border-radius: 1.25rem !important; }
