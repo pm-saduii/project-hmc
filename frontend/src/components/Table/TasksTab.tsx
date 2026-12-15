@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, SlidersHorizontal } from 'lucide-react';
+import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ChevronsUp, ChevronsDown, SlidersHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
@@ -9,8 +9,8 @@ import { tasks as tasksData } from '../../queries/projectData';
 import { useProjectMembers } from '../../queries/projectData';
 import { taskApi } from '../../services/api';
 import { methodologyApi, type DeliverableStatus } from '../../services/methodology';
-import { Btn, Card, Modal, FormRow, Input, Select, C, ConfirmModal } from '../Common';
-import { flattenTree, hasChildren, calcDuration, fmtDate, compareWbs } from '../../utils';
+import { Btn, Modal, C, ConfirmModal } from '../Common';
+import { flattenTree, hasChildren, calcDuration, compareWbs } from '../../utils';
 import SuggestMilestonesModal from './SuggestMilestonesModal';
 import GanttChart, { ZOOM_LEVELS } from '../Gantt/GanttChart';
 import type { Task, ViewMode } from '../../types';
@@ -21,6 +21,7 @@ import { parseImportRows } from './taskImport';
 import { buildSuggestionPreview } from './taskSuggestions';
 import { TaskCardList, TaskKanban } from './TaskViews';
 import { TaskTableRow, type TaskRowCtx } from './TaskTableRow';
+import { ImportPreviewModal, MoveToMainModal, MoveToSubModal, SuggestDatesModal, TaskColumnsModal, TaskContextMenu, UnlockSuggestionModal, type MoveToMainState, type MoveToSubState } from './TaskDialogs';
 
 interface Props {
   projectId: string;
@@ -58,8 +59,8 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; task: Task | null; taskLevel: number }>({ visible: false, x: 0, y: 0, task: null, taskLevel: 0 });
   const [newTaskInsert, setNewTaskInsert] = useState<NewTaskInsert | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
-  const [moveToSubModal, setMoveToSubModal] = useState<{ task: Task; targetParentId: string; targetLevel: 1 | 2 } | null>(null);
-  const [moveToMainModal, setMoveToMainModal] = useState<{ task: Task; targetIndex: number } | null>(null);
+  const [moveToSubModal, setMoveToSubModal] = useState<MoveToSubState | null>(null);
+  const [moveToMainModal, setMoveToMainModal] = useState<MoveToMainState | null>(null);
   const [suggestModalOpen, setSuggestModalOpen] = useState(false);
   const [isSuggestionLocked, setIsSuggestionLocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -1356,170 +1357,25 @@ export default function TasksTab({ projectId, extraActions }: Props) {
       </div>
 
       {contextMenu.visible && contextMenu.task && typeof document !== 'undefined' && createPortal(
-        <div ref={contextMenuRef} className="fixed z-[3000] bg-white border border-line rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.10)] min-w-[220px] max-w-[calc(100vw_-_24px)] max-h-[calc(100vh_-_24px)] overflow-y-auto overflow-x-hidden" style={{ top: contextMenu.y, left: contextMenu.x }}>
-          <button type="button" onClick={() => handleReorderTask('top')}
-            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
-            <ChevronsUp size={13} />
-            <span>Move Top</span>
-          </button>
-          <button type="button" onClick={() => handleReorderTask('up')}
-            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
-            <ArrowUp size={13} />
-            <span>Move Up</span>
-          </button>
-          <button type="button" onClick={() => handleReorderTask('down')}
-            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
-            <ArrowDown size={13} />
-            <span>Move Down</span>
-          </button>
-          <button type="button" onClick={() => handleReorderTask('bottom')}
-            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
-            <ChevronsDown size={13} />
-            <span>Move Bottom</span>
-          </button>
-          <div className="border-t border-t-line" />
-          {contextMenu.taskLevel === 0 ? (
-            <>
-              <button type="button" onClick={() => handleContextMenuSelect('main-before')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Maintask Before
-              </button>
-              <button type="button" onClick={() => handleContextMenuSelect('main-after')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Maintask After
-              </button>
-              <button type="button" onClick={() => handleContextMenuSelect('sub-after')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Subtask After
-              </button>
-              <button type="button" onClick={handleMoveToSubTask}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Move to Sub Task Level 1
-              </button>
-            </>
-          ) : contextMenu.taskLevel === 1 ? (
-            <>
-              <button type="button" onClick={() => handleContextMenuSelect('sub-before')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Subtask Before
-              </button>
-              <button type="button" onClick={() => handleContextMenuSelect('sub-after')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Subtask After
-              </button>
-              <button type="button" onClick={() => handleContextMenuSelect('child-under')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Childtask
-              </button>
-              <button type="button" onClick={handleMoveToMainTask}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Move to Main Task
-              </button>
-              <button type="button" onClick={handleMoveToSubTask}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Move to Sub Task Level 2
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" onClick={() => handleContextMenuSelect('child-before')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Childtask Before
-              </button>
-              <button type="button" onClick={() => handleContextMenuSelect('child-after')}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Add Childtask After
-              </button>
-              <button type="button" onClick={handleMoveToSubTask}
-                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
-                Move to Sub Task Level 1
-              </button>
-            </>
-          )}
-        </div>,
+        <TaskContextMenu menuRef={contextMenuRef} x={contextMenu.x} y={contextMenu.y} taskLevel={contextMenu.taskLevel}
+          onReorder={(mode) => { void handleReorderTask(mode); }} onInsert={handleContextMenuSelect}
+          onMoveToMain={() => { void handleMoveToMainTask(); }} onMoveToSub={() => { void handleMoveToSubTask(); }} />,
         document.body,
       )}
 
       {columnModalOpen && (
-        <Modal title="Task Columns" onClose={() => setColumnModalOpen(false)} width={560}>
-          <div className="grid gap-3.5">
-            <div className="text-[13px] text-ink-2">
-              Save by project and user. WBS and Task Name are always visible.
-            </div>
-            <div className="grid gap-2 max-h-[420px] overflow-y-auto pr-1">
-              {COLS.map((col) => {
-                const checked = isColumnVisible(col.id);
-                return (
-                  <div key={col.id} className="flex items-center justify-between border border-line rounded-[10px] py-2.5 px-3 bg-white">
-                    <div className="text-[13px] text-ink font-semibold">{col.label || 'Actions'}</div>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleColumnVisibility(col.id)}
-                      disabled={!col.canHide}
-                      className="w-12 h-[26px] border-0 rounded-full relative" style={{ cursor: col.canHide ? 'pointer' : 'not-allowed', background: checked ? C.primary : C.border2, opacity: col.canHide ? 1 : 0.55, transition:'all 0.2s ease' }}
-                      title={col.canHide ? (checked ? 'Hide column' : 'Show column') : 'Required column'}
-                    >
-                      <span
-                        className="absolute top-[3px] w-5 h-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)]" style={{ left: checked ? 25 : 3, transition:'all 0.2s ease' }}
-                      />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex justify-between gap-2.5">
-              <Btn variant="ghost" onClick={handleResetColumnVisibility}>Reset All</Btn>
-              <div className="flex gap-2.5">
-                <Btn variant="ghost" onClick={() => setColumnModalOpen(false)}>Close</Btn>
-              </div>
-            </div>
-          </div>
-        </Modal>
+        <TaskColumnsModal isColumnVisible={isColumnVisible} onToggle={handleToggleColumnVisibility}
+          onReset={handleResetColumnVisibility} onClose={() => setColumnModalOpen(false)} />
       )}
 
       {moveToSubModal && (
-        <Modal title={`Move to Sub Task Level ${moveToSubModal.targetLevel}`} onClose={() => setMoveToSubModal(null)} width={560}>
-          <div className="grid gap-3.5">
-            <div className="text-[13px] text-ink-2">
-              Choose target {moveToSubModal.targetLevel === 1 ? 'Main Task' : 'Sub Task Level 1'} for: <span className="text-ink font-bold">{moveToSubModal.task.taskName}</span>
-            </div>
-            <FormRow label={moveToSubModal.targetLevel === 1 ? 'Target Main Task' : 'Target Sub Task Level 1'}>
-              <Select
-                value={moveToSubModal.targetParentId}
-                onChange={(v) => setMoveToSubModal((prev) => prev ? ({ ...prev, targetParentId: v }) : prev)}
-                options={availableMoveToSubParents.map((t) => ({ value: t.id, label: `${t.wbs || ''} ${t.taskName}`.trim() }))}
-              />
-            </FormRow>
-            <div className="flex justify-end gap-2.5">
-              <Btn variant="ghost" onClick={() => setMoveToSubModal(null)}>Cancel</Btn>
-              <Btn onClick={confirmMoveToSubTask} disabled={!moveToSubModal.targetParentId}>Move to Sub Task Level {moveToSubModal.targetLevel}</Btn>
-            </div>
-          </div>
-        </Modal>
+        <MoveToSubModal state={moveToSubModal} setState={setMoveToSubModal} parents={availableMoveToSubParents}
+          onConfirm={confirmMoveToSubTask} onClose={() => setMoveToSubModal(null)} />
       )}
 
       {moveToMainModal && (
-        <Modal title="Move to Main Task" onClose={() => setMoveToMainModal(null)} width={620}>
-          <div className="grid gap-3.5">
-            <div className="text-[13px] text-ink-2">
-              Select target position for: <span className="text-ink font-bold">{moveToMainModal.task.taskName}</span>
-            </div>
-            <FormRow label="Target Row / Main WBS">
-              <Select
-                value={String(moveToMainModal.targetIndex)}
-                onChange={(v) => setMoveToMainModal((prev) => prev ? ({ ...prev, targetIndex: Number(v) || 1 }) : prev)}
-                options={availableMoveToMainPositions}
-              />
-            </FormRow>
-            <div className="text-[13px] text-ink-2">
-              This task will become main task at row <strong>{moveToMainModal.targetIndex}</strong> (WBS <strong>{moveToMainModal.targetIndex}</strong>).
-            </div>
-            <div className="flex justify-end gap-2.5">
-              <Btn variant="ghost" onClick={() => setMoveToMainModal(null)}>Cancel</Btn>
-              <Btn onClick={confirmMoveToMainTask}>Move to Main Task</Btn>
-            </div>
-          </div>
-        </Modal>
+        <MoveToMainModal state={moveToMainModal} setState={setMoveToMainModal} positions={availableMoveToMainPositions}
+          onConfirm={confirmMoveToMainTask} onClose={() => setMoveToMainModal(null)} />
       )}
 
       {addModal  && (
@@ -1544,131 +1400,13 @@ export default function TasksTab({ projectId, extraActions }: Props) {
         />
       )}
       {importPreview && (
-        <Modal title="Preview Task Import" onClose={() => !importing && setImportPreview(null)} width={920}>
-          <div className="grid gap-3 mb-[18px]" style={{ gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))' }}>
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="text-[11px] text-ink-2 mb-1.5">FILE</div>
-              <div className="text-[13px] font-bold text-ink break-words">{importPreview.fileName}</div>
-            </Card>
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="text-[11px] text-ink-2 mb-1.5">ROWS</div>
-              <div className="text-[16px] font-extrabold text-brand">{importPreview.rows.length}</div>
-            </Card>
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="text-[11px] text-ink-2 mb-1.5">ROOT TASKS</div>
-              <div className="text-[16px] font-extrabold text-ink">{importPreview.rows.filter((row) => !row.parentWbs).length}</div>
-            </Card>
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="text-[11px] text-ink-2 mb-1.5">WITH PREDECESSOR</div>
-              <div className="text-[16px] font-extrabold text-ink">{importPreview.rows.filter((row) => !!row.predecessorWbs).length}</div>
-            </Card>
-          </div>
-
-          <div className="py-3 px-3.5 rounded-xl bg-red-100 text-red-500 text-[13px] font-semibold mb-4">
-            This import deletes every existing task in this project and recreates them all from this file.
-          </div>
-
-          <div className="border border-line rounded-xl overflow-hidden mb-[18px]">
-            <div className="grid grid-cols-[90px_1.4fr_110px_110px_110px_120px] gap-0 bg-page-2 border-b border-b-line">
-              {['WBS', 'Task Name', 'Parent', 'Status', '%', 'Owner'].map((label) => (
-                <div key={label} className="py-2.5 px-3 text-[11px] font-bold text-ink-2">{label}</div>
-              ))}
-            </div>
-            <div className="max-h-[320px] overflow-y-auto">
-              {importPreview.rows.slice(0, 15).map((row, index) => (
-                <div key={`${row.wbs}-${index}`} className="grid grid-cols-[90px_1.4fr_110px_110px_110px_120px] gap-0 border-b border-b-line">
-                  <div className="py-2.5 px-3 text-[13px] text-ink">{row.wbs}</div>
-                  <div className="py-2.5 px-3 text-[13px] text-ink">{row.taskName}</div>
-                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.parentWbs || '-'}</div>
-                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.status || '-'}</div>
-                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.percentComplete}%</div>
-                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.resource || '-'}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {importPreview.rows.length > 15 && (
-            <div className="text-[13px] text-ink-2 mb-[18px]">
-              Showing first 15 rows from {importPreview.rows.length} rows in the file.
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2.5">
-            <Btn variant="ghost" onClick={() => setImportPreview(null)} disabled={importing}>Cancel</Btn>
-            <Btn variant="danger" onClick={confirmImportOverwrite} disabled={importing}>{importing ? 'Importing…' : 'Confirm Overwrite Import'}</Btn>
-          </div>
-        </Modal>
+        <ImportPreviewModal preview={importPreview} importing={importing} isMobile={isMobile}
+          onConfirm={confirmImportOverwrite} onCancel={() => setImportPreview(null)} />
       )}
 
       {suggestModalOpen && (
-        <Modal title="Suggest Task Dates" onClose={() => setSuggestModalOpen(false)} width={980}>
-          <div className="grid gap-4">
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))' }}>
-                <div>
-                  <div className="text-[11px] text-ink-2">PROJECT RANGE</div>
-                  <div className="text-[13px] font-bold text-ink">{fmtDate(suggestionPreview.projectStart)} - {fmtDate(suggestionPreview.projectEnd)}</div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-ink-2">DURATION</div>
-                  <div className="text-[16px] font-extrabold text-brand">{suggestionPreview.projectDurationDays} days</div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-ink-2">WORKING DAYS</div>
-                  <div className="text-[16px] font-extrabold text-ink">{suggestionPreview.workingDayCount}</div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-ink-2">LEAF TASKS TO UPDATE</div>
-                  <div className="text-[16px] font-extrabold text-ink">{suggestionPreview.assignments.length}</div>
-                </div>
-              </div>
-              <div className="text-[13px] text-ink-2 mt-3">
-                Dates are calculated from dependencies (FS/SS/FF/SF), lag/lead, duration and WBS order, skipping weekends. Only leaf tasks are updated; parent tasks then roll up from their children.
-              </div>
-              {suggestionPreview.unresolvedDependencyCount > 0 && (
-                <div className="text-[13px] text-red-500 mt-2">
-                  {suggestionPreview.unresolvedDependencyCount} task(s) have dependencies that cannot be resolved (for example a loop, or a predecessor without dates). These follow WBS order instead.
-                </div>
-              )}
-            </Card>
-
-            <Card style={{ padding: '14px 16px' }}>
-              <div className="text-[13px] font-bold text-ink mb-2.5">Suggested Leaf Task Dates</div>
-              <div className="max-h-[320px] overflow-auto border border-line rounded-[10px]">
-                <table className="w-full" style={{ borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr className="bg-page">
-                      {['Task', 'Level', 'Start Date', 'End Date'].map((label) => (
-                        <th key={label} className="text-left py-2.5 px-3 text-[11px] text-ink-2 border-b border-b-line">{label}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {suggestionPreview.assignments.map((item) => (
-                      <tr key={item.id}>
-                        <td className="py-2.5 px-3 text-[13px] text-ink border-b border-b-line">{item.taskName}</td>
-                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{item.level}</td>
-                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{fmtDate(item.startDate)}</td>
-                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{fmtDate(item.endDate)}</td>
-                      </tr>
-                    ))}
-                    {!suggestionPreview.assignments.length && (
-                      <tr>
-                        <td colSpan={4} className="py-[18px] px-3 text-[13px] text-ink-3 text-center">No suggested dates available. Check project start/end date and task list.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-
-            <div className="flex justify-end gap-2.5">
-              <Btn variant="ghost" onClick={() => setSuggestModalOpen(false)}>Cancel</Btn>
-              <Btn onClick={applySuggestedDates} disabled={!suggestionPreview.assignments.length || loading}>{loading ? 'Applying…' : 'Apply Suggested Dates'}</Btn>
-            </div>
-          </div>
-        </Modal>
+        <SuggestDatesModal preview={suggestionPreview} isMobile={isMobile} applying={loading}
+          onApply={applySuggestedDates} onClose={() => setSuggestModalOpen(false)} />
       )}
 
       {pendingDelete && (() => {
@@ -1686,17 +1424,8 @@ export default function TasksTab({ projectId, extraActions }: Props) {
       })()}
 
       {unlockModalOpen && (
-        <Modal title="Unlock Suggestion" onClose={() => setUnlockModalOpen(false)} width={520}>
-          <div className="grid gap-3">
-            <FormRow label="Password">
-              <Input value={unlockPassword} onChange={setUnlockPassword} placeholder="*********" />
-            </FormRow>
-            <div className="flex justify-end gap-2.5">
-              <Btn variant="ghost" onClick={() => setUnlockModalOpen(false)}>Cancel</Btn>
-              <Btn onClick={confirmUnlockSuggestion}>Unlock</Btn>
-            </div>
-          </div>
-        </Modal>
+        <UnlockSuggestionModal password={unlockPassword} onPasswordChange={setUnlockPassword}
+          onConfirm={confirmUnlockSuggestion} onClose={() => setUnlockModalOpen(false)} />
       )}
     </div>
   );
