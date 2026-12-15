@@ -185,8 +185,14 @@ export async function sendMessages(sb, messages, { trigger = 'auto', today = ban
         await transporter.sendMail({ from: EMAIL_FROM, to: m.recipient, cc: m.cc.length ? m.cc : undefined, subject: m.subject, html: emailHtml(m),
           text: m.items.map((i) => `${i.project}: ${i.text} ${i.when}`).join('\n') });
       } else {
+        if (/^https:\/\/(teams\.microsoft\.com|teams\.cloud\.microsoft|teams\.live\.com)\//i.test(String(m.webhook).trim())) {
+          throw new Error('This is the channel\'s own link (teams.microsoft.com), which only opens the channel. Paste the webhook link from the channel\'s ⋯ › Workflows › "Post to a channel when a webhook request is received" instead.');
+        }
         const response = await fetch(m.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsCard(m)) });
-        if (!response.ok) throw new Error(`Teams returned HTTP ${response.status}`);
+        if (!response.ok) {
+          const hint = response.status === 405 || response.status === 404 ? ' — the link is not a Teams webhook. Create one in the channel: ⋯ › Workflows › "Post to a channel when a webhook request is received".' : '';
+          throw new Error(`Teams returned HTTP ${response.status}${hint}`);
+        }
       }
     } catch (e) {
       status = 'failed';

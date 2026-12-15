@@ -6,7 +6,7 @@ import { Btn, C } from '../components/Common';
 import { AdminHeader, F, Pill, input, panel, td, th } from '../components/Admin/AdminUi';
 import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
-import { notificationsApi, type LogRow, type QueueMessage } from '../services/notifications';
+import { notificationsApi, teamsHookProblem, type LogRow, type QueueMessage } from '../services/notifications';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { useProjectsAccess } from '../services/access';
 
@@ -158,7 +158,8 @@ function HookRow({ projectId, label, name, value, onSaved }: { projectId: string
   React.useEffect(() => { setDraft(value); }, [value]);
   const save = async () => {
     const url = draft.trim();
-    if (url && !/^https:\/\//i.test(url)) { toast.error('The link must start with https://'); return; }
+    const problem = teamsHookProblem(url);
+    if (problem) { toast.error(problem, { duration: 8000 }); return; }
     setBusy(true);
     try { await notificationsApi.saveHook(projectId, url); onSaved(url); toast.success('Saved'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }
@@ -170,12 +171,14 @@ function HookRow({ projectId, label, name, value, onSaved }: { projectId: string
     catch (e) { toast.error(e instanceof Error ? e.message : 'Teams test failed'); }
     finally { setBusy(false); }
   };
+  const savedProblem = teamsHookProblem(value);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 240px) 1fr auto auto', gap: 8, alignItems: 'center' }}>
       <div><div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{label}</div><div style={{ fontSize: 11, color: C.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div></div>
       <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="https://… (Teams workflow link)" aria-label={`${label} Teams link`} style={{ ...input, height: 34 }} />
       <Btn small variant="outline" onClick={() => void save()} disabled={busy || draft.trim() === value}>Save</Btn>
       <Btn small variant="ghost" onClick={() => void test()} disabled={busy || !value}>Test</Btn>
+      {savedProblem && <div role="alert" style={{ gridColumn: '2 / -1', fontSize: 11, color: '#B45309', lineHeight: 1.5 }}>⚠ {savedProblem}</div>}
     </div>
   );
 }

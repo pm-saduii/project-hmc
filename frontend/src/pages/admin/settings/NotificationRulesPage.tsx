@@ -2,7 +2,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import { Btn, C } from '../../../components/Common';
 import { AdminHeader, Switch, hint, input, panel, td, th } from '../../../components/Admin/AdminUi';
-import { notificationsApi, type NotifyRule } from '../../../services/notifications';
+import { notificationsApi, teamsHookProblem, type NotifyRule } from '../../../services/notifications';
 
 /** Settings › Notifications: switch rules on/off, choose email / Teams, tune days, default Teams channel. */
 export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) {
@@ -23,7 +23,8 @@ export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) 
   };
   const saveHook = async () => {
     const url = hook.trim();
-    if (url && !/^https:\/\//i.test(url)) { toast.error('The link must start with https://'); return; }
+    const problem = teamsHookProblem(url);
+    if (problem) { toast.error(problem, { duration: 8000 }); return; }
     try { await notificationsApi.saveGlobalHook(url); setSavedHook(url); toast.success('Saved'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }
   };

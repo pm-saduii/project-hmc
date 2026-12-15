@@ -58,3 +58,15 @@ export const notificationsApi = {
     if (error) throw new Error(error.message);
   },
 };
+
+/**
+ * A Teams link that cannot receive posts. People often paste the channel's "Get link to channel"
+ * address (teams.microsoft.com/l/channel/…), which only opens the channel and answers a post with HTTP 405.
+ */
+export function teamsHookProblem(url: string): string {
+  const u = url.trim();
+  if (!u) return '';
+  if (!/^https:\/\//i.test(u)) return 'The link must start with https://';
+  if (/^https:\/\/(teams\.microsoft\.com|teams\.cloud\.microsoft|teams\.live\.com)\//i.test(u)) return 'This is the channel\'s own link (teams.microsoft.com), which only opens the channel. Paste the webhook link from the channel\'s ⋯ › Workflows › "Post to a channel when a webhook request is received" instead.';
+  return '';
+}
