@@ -4,6 +4,7 @@ import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Spa
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
+import { useProjectMembers } from '../../queries/projectData';
 import { taskApi } from '../../services/api';
 import { methodologyApi, type DeliverableStatus } from '../../services/methodology';
 import { Btn, Card, Modal, FormRow, Input, Select, C, ConfirmModal } from '../Common';
@@ -25,9 +26,9 @@ interface Props {
 }
 
 export default function TasksTab({ projectId, extraActions }: Props) {
-  const { tasks, members, activeProject, fetchTasks, createTask, updateTask, reorderTasks, deleteTask, masterCodes } = useStore();
+  const { tasks, activeProject, fetchTasks, createTask, updateTask, reorderTasks, deleteTask, masterCodes } = useStore();
   // Members of this project: their names in Resource are shown as initials.
-  const projectMembers = useMemo(() => members.filter((m) => m.projectId === projectId), [members, projectId]);
+  const projectMembers = useProjectMembers(projectId);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView]         = useState<ViewMode>('table');

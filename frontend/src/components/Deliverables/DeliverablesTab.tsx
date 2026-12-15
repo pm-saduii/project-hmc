@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, milestones as msData, risks as risksData } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, risks as risksData, useProjectMembers } from '../../queries/projectData';
 import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -63,9 +63,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const [stepOpen, setStepOpen] = React.useState<string | null>(null);
   const navigate = useNavigate();
   const activeProject = useStore((s) => s.activeProject);
-  const members = useStore((s) => s.members);
-  const fetchMembers = useStore((s) => s.fetchMembers);
-  React.useEffect(() => { void fetchMembers(projectId).catch(() => undefined); }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const members = useProjectMembers(projectId);
   // Tasks of this project, for linking deliverables to the plan
   const allTasks = useStore((s) => s.tasks);
   const fetchTasks = useStore((s) => s.fetchTasks);
@@ -192,8 +190,8 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       if (!activeProject) return;
       const st = useStore.getState();
       const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === projectId);
-      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId), msData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones]) => downloadWeeklyStatus({ project: activeProject, tasks: mine(st.tasks), milestones: projectMilestones,
-        issues: projectIssues, risks: projectRisks, changeRequests: projectCRs, members: mine(st.members) }))
+      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId), msData.fetch(projectId), membersData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers]) => downloadWeeklyStatus({ project: activeProject, tasks: mine(st.tasks), milestones: projectMilestones,
+        issues: projectIssues, risks: projectRisks, changeRequests: projectCRs, members: projectMembers }))
         .catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
     } },
     { key: 'onepage', label: 'Monthly report', sub: 'One Page', icon: <FileBarChart size={18} />, run: () => navigate(projectPath(projectId, 'onepage')) },

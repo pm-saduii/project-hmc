@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, RefreshCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
+import { members as membersData, useProjectMembers } from '../../queries/projectData';
 import { StatStrip, Card, Btn, Badge, Avatar, Modal, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import { roleColor } from '../../utils';
 import { imageFileToPng } from '../../utils/imagePng';
@@ -59,7 +60,8 @@ const formatPhoneNumber = (value?: string) => {
 };
 
 export default function MembersTab({ projectId, extraActions }: Props) {
-  const { members, fetchMembers, createMember, updateMember, deleteMember } = useStore();
+  const members = useProjectMembers(projectId);
+  const { create: createMember, update: updateMember, remove: deleteMember } = membersData.useMutations(projectId);
   // The PM of the project, the team's lead and Super Admins manage the member list (database rule "members" write).
   const canEdit = useRolePermissions().getScreenAccess('members') === 'full';
   const { profile: me } = useAuth();
@@ -92,10 +94,6 @@ export default function MembersTab({ projectId, extraActions }: Props) {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  useEffect(() => {
-    fetchMembers(projectId);
-  }, [projectId]);
 
   const typeOrder: Record<string, number> = { internal: 0, client: 1 };
   const roleOrder: Record<string, number> = {
@@ -190,7 +188,7 @@ export default function MembersTab({ projectId, extraActions }: Props) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Sync failed');
       toast.success(`Sync completed: ${result.insertedCount || 0} added, ${result.deletedCount || 0} removed`);
-      await fetchMembers(projectId);
+      await membersData.fetch(projectId, true);
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Failed to sync';
       toast.error(message);

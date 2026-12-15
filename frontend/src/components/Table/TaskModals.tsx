@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
+import { useProjectMembers } from '../../queries/projectData';
 import { Btn, Modal, FormRow, Input, Select, C } from '../Common';
 import { hasChildren, calcDuration, compareWbs, formatNameWithLastInitial } from '../../utils';
 import type { Task } from '../../types';
@@ -14,7 +15,8 @@ function formatDmyInput(raw: string): string {
 }
 
 export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, onSave }: { tasks:Task[]; selectedTask: Task | null; preset: { anchorId: string | null; mode: 'main' | 'sub'; position: 'before' | 'after' | 'append' }; phaseOptions: PhaseOption[]; onClose:()=>void; onSave:(f:Partial<Task>)=>void }) {
-  const { members, activeProject } = useStore();
+  const { activeProject } = useStore();
+  const members = useProjectMembers(activeProject?.id);
   const todayIso    = new Date().toISOString().split('T')[0];
   const nextWeekIso = new Date(Date.now()+7*86400000).toISOString().split('T')[0];
   const [form, setForm] = useState<Partial<Task>>({
@@ -126,7 +128,7 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
               className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
               onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
             <datalist id="task-resource-options">
-              {members.filter(m => m.projectId === activeProject?.id).map((member) => {
+              {members.map((member) => {
                 const displayName = formatNameWithLastInitial(member.name || member.nickname || '');
                 return <option key={member.id} value={displayName} />;
               })}
@@ -243,7 +245,8 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
 }
 
 export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onInsertBefore, onInsertAfter }: { task:Task; tasks:Task[]; phaseOptions: PhaseOption[]; onClose:()=>void; onSave:(f:Partial<Task>)=>void; onInsertBefore: () => void; onInsertAfter: () => void }) {
-  const { members, activeProject } = useStore();
+  const { activeProject } = useStore();
+  const members = useProjectMembers(activeProject?.id);
   const isParentTask = hasChildren(tasks, task.id);
   const canEditEffort = !isParentTask && !!task.parentId;
   const [form, setForm] = useState<Partial<Task>>({
@@ -341,7 +344,7 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
               className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
               onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
             <datalist id="task-resource-options">
-              {members.filter(m => m.projectId === activeProject?.id).map((member) => {
+              {members.map((member) => {
                 const displayName = formatNameWithLastInitial(member.name || member.nickname || '');
                 return <option key={member.id} value={displayName} />;
               })}

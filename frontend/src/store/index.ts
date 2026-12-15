@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, memberApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -13,7 +13,6 @@ interface Store {
   projectsLoading: boolean;
   activeProject: Project | null;
   tasks: Task[];
-  members: Member[];
   efforts: Effort[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
@@ -40,10 +39,6 @@ interface Store {
   reorderTasks:    (projectId: string, orderedIds: string[]) => Promise<void>;
   deleteTask:      (id: string) => Promise<void>;
 
-  fetchMembers:    (pid: string) => Promise<void>;
-  createMember:    (m: Partial<Member>) => Promise<void>;
-  updateMember:    (id: string, m: Partial<Member>) => Promise<void>;
-  deleteMember:    (id: string) => Promise<void>;
 
 
   fetchEfforts:    (pid: string) => Promise<void>;
@@ -77,7 +72,7 @@ export const useStore = create<Store>((set, get) => ({
   // Track pending save/delete operations globally for minimal UI loading state.
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
-  tasks: [], members: [], efforts: [],
+  tasks: [], efforts: [],
   projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
@@ -165,7 +160,6 @@ export const useStore = create<Store>((set, get) => ({
         projects: s.projects.filter(p => p.id !== id),
         activeProject: s.activeProject?.id === id ? null : s.activeProject,
         tasks: s.tasks.filter(item => item.projectId !== id),
-        members: s.members.filter(item => item.projectId !== id),
         efforts: s.efforts.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
@@ -176,7 +170,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], efforts: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], efforts: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -276,44 +270,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Members ────────────────────────────────────────────────────────────────
-  fetchMembers: async (pid?: string) => { set({ members: (await memberApi.getByProject(pid)).data }); },
-  createMember: async (m)   => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await memberApi.create(m);
-      set(s => ({ members: [...s.members, r.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateMember: async (id, m) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await memberApi.update(id, m);
-      set(s => ({ members: s.members.map(x => x.id === id ? r.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteMember: async (id)  => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await memberApi.remove(id);
-      set(s => ({ members: s.members.filter(m => m.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
   // ── Efforts ────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, milestones as msData, risks as risksData } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, risks as risksData } from '../../queries/projectData';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -394,9 +394,9 @@ export default function ProjectSummaryTab({ project }: Props) {
           <Btn variant="ghost" small title="Weekly External Status Report (PowerPoint)" onClick={() => {
             const st = useStore.getState();
             const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === project.id);
-            void Promise.all([import('../../utils/statusPptx'), risksData.fetch(project.id), issuesData.fetch(project.id), crData.fetch(project.id), msData.fetch(project.id)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones]) => downloadWeeklyStatus({
+            void Promise.all([import('../../utils/statusPptx'), risksData.fetch(project.id), issuesData.fetch(project.id), crData.fetch(project.id), msData.fetch(project.id), membersData.fetch(project.id)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers]) => downloadWeeklyStatus({
               project, tasks: mine(st.tasks), milestones: projectMilestones, issues: projectIssues, risks: projectRisks,
-              changeRequests: projectCRs, members: mine(st.members),
+              changeRequests: projectCRs, members: projectMembers,
             })).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
           }}>Weekly status (PPT)</Btn>
           <Btn variant="primary" onClick={saveAll} small disabled={!rows.some((r) => r.dirty) || refreshing || savingSnapshot !== null}>Save all</Btn>

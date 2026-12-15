@@ -1,4 +1,4 @@
-import { changeRequests as crData, type CRWithItems as CRWithItemsRow } from '../../queries/projectData';
+import { changeRequests as crData, useProjectMembers, type CRWithItems as CRWithItemsRow } from '../../queries/projectData';
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, FileText } from 'lucide-react';
 import CrFormModal from '../Documents/CrFormModal';
@@ -18,7 +18,8 @@ type CRWithItems = ChangeRequest & { items: CRItem[] };
 const EMPTY: CRWithItemsRow[] = [];
 
 export default function ChangeRequestTab({ projectId }: Props) {
-  const { members, activeProject, fetchMembers } = useStore();
+  const { activeProject } = useStore();
+  const members = useProjectMembers(projectId);
   const changeRequests = crData.useList(projectId).data ?? EMPTY;
   const { create: createCR, update: updateCR, remove: deleteCR } = crData.useMutations(projectId);
   const permissions = useRolePermissions();
@@ -28,10 +29,6 @@ export default function ChangeRequestTab({ projectId }: Props) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const isMobile = windowWidth < 768;
-
-  useEffect(() => {
-    fetchMembers(projectId);
-  }, [projectId]);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -138,7 +135,7 @@ export default function ChangeRequestTab({ projectId }: Props) {
       {modal !== null && <CRModal data={modal} onClose={() => setModal(null)} onSave={handleSave} />}
       {deleting && <ConfirmModal message={`Delete CR "${deleting.crId}"?`} onConfirm={handleDelete} onCancel={() => setDeleting(null)} />}
       {formFor && activeProject && (
-        <CrFormModal cr={formFor} project={activeProject} members={members.filter((m) => m.projectId === projectId)}
+        <CrFormModal cr={formFor} project={activeProject} members={members}
           canEdit={permissions.getScreenAccess('cr') === 'full'} onClose={() => setFormFor(null)}
           onSaved={() => { void crData.fetch(projectId, true); }} />
       )}
@@ -148,7 +145,7 @@ export default function ChangeRequestTab({ projectId }: Props) {
 
 // ── CR Modal ──────────────────────────────────────────────────────────────────
 function CRModal({ data, onClose, onSave }: { data: Partial<CRWithItems>; onClose: () => void; onSave: (f: Partial<CRWithItems>) => void }) {
-  const { members } = useStore();
+  const members = useProjectMembers(useStore((s) => s.activeProject?.id));
   const [form, setForm] = useState<Partial<CRWithItems>>({
     crId: '', title: '', requestedBy: '', requestDate: todayISO(), approvedBy: '',
     approvalDate: '', totalManday: 0, discount: 0, status: 'Draft', notes: '', items: [],

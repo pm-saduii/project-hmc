@@ -1,4 +1,4 @@
-import { issues as issuesData } from '../../queries/projectData';
+import { issues as issuesData, useProjectMembers } from '../../queries/projectData';
 import type { Issue } from '../../types';
 import { cx } from '../../utils/cx';
 import { tw } from '../Admin/AdminUi';
@@ -30,7 +30,7 @@ const NO_ISSUES: Issue[] = [];
 export default function GoLiveChecklistTab({ project }: { project: Project }) {
   const { profile } = useAuth();
   const canWrite = useRolePermissions().getScreenAccess('checklists') === 'full';
-  const members = useStore((s) => s.members);
+  const members = useProjectMembers(project.id);
   const issues = issuesData.useList(project.id).data ?? NO_ISSUES;
   const masterCodes = useStore((s) => s.masterCodes);
   const [items, setItems] = React.useState<GoLiveItem[] | null>(null);

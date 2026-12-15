@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, crApi, issueApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ChangeRequest, CRItem, Issue, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, crApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Issue, Member, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -84,3 +84,9 @@ export const milestones = {
   /** Only what is already loaded (no request): the notification bell. */
   useAllLoaded: () => useQuery({ queryKey: allMilestonesKey, queryFn: fetchAllMilestones, enabled: false }),
 };
+
+// ── Project members ───────────────────────────────────────────
+export const members = projectList<Member>('members', memberApi, 'end');
+const NO_MEMBERS: Member[] = [];
+/** The project's member list (empty until loaded or with no project). */
+export const useProjectMembers = (projectId: string | undefined) => members.useList(projectId ?? '').data ?? NO_MEMBERS;

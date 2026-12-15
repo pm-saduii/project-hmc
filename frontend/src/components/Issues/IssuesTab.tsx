@@ -1,4 +1,4 @@
-import { issues as issuesData } from '../../queries/projectData';
+import { issues as issuesData, useProjectMembers } from '../../queries/projectData';
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -15,7 +15,7 @@ interface Props { projectId: string; }
 const EMPTY: Issue[] = [];
 
 export default function IssuesTab({ projectId }: Props) {
-  const { members, fetchMembers } = useStore();
+  const members = useProjectMembers(projectId);
   const issues = issuesData.useList(projectId).data ?? EMPTY;
   const { create: createIssue, update: updateIssue, remove: deleteIssue } = issuesData.useMutations(projectId);
   const [modal, setModal]       = useState<Partial<Issue> | null>(null);
@@ -30,7 +30,6 @@ export default function IssuesTab({ projectId }: Props) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => { fetchMembers(projectId); }, [projectId]);
 
   const memberNames = members.map(m => m.name);
   const sortedIssues = [...issues].sort((a, b) => {
