@@ -29,12 +29,11 @@ const isDone = (t) => t.status === 'Done' || Number(t.percent_complete) >= 100;
 async function safe(query) { try { const { data, error } = await query; return error ? [] : data || []; } catch { return []; } }
 
 export async function loadData(sb, period) {
-  const [projects, codes, members, links, profiles, tasks, milestones, issues, budget, monthly, mDeliv, pDeliv, rules, integrations, settings] = await Promise.all([
+  const [projects, codes, members, profiles, tasks, milestones, issues, budget, monthly, mDeliv, pDeliv, rules, integrations, settings] = await Promise.all([
     safe(sb.from('projects').select('id,code,name,client,customer_abbreviation,status,start_date,end_date')),
     safe(sb.from('masters_code').select('code_type,code_value,label').eq('code_type', 'project_status')),
     safe(sb.from('members').select('project_id,name,nickname,thai_name,email,role,type')),
-    safe(sb.from('project_members').select('project_id,user_id')),
-    safe(sb.from('profiles').select('id,email,full_name,role,is_active,project_access_scope')),
+    safe(sb.from('profiles').select('id,email,full_name,role,is_active')),
     safe(sb.from('tasks').select('id,project_id,task_name,end_date,percent_complete,status,resource,parent_id')),
     safe(sb.from('milestones').select('project_id,name,due_date,status')),
     safe(sb.from('issues').select('project_id,title,status,assigned_to,issue_date')),
@@ -46,7 +45,7 @@ export async function loadData(sb, period) {
     safe(sb.from('project_integrations').select('project_id,teams_webhook_url')),
     safe(sb.from('app_settings').select('key,value')),
   ]);
-  return { projects, codes, members, links, profiles, tasks, milestones, issues, budget, monthly, mDeliv, pDeliv, rules, integrations, settings };
+  return { projects, codes, members, profiles, tasks, milestones, issues, budget, monthly, mDeliv, pDeliv, rules, integrations, settings };
 }
 
 /**
@@ -62,11 +61,6 @@ export function buildQueue(data, { today = bangkokToday(), projectIds = null, ap
   const membersOf = (pid) => data.members.filter((m) => m.project_id === pid);
   const pmEmails = (pid) => uniq(membersOf(pid).filter((m) => /project manager/i.test(m.role || '') && m.type !== 'client' && isEmail(m.email)).map((m) => norm(m.email)));
   const admins = uniq(data.profiles.filter((p) => p.role === 'admin' && p.is_active !== false && isEmail(p.email)).map((p) => norm(p.email)));
-  const withAccess = (role, pid) => uniq(data.profiles.filter((u) => u.role === role && u.is_active !== false && isEmail(u.email) && (
-    u.project_access_scope === 'all'
-    || data.links.some((l) => l.project_id === pid && l.user_id === u.id)
-    || membersOf(pid).some((m) => norm(m.email) === norm(u.email))
-  )).map((u) => norm(u.email)));
   const ownerEmails = (t) => uniq(String(t.resource || '').split(/[,;/]/).map((s) => s.trim()).filter(Boolean).map((who) => {
     if (isEmail(who)) return norm(who);
     const m = membersOf(t.project_id).find((x) => [x.name, x.nickname, x.thai_name, x.email].some((v) => norm(v) && norm(v) === norm(who)));
@@ -101,8 +95,6 @@ export function buildQueue(data, { today = bangkokToday(), projectIds = null, ap
     const report = data.budget.find((b) => b.project_id === p.id);
     if (rule('R6') && today.day > 5 && (!report || ['draft', 'returned'].includes(report.status)))
       push('R6', p, pm, admins, `Budget Control ${period} not submitted`, `due 5th · ${today.day - 5} days late`);
-    if (rule('R7') && report?.status === 'submitted') push('R7', p, withAccess('am', p.id), [], `Budget Control ${period} waiting for your review`, '');
-    if (rule('R7') && report?.status === 'reviewed') push('R7', p, withAccess('director', p.id), [], `Budget Control ${period} waiting for your approval`, '');
     if (rule('R8') && today.day > 3 && !data.monthly.some((m) => m.project_id === p.id && m.state === 'published'))
       push('R8', p, pm, [], `One Page report for ${period} not published`, '');
     if (rule('R9') && today.dow === 5) push('R9', p, pm, [], 'Prepare and send this week\'s External Status Report', 'Summary › Weekly status (PPT)');
