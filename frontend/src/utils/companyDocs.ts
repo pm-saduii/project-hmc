@@ -3,7 +3,8 @@
  * served from /vendor/hub/*.js with the templates embedded):
  *   - Change Request Form v1.4
  *   - Project Deliverable Sign-off v1.3
- * Layout, fonts and checkboxes of each template are kept; only cells are written.
+ * Layout and checkboxes of each template are kept; only cells are written. The sign-off is set in Poppins
+ * at a smaller size, and can also be saved as PDF with the same sections (signoffPdf.ts).
  */
 import type { ChangeRequest, Member, Project } from '../types';
 import { downloadBytes } from './xlsxPatch';
@@ -133,37 +134,147 @@ export interface SignoffForm {
   end: string;
   description: string;
   deliverables: string;              // one per line
+  leadClient: string;
+  leadHmc: string;
   clientParticipants: Participant[];
   hmcParticipants: Participant[];
+  /** People who sign, as saved on the form (name + title), client and HUMANICA side. */
+  clientSigners: Participant[];
+  hmcSigners: Participant[];
 }
 
 export function defaultSignoffForm(project: Project, deliverableName: string, phaseName: string, members: Member[]): SignoffForm {
   const people = (client: boolean) => members.filter((m) => (client ? m.type === 'client' : m.type !== 'client'))
     .slice(0, 6).map((m) => ({ name: m.name, title: m.position || m.role || '' }));
+  const c = contactsFromMembers(members);
+  const signers = (pm: string, sponsor: string) => [{ name: pm, title: 'Project Manager' }, { name: sponsor, title: 'Project Sponsor' }];
   return {
     documentNo: '', application: project.softwareVersion || '', module: '', projectModel: '', place: '',
     phase: phaseName, start: project.startDate?.slice(0, 10) || '', end: '', description: deliverableName, deliverables: deliverableName,
+    leadClient: c.leadClient, leadHmc: c.leadHmc,
     clientParticipants: people(true), hmcParticipants: people(false),
+    clientSigners: signers(c.pmClient, c.sponsorClient), hmcSigners: signers(c.pmHmc, c.sponsorHmc),
   };
 }
 
-export async function downloadSignoff(project: Project, deliverableName: string, form: SignoffForm, contacts: DocContacts, signedDate: string | null) {
+/** Everything printed on the sign-off, shared by the Word and the PDF version. */
+export interface SignoffDoc {
+  client: string; job: string; application: string; module: string; projectModel: string; documentNo: string;
+  leadClient: string; leadHmc: string; place: string; start: string; end: string; phase: string;
+  description: string; deliverables: string[];
+  clientParticipants: Participant[]; hmcParticipants: Participant[];
+  signers: [Participant, Participant][];   // one row per signature block: [client, HUMANICA]
+  signedDate: string | null;
+  fileBase: string;
+}
+const filled = (list: Participant[] | undefined) => (list || []).filter((p) => p.name.trim() || p.title.trim());
+export function signoffDoc(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null): SignoffDoc {
+  const cs = filled(form.clientSigners), hs = filled(form.hmcSigners), blank = { name: '', title: '' };
+  const n = Math.max(1, cs.length, hs.length);
+  const items = lines(form.deliverables);
+  return {
+    client: project.client || project.name, job: project.code, application: form.application, module: form.module || 'All modules in scope',
+    projectModel: form.projectModel, documentNo: form.documentNo, leadClient: form.leadClient || '', leadHmc: form.leadHmc || '',
+    place: form.place, start: form.start, end: form.end, phase: form.phase, description: form.description || deliverableName,
+    deliverables: items.length ? items : [deliverableName],
+    clientParticipants: form.clientParticipants.filter((p) => p.name.trim()), hmcParticipants: form.hmcParticipants.filter((p) => p.name.trim()),
+    signers: Array.from({ length: n }, (_, k) => [cs[k] || blank, hs[k] || blank] as [Participant, Participant]),
+    signedDate,
+    fileBase: `${ymd(signedDate)} ${project.customerAbbreviation || project.code} ${deliverableName} Sign-off`,
+  };
+}
+
+/* Word look: Poppins in place of Montserrat, a smaller and calmer type scale (half-points), compact rows. */
+const SIZE: Record<string, string> = { 28: '24', 20: '18', 18: '16', 16: '15' };
+function restyle(xml: string): string {
+  return xml
+    .replace(/w:(ascii|hAnsi)="Montserrat(?: Medium)?"/g, 'w:$1="Poppins"')
+    .replace(/<w:rFonts ([^>]*)\/>/g, (m, a) => (/w:ascii="Poppins"/.test(a) && !/w:cs=/.test(a) ? `<w:rFonts ${a} w:cs="Tahoma"/>` : m))   // Thai text: Tahoma
+    .replace(/<w:(sz|szCs) w:val="(\d+)"\/>/g, (m, tag, v) => (SIZE[v] ? `<w:${tag} w:val="${SIZE[v]}"/>` : m));
+}
+function restyleStyles(xml: string): string {
+  return xml
+    .replace(/<w:rFonts w:asciiTheme="minorHAnsi" w:eastAsiaTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi" w:cstheme="minorBidi"\/>/,
+      '<w:rFonts w:ascii="Poppins" w:eastAsia="Poppins" w:hAnsi="Poppins" w:cs="Tahoma"/>')
+    .replace(/(<w:rPrDefault><w:rPr>[\s\S]*?)<w:sz w:val="22"\/><w:szCs w:val="28"\/>/, '$1<w:sz w:val="16"/><w:szCs w:val="16"/>')
+    .replace(/(<w:pPrDefault><w:pPr>)<w:spacing w:after="160" w:line="259" w:lineRule="auto"\/>/, '$1<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>')
+    .replace(/w:(ascii|hAnsi)="Montserrat(?: Medium)?"/g, 'w:$1="Poppins"');
+}
+type Cells = { cellsOf: (tr: string) => string[]; setCells: (tr: string, c: string[]) => string; fillCell: (tc: string, v: unknown, o?: unknown) => string; text: (x: string) => string };
+const ROW = /<w:tr[ >][\s\S]*?<\/w:tr>/g;
+/** The template has two signature blocks (spacer, Name, Title, Date); add blocks for more signers. */
+function addSignatureBlocks(doc: string, blocks: number): string {
+  if (blocks <= 2) return doc;
+  const at = doc.indexOf('Signatures'); const end = doc.indexOf('</w:tbl>', at);
+  if (at < 0 || end < 0) return doc;
+  const rows = doc.slice(at, end).match(ROW) || [];
+  if (rows.length < 4) return doc;
+  const last = rows.slice(-4).join('');
+  return doc.slice(0, end) + last.repeat(blocks - 2) + doc.slice(end);
+}
+/** Write the saved signers (name + title) into the signature blocks; drop the empty participant rows. */
+function fillSigners(doc: string, signers: [Participant, Participant][], U: Cells): string {
+  const at = doc.indexOf('Signatures'); let nb = -1;
+  // participant lists: after the "Name | Title | From – To" heading, drop the rows the form left blank (one stays when nobody is listed)
+  const head = doc.slice(0, at), rows = [...head.matchAll(ROW)];
+  const drop = new Set<number>();
+  let run: { k: number; empty: boolean }[] = [];
+  const close = () => { const data = run.slice(1); if (data.length) data.filter((r) => r.empty).slice(data.every((r) => r.empty) ? 1 : 0).forEach((r) => drop.add(r.k)); run = []; };
+  rows.forEach((m, k) => { if (U.cellsOf(m[0]).length === 3) run.push({ k, empty: !U.text(m[0]).trim() }); else close(); });
+  close();
+  let n = -1;
+  let out = head.replace(ROW, (tr) => { n += 1; return drop.has(n) ? '' : tr; });
+  out += doc.slice(at).replace(ROW, (tr) => {
+    const c = U.cellsOf(tr); if (c.length !== 4) return tr;
+    const label = U.text(c[0]).replace(/\s+/g, ' ').trim();
+    if (label === 'Name') nb += 1; else if (label !== 'Title' && label !== 'Date') return tr;
+    const pair = signers[nb]; if (!pair) return tr;
+    if (label === 'Date') { pair.forEach((p, k) => { if (!p.name.trim()) c[k * 2 + 1] = U.fillCell(c[k * 2 + 1], ''); }); return U.setCells(tr, c); }
+    const key = label === 'Name' ? 'name' : 'title';
+    c[1] = U.fillCell(c[1], pair[0][key]); c[3] = U.fillCell(c[3], pair[1][key]);
+    return U.setCells(tr, c);
+  });
+  return out;
+}
+async function loadSignoff() {
   const [{ default: JSZip }] = await Promise.all([import('jszip'), loadScript('/vendor/hub/cr-docx.js')]);
   await loadScript('/vendor/hub/project-docs.js');
   const filler = window.PSRDOCS;
   const tpl = window.PSR_DOC_TPL?.signoff;
-  if (!filler?.fillSignoff || !tpl) throw new Error('The sign-off template is not available');
+  const U = (window.PSRCR as unknown as { _u?: Cells } | undefined)?._u;
+  if (!filler?.fillSignoff || !tpl || !U) throw new Error('The sign-off template is not available');
+  return { JSZip, filler, tpl, U };
+}
+
+export async function downloadSignoff(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null) {
+  const { JSZip, filler, tpl, U } = await loadSignoff();
+  const d = signoffDoc(project, deliverableName, form, signedDate);
+  // the template, with one signature block per signer row
+  const src = await JSZip.loadAsync(b64(tpl));
+  src.file('word/document.xml', addSignatureBlocks(await src.file('word/document.xml')!.async('string'), d.signers.length));
+  const prepared = await src.generateAsync({ type: 'uint8array' });
   const so = {
-    app: form.application, module: form.module, no: form.documentNo, place: form.place, start: utc(form.start), end: utc(form.end), phase: form.phase,
-    desc: form.description, name: deliverableName, items: lines(form.deliverables),
-    pc: form.clientParticipants.filter((p) => p.name.trim()), ph: form.hmcParticipants.filter((p) => p.name.trim()),
+    app: d.application, module: d.module, no: d.documentNo, place: d.place, start: utc(d.start), end: utc(d.end), phase: d.phase,
+    desc: d.description, name: deliverableName, items: d.deliverables, pc: d.clientParticipants, ph: d.hmcParticipants,
     status: signedDate ? 'Signed' : '', signed: utc(signedDate),
   };
   const ctx = {
-    lang: 'en', tr: (v: string) => v, client: project.client || project.name, job: project.code, model: form.projectModel,
-    leadC: contacts.leadClient, leadH: contacts.leadHmc, pmC: contacts.pmClient, pmH: contacts.pmHmc, sponsorC: contacts.sponsorClient, sponsorH: contacts.sponsorHmc,
+    lang: 'en', tr: (v: string) => v, client: d.client, job: d.job, model: d.projectModel,
+    leadC: d.leadClient, leadH: d.leadHmc, pmC: '', pmH: '', sponsorC: '', sponsorH: '',
   };
-  const zip = await filler.fillSignoff(b64(tpl), so, ctx, JSZip);
+  const zip = await filler.fillSignoff!(prepared, so, ctx, JSZip) as unknown as InstanceType<typeof JSZip>;
+  zip.file('word/document.xml', restyle(fillSigners(await zip.file('word/document.xml')!.async('string'), d.signers, U)));
+  for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d*\.xml$/.test(n))) zip.file(name, restyle(await zip.file(name)!.async('string')));
+  zip.file('word/styles.xml', restyleStyles(await zip.file('word/styles.xml')!.async('string')));
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', mimeType: DOCX });
-  downloadBytes(bytes, `${ymd(signedDate)} ${project.customerAbbreviation || project.code} ${deliverableName} Sign-off.docx`, DOCX);
+  downloadBytes(bytes, `${d.fileBase}.docx`, DOCX);
+}
+
+/** The same sign-off as a PDF (same sections, Poppins; the company logo is taken from the Word template). */
+export async function downloadSignoffPdf(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null) {
+  const { JSZip, tpl } = await loadSignoff();
+  const zip = await JSZip.loadAsync(b64(tpl));
+  const logo = await zip.file('word/media/image1.png')?.async('base64');
+  const { renderSignoffPdf } = await import('./signoffPdf');
+  await renderSignoffPdf(signoffDoc(project, deliverableName, form, signedDate), logo ? `data:image/png;base64,${logo}` : null);
 }

@@ -5,7 +5,7 @@ import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, Plus, Printer, RefreshCw, Trash2, UserCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, FileSignature, Plus, Printer, RefreshCw, Trash2, UserCheck } from 'lucide-react';
 import { Btn, C } from '../Common';
 import { useMasterCodes } from '../../queries';
 import { useAuth } from '../../contexts/AuthContext';
@@ -13,6 +13,12 @@ import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { projectPath } from '../../utils/projectRoutes';
 import { RESULT_LOOK, SECTIONS, goLiveApi, readiness, type GoLiveItem, type GoLiveResult, type GoLiveSection } from '../../services/goLive';
 import type { Project } from '../../types';
+import SignoffFormModal from '../Documents/SignoffFormModal';
+import { loadSignoffRecord, saveSignoffForm } from '../Documents/signoffStore';
+import type { SignoffForm } from '../../utils/companyDocs';
+
+/** The methodology deliverable "Go-live sign-off": its form is shared with Project › Methodology. */
+const GO_LIVE_DELIVERABLE = { id: 'GL', name: 'Go-live sign-off', phase: 'Go-Live' };
 
 const today = () => new Date().toISOString().slice(0, 10);
 const dmy = (v?: string | null) => (v ? v.split('-').reverse().join('/') : '');
@@ -37,6 +43,7 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
   const [filter, setFilter] = React.useState<'all' | 'open' | 'fail'>('all');
   const [open, setOpen] = React.useState<Set<string>>(new Set());
   const [adding, setAdding] = React.useState<{ section: GoLiveSection; title: string } | null>(null);
+  const [signoff, setSignoff] = React.useState<{ form: Partial<SignoffForm> | null; signedDate: string | null } | null>(null);
   const me = profile?.fullName || profile?.email || '';
 
   const load = React.useCallback(async () => {
@@ -77,7 +84,20 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
   const shown = items.filter((i) => filter === 'all' || (filter === 'open' ? i.result === 'pending' || i.result === 'fail' : i.result === 'fail'));
   const issueOf = (id: string | null) => (id ? issues.find((x) => x.id === id) : undefined);
 
-  const printSignOff = () => {
+  /** Sign-off on the company template (the same form and record as Methodology › Go-live sign-off). */
+  const openSignOff = async () => {
+    try { setSignoff(await loadSignoffRecord(project.id, GO_LIVE_DELIVERABLE.id)); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not load the sign-off'); }
+  };
+  const signoffDefaults: Partial<SignoffForm> = {
+    description: 'Go-live readiness check and acceptance of the system for go-live',
+    deliverables: [
+      `Go-live checklist: ${items.length} checks, ${sum.pct}% passed, ${sum.fails} failed`,
+      sum.ready ? 'Result: READY for go-live' : `Result: NOT ready (${sum.readinessOpen} readiness item(s) open)`,
+    ].join('\n'),
+  };
+
+  const printChecklist = () => {
     const pm = members.find((m) => m.projectId === project.id && m.type === 'internal' && m.projectRole === 'pm');
     const adv = members.find((m) => m.projectId === project.id && m.type === 'internal' && m.projectRole === 'advisor');
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
@@ -123,7 +143,8 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
           {canWrite && <Btn small variant="ghost" disabled={busy} onClick={() => void run(async () => { const n = await goLiveApi.addStandard(project, items); toast(n ? `${n} topic(s) added` : 'Nothing new to add'); })}
             title="Add standard topics for what the customer bought that are not here yet"><RefreshCw size={13} className="mr-1" />Add standard topics</Btn>}
           {canWrite && <Btn small variant="ghost" onClick={() => setAdding({ section: 'readiness', title: '' })}><Plus size={13} className="mr-1" />Add a topic</Btn>}
-          <Btn small variant="outline" onClick={printSignOff} disabled={!items.length}><Printer size={13} className="mr-1" />Print sign-off</Btn>
+          <Btn small variant="ghost" onClick={printChecklist} disabled={!items.length}><Printer size={13} className="mr-1" />Print checklist</Btn>
+          <Btn small variant="outline" onClick={() => void openSignOff()} disabled={!items.length}><FileSignature size={13} className="mr-1" />Sign-off</Btn>
         </div>
       </div>
 
@@ -258,6 +279,26 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
             </div>
           </div>
         </div>
+      )}
+
+      {signoff && (
+        <SignoffFormModal
+          project={project}
+          deliverableName={GO_LIVE_DELIVERABLE.name}
+          phaseName={GO_LIVE_DELIVERABLE.phase}
+          members={members.filter((m) => m.projectId === project.id)}
+          saved={signoff.form}
+          defaults={signoffDefaults}
+          signedDate={signoff.signedDate}
+          canEdit={canWrite}
+          onClose={() => setSignoff(null)}
+          onSave={async (form) => {
+            const err = await saveSignoffForm(project.id, GO_LIVE_DELIVERABLE.id, form);
+            if (err) { toast.error(err); return false; }
+            setSignoff((s) => (s ? { ...s, form } : s));
+            return true;
+          }}
+        />
       )}
     </div>
   );

@@ -61,6 +61,15 @@ describe('recalcParents (roll-up to parent tasks)', () => {
     expect(out.get('p')).toMatchObject({ startDate: '2026-12-14', endDate: '2026-12-31' });
   });
 
+  it('gives the parent its duration in working days, like the saved value', () => {
+    const out = byId(recalcParents([
+      task({ id: 'p' }),
+      task({ id: 'c1', parentId: 'p', startDate: '2026-12-14', endDate: '2026-12-18' }),   // Mon–Fri
+      task({ id: 'c2', parentId: 'p', startDate: '2026-12-21', endDate: '2026-12-25' }),   // next Mon–Fri
+    ]));
+    expect(out.get('p')?.duration).toBe(10);
+  });
+
   it('marks the parent 100% and finished on the latest child end when every child is done', () => {
     const out = byId(recalcParents([
       task({ id: 'p' }),

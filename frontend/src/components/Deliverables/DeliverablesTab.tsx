@@ -7,10 +7,10 @@ import { useNavigate } from 'react-router-dom';
 import { FormModal, tw } from '../Admin/AdminUi';
 import { projectPath } from '../../utils/projectRoutes';
 import SignoffFormModal from '../Documents/SignoffFormModal';
+import { saveSignoffForm } from '../Documents/signoffStore';
 import MethodBoard from '../Methodology/MethodBoard';
 import { CreateTasksModal, GateChecks, LinkCell, LinkTasksModal, TaskCell } from './DeliverableParts';
 import { useStore } from '../../store';
-import { supabase } from '../../services/supabase';
 import { taskApi } from '../../services/api';
 import type { SignoffForm } from '../../utils/companyDocs';
 import type { Task } from '../../types';
@@ -509,9 +509,8 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
           canEdit={canWrite}
           onClose={() => setSignoffFor(null)}
           onSave={async (form) => {
-            const { error } = await supabase.from('project_deliverables')
-              .upsert({ project_id: projectId, deliverable_id: signoffFor.id, form }, { onConflict: 'project_id,deliverable_id' });
-            if (error) { toast.error(/column .*form/i.test(error.message) ? 'Run the migration 2026-11-28-document-forms.sql to save sign-off forms.' : error.message); return false; }
+            const error = await saveSignoffForm(projectId, signoffFor.id, form);
+            if (error) { toast.error(error); return false; }
             setState((s) => ({ ...s, [signoffFor.id]: { ...(s[signoffFor.id] || { projectId, deliverableId: signoffFor.id, status: 'planned', owner: null, dueDate: null, completedDate: null, link: '', notes: '', updatedAt: '' }), form: form as unknown as Record<string, unknown> } }));
             return true;
           }}

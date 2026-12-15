@@ -138,14 +138,10 @@ export function recalcParents(tasks: Task[]): Task[] {
         }
       }
 
-      // Recalc duration from new dates
+      // Duration from the new dates, in working days (Mon–Fri, both ends counted) — the same as what is saved
       if (parent.startDate && parent.endDate) {
-        const s = new Date(parent.startDate).getTime();
-        const e = new Date(parent.endDate).getTime();
-        const dur = Math.max(0, Math.round((e - s) / 86400000));
-        if (parent.duration !== dur) {
-          parent.duration = dur;
-        }
+        const dur = calcDurationFromDates(parent);
+        if (parent.duration !== dur) parent.duration = dur;
       }
     }
   }
