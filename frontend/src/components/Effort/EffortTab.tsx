@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
+import { efforts as effortsData } from '../../queries/projectData';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { StatStrip, Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
@@ -15,11 +16,14 @@ interface Props {
   projectId: string;
   extraActions?: React.ReactNode;
 }
+const NO_EFFORTS: Effort[] = [];
 const PHASE_OPTIONS = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Phase 5'];
 
 export default function EffortTab({ projectId, extraActions }: Props) {
-  const { efforts: allEfforts, effortLines, tasks, masterCodes, activeProject, fetchEfforts, fetchTasks, createEffort, updateEffort, updateEffortMonthly, deleteEffort } = useStore();
-  const projectEfforts = allEfforts.filter((e) => e.projectId === projectId);
+  const { effortLines, tasks, masterCodes, activeProject, fetchTasks } = useStore();
+  const projectEfforts = effortsData.useList(projectId).data ?? NO_EFFORTS;
+  const { create: createEffort, update: updateEffort, remove: deleteEffort } = effortsData.useMutations(projectId);
+  const updateEffortMonthly = useCallback((id: string, month: string, manday: number) => effortsData.updateMonthly(projectId, id, month, manday), [projectId]);
   // Budget Control lines (template activities) vs. the older free-form lines, which stay until copied and deleted.
   const standardEfforts = projectEfforts.filter((e) => standardLineOf(e.module));
   const efforts = projectEfforts.filter((e) => !standardLineOf(e.module));
@@ -35,7 +39,6 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   const isMobile = windowWidth < 768;
 
   useEffect(() => {
-    fetchEfforts(projectId);
     fetchTasks(projectId);
   }, [projectId]);
 

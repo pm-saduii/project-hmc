@@ -1,5 +1,6 @@
-import { changeRequests as crData, issues as issuesData, milestones as msData, risks as risksData, type CRWithItems } from '../queries/projectData';
-import type { Issue, Milestone, Risk } from '../types';
+import { changeRequests as crData, efforts as effortsData, issues as issuesData, milestones as msData, risks as risksData, type CRWithItems } from '../queries/projectData';
+import type { Effort, Issue, Milestone, Risk } from '../types';
+const NO_EFFORTS: Effort[] = [];
 const NO_MILESTONES: Milestone[] = [];
 const NO_RISKS: Risk[] = [];
 const NO_ISSUES: Issue[] = [];
@@ -78,7 +79,6 @@ export default function OnePagePage() {
   const masterCodes = useStore((s) => s.masterCodes);
   const activeProject = useStore((s) => s.activeProject);
   const tasks = useStore((s) => s.tasks);
-  const efforts = useStore((s) => s.efforts);
   const progressSnapshots = useStore((s) => s.projectProgressSnapshots);
 
   const [query, setQuery] = React.useState('');
@@ -106,6 +106,7 @@ export default function OnePagePage() {
   const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
   const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
   const milestones = msData.useList(selected?.id ?? '').data ?? NO_MILESTONES;
+  const efforts = effortsData.useList(selected?.id ?? '').data ?? NO_EFFORTS;
   const changeRequests = crData.useList(selected?.id ?? '').data ?? NO_CRS;
 
   // Report state of every project for the month (list badges).
@@ -129,7 +130,7 @@ export default function OnePagePage() {
     if (store.activeProject?.id !== selected.id) store.setActiveProject(selected);
     const s = useStore.getState();
     void Promise.allSettled([
-      s.fetchTasks(selected.id), msData.fetch(selected.id), s.fetchEfforts(selected.id),
+      s.fetchTasks(selected.id), msData.fetch(selected.id), effortsData.fetch(selected.id),
       crData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id),
       s.fetchProjectProgressSnapshots(selected.id),
     ]).then(() => { if (alive) setLoadedKey(selected.id); });

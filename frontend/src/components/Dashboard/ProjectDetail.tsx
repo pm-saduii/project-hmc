@@ -1,4 +1,4 @@
-import { activities, changeRequests, environments, issues, members, milestones, risks } from '../../queries/projectData';
+import { activities, changeRequests, efforts, environments, issues, members, milestones, risks } from '../../queries/projectData';
 import { fetchChecklistTopics } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -597,11 +597,9 @@ export default function ProjectDetail({ project }: Props) {
   const {
     projects,
     tasks,
-    efforts,
     fetchProjects,
     fetchTasks,
     fetchProjectProgressSnapshots,
-    fetchEfforts,
   } = useStore();
 
   const { masterCodes } = useStore();
@@ -678,7 +676,7 @@ export default function ProjectDetail({ project }: Props) {
         await milestones.fetch(project.id, true);
       } else if (copyScope === 'effort') {
         await effortApi.copyFromProject(copySourceProjectId, project.id);
-        await fetchEfforts(project.id);
+        await efforts.fetch(project.id, true);
       } else if (copyScope === 'risks') {
         await riskApi.copyFromProject(copySourceProjectId, project.id);
         await risks.fetch(project.id, true);
@@ -724,7 +722,7 @@ export default function ProjectDetail({ project }: Props) {
       fetchProjectProgressSnapshots(project.id),
       members.prefetch(project.id),
       milestones.prefetch(project.id),
-      fetchEfforts(project.id),
+      efforts.prefetch(project.id),
       changeRequests.prefetch(project.id),
       issues.prefetch(project.id),
       risks.prefetch(project.id),
@@ -735,7 +733,6 @@ export default function ProjectDetail({ project }: Props) {
     project?.id,
     fetchTasks,
     fetchProjectProgressSnapshots,
-    fetchEfforts,
   ]);
 
   return (

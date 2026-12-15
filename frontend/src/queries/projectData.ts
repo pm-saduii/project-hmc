@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, crApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ChangeRequest, CRItem, Issue, Member, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import toast from 'react-hot-toast';
+import { activityApi, crApi, effortApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Effort, Issue, Member, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -19,7 +20,8 @@ interface ListApi<T, In> {
 
 /** Query + create / update / delete for one per-project list. New rows go first or last, as the store did. */
 /** In = what create / update take (defaults to Partial<T>; change requests also take their line items). onChange runs after every save. */
-function projectList<T extends { id: string }, In = Partial<T>>(name: string, api: ListApi<T, In>, newRowsAt: 'start' | 'end', onChange?: () => void) {
+/** merge(saved, old) builds the cached row after an update (default: the saved row). */
+function projectList<T extends { id: string }, In = Partial<T>>(name: string, api: ListApi<T, In>, newRowsAt: 'start' | 'end', onChange?: () => void, merge?: (saved: T, old: T) => T) {
   const key = (projectId: string) => [...projectKey(projectId), name] as const;
   const fetchList = async (projectId: string) => (await api.getByProject(projectId)).data;
 
@@ -39,7 +41,7 @@ function projectList<T extends { id: string }, In = Partial<T>>(name: string, ap
     });
     const update = useMutation({
       mutationFn: async ({ id, row }: { id: string; row: In }) => (await api.update(id, row)).data,
-      onSuccess: (row) => patch((list) => list.map((item) => (item.id === row.id ? row : item))),
+      onSuccess: (row) => patch((list) => list.map((item) => (item.id === row.id ? (merge ? merge(row, item) : row) : item))),
     });
     const remove = useMutation({
       mutationFn: async (id: string) => { await api.remove(id); return id; },
@@ -90,3 +92,30 @@ export const members = projectList<Member>('members', memberApi, 'end');
 const NO_MEMBERS: Member[] = [];
 /** The project's member list (empty until loaded or with no project). */
 export const useProjectMembers = (projectId: string | undefined) => members.useList(projectId ?? '').data ?? NO_MEMBERS;
+
+// ── Effort (budget lines with man-days per month) ─────────────
+// An update returns the line without its months, so the cached months stay.
+const effortList = projectList<Effort>('efforts', effortApi, 'end', undefined, (saved, old) => ({ ...saved, monthly: old.monthly }));
+// Pending debounced saves for monthly cells, keyed by "effortId|yyyy-MM".
+const effortMonthlyTimers = new Map<string, number>();
+export const efforts = {
+  ...effortList,
+  /** Show the new man-days at once; the save waits 600 ms per cell so typing "12.5" sends one request. */
+  updateMonthly: (projectId: string, id: string, month: string, manday: number) => {
+    queryClient.setQueryData<Effort[]>(effortList.key(projectId), (list) =>
+      (list ?? []).map((e) => (e.id === id ? { ...e, monthly: { ...e.monthly, [month]: manday } } : e)));
+    const timerKey = `${id}|${month}`;
+    const pending = effortMonthlyTimers.get(timerKey);
+    if (pending) window.clearTimeout(pending);
+    effortMonthlyTimers.set(timerKey, window.setTimeout(async () => {
+      effortMonthlyTimers.delete(timerKey);
+      try {
+        await effortApi.updateMonthly(id, month, manday);
+      } catch (e) {
+        toast.error(`Could not save effort: ${(e as Error).message}`);
+        // Reload so the grid shows what is really stored.
+        void queryClient.invalidateQueries({ queryKey: effortList.key(projectId) });
+      }
+    }, 600));
+  },
+};

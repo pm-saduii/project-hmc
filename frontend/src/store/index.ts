@@ -1,7 +1,6 @@
 import { create } from 'zustand';
-import toast from 'react-hot-toast';
-import type { Project, Task, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -13,7 +12,6 @@ interface Store {
   projectsLoading: boolean;
   activeProject: Project | null;
   tasks: Task[];
-  efforts: Effort[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
@@ -41,11 +39,6 @@ interface Store {
 
 
 
-  fetchEfforts:    (pid: string) => Promise<void>;
-  createEffort:    (e: Partial<Effort>) => Promise<void>;
-  updateEffort:    (id: string, e: Partial<Effort>) => Promise<void>;
-  updateEffortMonthly: (id: string, month: string, manday: number) => Promise<void>;
-  deleteEffort:    (id: string) => Promise<void>;
 
 
 
@@ -63,16 +56,13 @@ interface Store {
   deleteProjectProgressSnapshot: (id: string) => Promise<void>;
 }
 
-// Pending debounced saves for effort monthly cells, keyed by "effortId|yyyy-MM".
-const effortMonthlyTimers = new Map<string, number>();
-
 let projectsRequest: Promise<void> | null = null;
 
 export const useStore = create<Store>((set, get) => ({
   // Track pending save/delete operations globally for minimal UI loading state.
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
-  tasks: [], efforts: [],
+  tasks: [],
   projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
@@ -160,7 +150,6 @@ export const useStore = create<Store>((set, get) => ({
         projects: s.projects.filter(p => p.id !== id),
         activeProject: s.activeProject?.id === id ? null : s.activeProject,
         tasks: s.tasks.filter(item => item.projectId !== id),
-        efforts: s.efforts.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -170,7 +159,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], efforts: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -272,63 +261,6 @@ export const useStore = create<Store>((set, get) => ({
 
 
 
-  // ── Efforts ────────────────────────────────────────────────────────────────
-  fetchEfforts: async (pid?: string) => { set({ efforts: (await effortApi.getByProject(pid)).data }); },
-  createEffort: async (e)   => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await effortApi.create(e);
-      set(s => ({ efforts: [...s.efforts, r.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateEffort: async (id, e) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await effortApi.update(id, e);
-      set(s => ({ efforts: s.efforts.map(x => x.id === id ? { ...r.data, monthly: x.monthly } : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateEffortMonthly: async (id, month, manday) => {
-    // Optimistic update right away; the save is debounced per cell so typing
-    // "12.5" sends one request instead of one per keystroke.
-    set(s => ({ efforts: s.efforts.map(e => e.id === id ? { ...e, monthly: { ...e.monthly, [month]: manday } } : e) }));
-    const key = `${id}|${month}`;
-    const pending = effortMonthlyTimers.get(key);
-    if (pending) window.clearTimeout(pending);
-    effortMonthlyTimers.set(key, window.setTimeout(async () => {
-      effortMonthlyTimers.delete(key);
-      try {
-        await effortApi.updateMonthly(id, month, manday);
-      } catch (e) {
-        toast.error(`Could not save effort: ${(e as Error).message}`);
-        // Reload so the grid shows what is really stored.
-        const projectId = get().efforts.find((effort) => effort.id === id)?.projectId;
-        if (projectId) await get().fetchEfforts(projectId).catch(() => undefined);
-      }
-    }, 600));
-  },
-  deleteEffort: async (id)  => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await effortApi.remove(id);
-      set(s => ({ efforts: s.efforts.filter(e => e.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
 
