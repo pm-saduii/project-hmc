@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { notificationsApi } from '../services/notifications';
 import { teamsApi } from '../services/teams';
 import { adminUsersApi } from '../services/adminUsers';
 import { supabase } from '../services/supabase';
 import { methodologyApi } from '../services/methodology';
-import { projectChecklistApi } from '../services/api';
+import { noteApi, projectChecklistApi } from '../services/api';
+import type { Note } from '../types';
 import { queryClient } from './client';
 
 export { queryClient, errorText } from './client';
@@ -22,6 +23,7 @@ export const qk = {
   methodology: ['methodology'] as const,
   phaseGates: ['methodology', 'gates'] as const,
   checklistTopics: ['checklist-topics'] as const,
+  notes: ['system-notes'] as const,
 };
 
 // ── Shared reference data ─────────────────────────────────────
@@ -81,3 +83,27 @@ export const useEmailLogs = () => useQuery({
     return (data || []) as EmailLog[];
   },
 });
+
+// ── System notes (Settings › System Notes) ────────────────────
+export const useNotes = () => useQuery({ queryKey: qk.notes, queryFn: async () => (await noteApi.getAll()).data });
+/** Create / update / delete; each patches the cached list. */
+export function useNoteMutations() {
+  const patch = (fn: (list: Note[]) => Note[]) => queryClient.setQueryData<Note[]>(qk.notes, (list) => fn(list ?? []));
+  const create = useMutation({
+    mutationFn: async (note: Partial<Note>) => (await noteApi.create(note)).data,
+    onSuccess: (note) => patch((list) => [...list, note]),
+  });
+  const update = useMutation({
+    mutationFn: async ({ id, note }: { id: string; note: Partial<Note> }) => (await noteApi.update(id, note)).data,
+    onSuccess: (note) => patch((list) => list.map((item) => (item.id === note.id ? note : item))),
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => { await noteApi.remove(id); return id; },
+    onSuccess: (id) => patch((list) => list.filter((item) => item.id !== id)),
+  });
+  return {
+    create: create.mutateAsync,
+    update: (id: string, note: Partial<Note>) => update.mutateAsync({ id, note }),
+    remove: remove.mutateAsync,
+  };
+}

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Project, MasterCode, Note } from '../types';
-import { projectApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, MasterCode } from '../types';
+import { projectApi, masterCodeApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -11,7 +11,6 @@ interface Store {
   projects: Project[];
   projectsLoading: boolean;
   activeProject: Project | null;
-  notes: Note[];
   masterCodes: MasterCode[];
   /** Effort items (Budget Control lines) from Settings › Effort Items. */
   effortLines: StandardLine[];
@@ -28,22 +27,6 @@ interface Store {
   updateProject: (id: string, p: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   setActiveProject: (p: Project | null) => void;
-
-
-
-
-
-
-
-
-
-
-  fetchNotes: () => Promise<void>;
-  createNote: (note: Partial<Note>) => Promise<Note>;
-  updateNote: (id: string, note: Partial<Note>) => Promise<Note>;
-  deleteNote: (id: string) => Promise<void>;
-
-
 }
 
 let projectsRequest: Promise<void> | null = null;
@@ -54,7 +37,6 @@ export const useStore = create<Store>((set, get) => ({
   projects: [], projectsLoading: false, activeProject: null,
   masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
-  notes: [],
   dataLoading: false, error: null,
 
   // ── Projects ───────────────────────────────────────────────────────────────
@@ -148,58 +130,4 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
   setActiveProject: (p) => set({ activeProject: p }),
-
-  // ── Notes ──────────────────────────────────────────────────────────────────
-  fetchNotes: async () => {
-    try { set({ notes: (await noteApi.getAll()).data }); }
-    catch (e) { set({ error: (e as Error).message }); }
-  },
-  createNote: async (note) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await noteApi.create(note);
-      set((s) => ({ notes: [...s.notes, res.data].sort((a, b) => String(a.id).localeCompare(String(b.id))) }));
-      return res.data;
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateNote: async (id, note) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await noteApi.update(id, note);
-      set((s) => ({ notes: s.notes.map((item) => (item.id === id ? res.data : item)).sort((a, b) => String(a.id).localeCompare(String(b.id))) }));
-      return res.data;
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteNote: async (id) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await noteApi.remove(id);
-      set((s) => ({ notes: s.notes.filter((item) => item.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-
-
-
-
-
-
-
-
-
-
 }));

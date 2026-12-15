@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useStore } from '../../store';
+import { useNoteMutations, useNotes } from '../../queries';
 import type { Note } from '../../types';
 import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, TD, TH, Textarea } from '../Common';
 import { fmtDate } from '../../utils';
+
+const NO_NOTES: Note[] = [];
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -22,13 +24,8 @@ function emptyNote(): Partial<Note> {
 }
 
 export default function SystemNotesModal({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
-  const notes = useStore((s) => s.notes);
-  const createNote = useStore((s) => s.createNote);
-  const updateNote = useStore((s) => s.updateNote);
-  const deleteNote = useStore((s) => s.deleteNote);
-  const fetchNotes = useStore((s) => s.fetchNotes);
-  // As a page there is no opener that loads the notes first.
-  useEffect(() => { if (inline) void fetchNotes(); }, [inline, fetchNotes]);
+  const notes = useNotes().data ?? NO_NOTES;
+  const { create: createNote, update: updateNote, remove: deleteNote } = useNoteMutations();
   const [editing, setEditing] = useState<Partial<Note> | null>(null);
   const [deleting, setDeleting] = useState<Note | null>(null);
 
