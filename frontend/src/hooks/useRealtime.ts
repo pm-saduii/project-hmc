@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { useStore } from '../store';
+import { queryClient } from '../queries/client';
+import { activities } from '../queries/projectData';
 
 /**
  * Subscribe to Supabase Realtime changes for the active project.
@@ -15,7 +17,6 @@ export function useRealtimeSubscription(projectId: string | undefined) {
     fetchCRs,
     fetchIssues,
     fetchRisks,
-    fetchActivities,
     fetchProjects,
   } = useStore();
 
@@ -30,7 +31,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
     const later = (key: string, run: () => unknown) => () => {
       window.clearTimeout(timers.get(key));
       const tick = () => {
-        if ((useStore.getState() as unknown as { _pendingMutationCount?: number })._pendingMutationCount) {
+        if ((useStore.getState() as unknown as { _pendingMutationCount?: number })._pendingMutationCount || queryClient.isMutating() > 0) {
           timers.set(key, window.setTimeout(tick, 600));
           return;
         }
@@ -80,7 +81,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'activities', filter: `project_id=eq.${projectId}` },
-        later('activities', () => fetchActivities(projectId))
+        later('activities', () => queryClient.invalidateQueries({ queryKey: activities.key(projectId) }))
       )
       .subscribe();
 
@@ -88,7 +89,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
       timers.forEach((id) => window.clearTimeout(id));
       supabase.removeChannel(channel);
     };
-  }, [projectId, fetchTasks, fetchMembers, fetchMilestones, fetchEfforts, fetchCRs, fetchIssues, fetchRisks, fetchActivities]);
+  }, [projectId, fetchTasks, fetchMembers, fetchMilestones, fetchEfforts, fetchCRs, fetchIssues, fetchRisks]);
 
   // Also subscribe to project-level changes (dashboard refresh)
   useEffect(() => {

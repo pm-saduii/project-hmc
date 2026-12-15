@@ -9,6 +9,7 @@ import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, TD, TH, Text
 import { fmtDate, todayISO } from '../../utils';
 import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Activity } from '../../types';
+import { activities as activitiesData } from '../../queries/projectData';
 
 interface Props {
   projectId: string;
@@ -38,16 +39,12 @@ function formatDateDMYDash(value: string | Date): string {
   return `${dd}/${mm}/${yyyy}`; // app standard dd/mm/yyyy
 }
 
+const EMPTY: Activity[] = [];
+
 export default function ActivitiesTab({ projectId }: Props) {
-  const {
-    activities,
-    masterCodes,
-    activeProject,
-    fetchActivities,
-    createActivity,
-    updateActivity,
-    deleteActivity,
-  } = useStore();
+  const { masterCodes, activeProject } = useStore();
+  const activities = activitiesData.useList(projectId).data ?? EMPTY;
+  const { create: createActivity, update: updateActivity, remove: deleteActivity } = activitiesData.useMutations(projectId);
   const { profile } = useAuth();
 
   const [modal, setModal] = useState<Partial<Activity> | null>(null);
@@ -55,10 +52,6 @@ export default function ActivitiesTab({ projectId }: Props) {
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const isMobile = windowWidth < 768;
   const canEdit = profile?.role !== 'client';
-
-  useEffect(() => {
-    fetchActivities(projectId);
-  }, [projectId]);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);

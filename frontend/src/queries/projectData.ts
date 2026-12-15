@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { projectEnvironmentApi, projectLessonsApi } from '../services/api';
-import type { ProjectEnvironment, ProjectLessonLearned } from '../types';
+import { activityApi, projectEnvironmentApi, projectLessonsApi } from '../services/api';
+import type { Activity, ProjectEnvironment, ProjectLessonLearned } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -55,3 +55,6 @@ export const lessons = projectList<ProjectLessonLearned>('lessons', projectLesso
 
 // ── Environments (Dev / Test / Prod …) ────────────────────────
 export const environments = projectList<ProjectEnvironment>('environments', projectEnvironmentApi, 'end');
+
+// ── Activities (meetings, deliveries, calls …) ─────────────────
+export const activities = projectList<Activity>('activities', activityApi, 'start');

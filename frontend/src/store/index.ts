@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectProgressSnapshot, MasterCode, Activity, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectProgressApi, masterCodeApi, activityApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -19,7 +19,6 @@ interface Store {
   changeRequests: (ChangeRequest & { items: CRItem[] })[];
   issues: Issue[];
   risks: Risk[];
-  activities: Activity[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
@@ -76,10 +75,6 @@ interface Store {
   updateRisk:      (id: string, r: Partial<Risk>) => Promise<void>;
   deleteRisk:      (id: string) => Promise<void>;
 
-  fetchActivities: (pid: string) => Promise<void>;
-  createActivity:  (a: Partial<Activity>) => Promise<void>;
-  updateActivity:  (id: string, a: Partial<Activity>) => Promise<void>;
-  deleteActivity:  (id: string) => Promise<void>;
 
 
   fetchNotes: () => Promise<void>;
@@ -103,7 +98,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
-  changeRequests: [], issues: [], risks: [], activities: [], projectProgressSnapshots: [], masterCodes: [],
+  changeRequests: [], issues: [], risks: [], projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -195,7 +190,6 @@ export const useStore = create<Store>((set, get) => ({
         changeRequests: s.changeRequests.filter(item => item.projectId !== id),
         issues: s.issues.filter(item => item.projectId !== id),
         risks: s.risks.filter(item => item.projectId !== id),
-        activities: s.activities.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -205,7 +199,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [], risks: [], activities: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [], risks: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -558,44 +552,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Activities ─────────────────────────────────────────────────────────────
-  fetchActivities: async (pid?: string) => { set({ activities: (await activityApi.getByProject(pid)).data }); },
-  createActivity: async (a) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await activityApi.create(a);
-      set((s) => ({ activities: [res.data, ...s.activities] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateActivity: async (id, a) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await activityApi.update(id, a);
-      set((s) => ({ activities: s.activities.map((x) => (x.id === id ? res.data : x)) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteActivity: async (id) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await activityApi.remove(id);
-      set((s) => ({ activities: s.activities.filter((x) => x.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
   fetchProjectProgressSnapshots: async (pid: string) => {
