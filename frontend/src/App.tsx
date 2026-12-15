@@ -14,6 +14,7 @@ import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
 import { useProjectsAccess } from './services/access';
 import { useIsMutating } from '@tanstack/react-query';
+import { preloadAllPages } from './utils/preloadPages';
 
 const noop = () => undefined;
 
@@ -76,6 +77,9 @@ export default function App() {
     if (!configured) fetchProjects();
     if (!configured || user) { fetchMasterCodes(); fetchEffortLines(); }
   }, [fetchProjects, fetchMasterCodes, fetchEffortLines, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Signed in: load every page's code in the background, so a deploy cannot force a full reload on a menu click.
+  useEffect(() => { if (user?.id) preloadAllPages(); }, [user?.id]);
 
   const isDark = theme === 'dark';
 

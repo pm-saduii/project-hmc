@@ -11,6 +11,8 @@ import './index.css';
 // Pages load in separate files. After a new deploy, a tab opened earlier asks for files
 // that no longer exist; reload once to pick up the new build instead of showing a blank page.
 window.addEventListener('vite:preloadError', (event) => {
+  // A background preload (utils/preloadPages) that hit a newer deploy: skip it quietly, never reload mid-work.
+  if (window.__hmcBackgroundLoads) { event.preventDefault(); return; }
   const key = 'hmc-chunk-reload-at';
   let last = 0;
   try { last = Number(window.sessionStorage.getItem(key) || 0); } catch { /* storage unavailable */ }
