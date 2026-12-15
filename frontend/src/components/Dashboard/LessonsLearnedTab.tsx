@@ -5,7 +5,7 @@ import jsPDF from 'jspdf';
 import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, Textarea } from '../Common';
 import { fmtDate, todayISO } from '../../utils';
 import { errorText } from '../../queries';
-import { useLessonMutations, useProjectLessons } from '../../queries/projectData';
+import { lessons as lessonsData } from '../../queries/projectData';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Project, ProjectLessonLearned } from '../../types';
@@ -47,9 +47,9 @@ function Tag({ value }: { value: string }) {
 }
 
 export default function LessonsLearnedTab({ project }: { project: Project }) {
-  const lessonsQ = useProjectLessons(project.id);
+  const lessonsQ = lessonsData.useList(project.id);
   const lessons = useMemo(() => lessonsQ.data ?? [], [lessonsQ.data]);
-  const { createLesson, updateLesson, deleteLesson } = useLessonMutations(project.id);
+  const { create: createLesson, update: updateLesson, remove: deleteLesson } = lessonsData.useMutations(project.id);
   const permission = useRolePermissions();
   const { profile } = useAuth();
   const canEdit = profile?.role !== 'client' && permission.getScreenAccess('lessons') === 'full';

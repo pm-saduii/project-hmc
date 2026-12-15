@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { projectLessonsApi } from '../services/api';
-import type { ProjectLessonLearned } from '../types';
+import { projectEnvironmentApi, projectLessonsApi } from '../services/api';
+import type { ProjectEnvironment, ProjectLessonLearned } from '../types';
+import { queryClient } from './client';
 
 /**
  * Data that belongs to one project, moving here from the Zustand store one type at a time.
@@ -9,34 +10,48 @@ import type { ProjectLessonLearned } from '../types';
  */
 export const projectKey = (projectId: string) => ['project', projectId] as const;
 
-// ── Lessons learned ───────────────────────────────────────────
-export const lessonsKey = (projectId: string) => [...projectKey(projectId), 'lessons'] as const;
-
-export const useProjectLessons = (projectId: string) => useQuery({
-  queryKey: lessonsKey(projectId),
-  queryFn: async () => (await projectLessonsApi.getByProject(projectId)).data,
-  enabled: !!projectId,
-});
-
-export function useLessonMutations(projectId: string) {
-  const qc = useQueryClient();
-  const patch = (fn: (list: ProjectLessonLearned[]) => ProjectLessonLearned[]) =>
-    qc.setQueryData<ProjectLessonLearned[]>(lessonsKey(projectId), (list) => fn(list ?? []));
-  const create = useMutation({
-    mutationFn: async (lesson: Partial<ProjectLessonLearned>) => (await projectLessonsApi.create(lesson)).data,
-    onSuccess: (row) => patch((list) => [row, ...list]),
-  });
-  const update = useMutation({
-    mutationFn: async ({ id, lesson }: { id: string; lesson: Partial<ProjectLessonLearned> }) => (await projectLessonsApi.update(id, lesson)).data,
-    onSuccess: (row) => patch((list) => list.map((item) => (item.id === row.id ? row : item))),
-  });
-  const remove = useMutation({
-    mutationFn: async (id: string) => { await projectLessonsApi.remove(id); return id; },
-    onSuccess: (id) => patch((list) => list.filter((item) => item.id !== id)),
-  });
-  return {
-    createLesson: create.mutateAsync,
-    updateLesson: (id: string, lesson: Partial<ProjectLessonLearned>) => update.mutateAsync({ id, lesson }),
-    deleteLesson: remove.mutateAsync,
-  };
+interface ListApi<T> {
+  getByProject: (projectId: string) => Promise<{ data: T[] }>;
+  create: (row: Partial<T>) => Promise<{ data: T }>;
+  update: (id: string, row: Partial<T>) => Promise<{ data: T }>;
+  remove: (id: string) => Promise<unknown>;
 }
+
+/** Query + create / update / delete for one per-project list. New rows go first or last, as the store did. */
+function projectList<T extends { id: string }>(name: string, api: ListApi<T>, newRowsAt: 'start' | 'end') {
+  const key = (projectId: string) => [...projectKey(projectId), name] as const;
+  const fetchList = async (projectId: string) => (await api.getByProject(projectId)).data;
+
+  const useList = (projectId: string) => useQuery({ queryKey: key(projectId), queryFn: () => fetchList(projectId), enabled: !!projectId });
+  /** Load in the background (e.g. when a project opens) so the tab shows at once. */
+  const prefetch = (projectId: string) => queryClient.prefetchQuery({ queryKey: key(projectId), queryFn: () => fetchList(projectId) });
+
+  const useMutations = (projectId: string) => {
+    const qc = useQueryClient();
+    const patch = (fn: (list: T[]) => T[]) => qc.setQueryData<T[]>(key(projectId), (list) => fn(list ?? []));
+    const create = useMutation({
+      mutationFn: async (row: Partial<T>) => (await api.create(row)).data,
+      onSuccess: (row) => patch((list) => (newRowsAt === 'start' ? [row, ...list] : [...list, row])),
+    });
+    const update = useMutation({
+      mutationFn: async ({ id, row }: { id: string; row: Partial<T> }) => (await api.update(id, row)).data,
+      onSuccess: (row) => patch((list) => list.map((item) => (item.id === row.id ? row : item))),
+    });
+    const remove = useMutation({
+      mutationFn: async (id: string) => { await api.remove(id); return id; },
+      onSuccess: (id) => patch((list) => list.filter((item) => item.id !== id)),
+    });
+    return {
+      create: create.mutateAsync,
+      update: (id: string, row: Partial<T>) => update.mutateAsync({ id, row }),
+      remove: remove.mutateAsync,
+    };
+  };
+  return { key, useList, prefetch, useMutations };
+}
+
+// ── Lessons learned ───────────────────────────────────────────
+export const lessons = projectList<ProjectLessonLearned>('lessons', projectLessonsApi, 'start');
+
+// ── Environments (Dev / Test / Prod …) ────────────────────────
+export const environments = projectList<ProjectEnvironment>('environments', projectEnvironmentApi, 'end');

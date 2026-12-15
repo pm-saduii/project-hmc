@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import type { Project, ProjectEnvironment } from '../../types';
 import { useStore } from '../../store';
 import { Btn, C, Card, ConfirmModal, FormRow, Input, Modal, Select, TH, TD } from '../Common';
+import { environments } from '../../queries/projectData';
 
 interface Props { project: Project; }
 
@@ -14,15 +15,12 @@ const ENV_OPTIONS: Array<ProjectEnvironment['environment']> = [
   'Production',
 ];
 
+const EMPTY: ProjectEnvironment[] = [];
+
 export default function ProjectEnvironmentTab({ project }: Props) {
-  const {
-    projectEnvironments,
-    fetchProjectEnvironments,
-    createProjectEnvironment,
-    updateProjectEnvironment,
-    deleteProjectEnvironment,
-    updateProject,
-  } = useStore();
+  const { updateProject } = useStore();
+  const projectEnvironments = environments.useList(project.id).data ?? EMPTY;
+  const { create: createProjectEnvironment, update: updateProjectEnvironment, remove: deleteProjectEnvironment } = environments.useMutations(project.id);
 
   const [modal, setModal] = useState<Partial<ProjectEnvironment> | null>(null);
   const [deleting, setDeleting] = useState<ProjectEnvironment | null>(null);
@@ -32,10 +30,6 @@ export default function ProjectEnvironmentTab({ project }: Props) {
   const [passwordModal, setPasswordModal] = useState<ProjectEnvironment | null>(null);
   const [passwordPrompt, setPasswordPrompt] = useState('');
   const [revealedPasswords, setRevealedPasswords] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    fetchProjectEnvironments(project.id);
-  }, [project.id, fetchProjectEnvironments]);
 
   useEffect(() => {
     setVersion(project.softwareVersion || '');

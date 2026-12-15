@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectEnvironment, ProjectProgressSnapshot, MasterCode, Activity, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectEnvironmentApi, projectProgressApi, masterCodeApi, activityApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, Risk, ProjectProgressSnapshot, MasterCode, Activity, Note } from '../types';
+import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, riskApi, projectProgressApi, masterCodeApi, activityApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -21,7 +21,6 @@ interface Store {
   risks: Risk[];
   activities: Activity[];
   notes: Note[];
-  projectEnvironments: ProjectEnvironment[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
   /** Effort items (Budget Control lines) from Settings › Effort Items. */
@@ -88,10 +87,6 @@ interface Store {
   updateNote: (id: string, note: Partial<Note>) => Promise<Note>;
   deleteNote: (id: string) => Promise<void>;
 
-  fetchProjectEnvironments: (pid: string) => Promise<void>;
-  createProjectEnvironment: (env: Partial<ProjectEnvironment>) => Promise<void>;
-  updateProjectEnvironment: (id: string, env: Partial<ProjectEnvironment>) => Promise<void>;
-  deleteProjectEnvironment: (id: string) => Promise<void>;
 
   fetchProjectProgressSnapshots: (pid: string) => Promise<void>;
   saveProjectProgressSnapshot: (snapshot: Partial<ProjectProgressSnapshot>) => Promise<ProjectProgressSnapshot>;
@@ -108,7 +103,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
-  changeRequests: [], issues: [], risks: [], activities: [], projectEnvironments: [], projectProgressSnapshots: [], masterCodes: [],
+  changeRequests: [], issues: [], risks: [], activities: [], projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -201,7 +196,6 @@ export const useStore = create<Store>((set, get) => ({
         issues: s.issues.filter(item => item.projectId !== id),
         risks: s.risks.filter(item => item.projectId !== id),
         activities: s.activities.filter(item => item.projectId !== id),
-        projectEnvironments: s.projectEnvironments.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -211,7 +205,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [], risks: [], activities: [], projectEnvironments: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [], risks: [], activities: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -604,47 +598,6 @@ export const useStore = create<Store>((set, get) => ({
   },
 
 
-  // ── Project Environments ──────────────────────────────────────────────────
-  fetchProjectEnvironments: async (pid?: string) => {
-    try { set({ projectEnvironments: (await projectEnvironmentApi.getByProject(pid)).data }); }
-    catch (e) { set({ error: (e as Error).message }); }
-  },
-  createProjectEnvironment: async (env) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await projectEnvironmentApi.create(env);
-      set(s => ({ projectEnvironments: [...s.projectEnvironments, res.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateProjectEnvironment: async (id, env) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await projectEnvironmentApi.update(id, env);
-      set(s => ({ projectEnvironments: s.projectEnvironments.map(x => x.id === id ? res.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteProjectEnvironment: async (id) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await projectEnvironmentApi.remove(id);
-      set(s => ({ projectEnvironments: s.projectEnvironments.filter(x => x.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
   fetchProjectProgressSnapshots: async (pid: string) => {
     try { set({ projectProgressSnapshots: (await projectProgressApi.getByProject(pid)).data }); }
     catch (e) { set({ error: (e as Error).message }); }
