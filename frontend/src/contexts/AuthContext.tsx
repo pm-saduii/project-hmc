@@ -3,7 +3,7 @@ import type { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { clearAuthCache } from '../services/api';
 import { clearProjectsAccess } from '../services/access';
-import { useStore } from '../store';
+import { fetchProjects } from '../queries/projects';
 import type { Profile, UserRole } from '../types';
 import { queryClient } from '../queries/client';
 
@@ -42,7 +42,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const configured = isSupabaseConfigured();
-  const fetchProjects = useStore(state => state.fetchProjects);
 
   useEffect(() => {
     if (!configured) {
@@ -61,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       handledUserId = nextUserId;
       if (s?.user) {
         await syncProjectMemberships(s.user.email ?? '', s.access_token);
-        fetchProjects();
+        void fetchProjects();
         await fetchProfile(s.user.id);
       } else {
         setProfile(null);
@@ -152,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearAuthCache();
       clearProjectsAccess();
       await fetchProfile(data.user.id);
-      fetchProjects();
+      void fetchProjects();
     }
   };
 
@@ -163,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearProjectsAccess();
     queryClient.clear();
     if (user) await fetchProfile(user.id);
-    fetchProjects();
+    void fetchProjects();
   };
 
   async function syncProjectMemberships(email: string, accessToken: string | undefined) {

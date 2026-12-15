@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Project, ProjectEnvironment } from '../../types';
-import { useStore } from '../../store';
+import { useProjectMutations } from '../../queries/projects';
 import { Btn, C, Card, ConfirmModal, FormRow, Input, Modal, Select, TH, TD } from '../Common';
 import { environments } from '../../queries/projectData';
 
@@ -18,7 +18,7 @@ const ENV_OPTIONS: Array<ProjectEnvironment['environment']> = [
 const EMPTY: ProjectEnvironment[] = [];
 
 export default function ProjectEnvironmentTab({ project }: Props) {
-  const { updateProject } = useStore();
+  const { updateProject } = useProjectMutations();
   const projectEnvironments = environments.useList(project.id).data ?? EMPTY;
   const { create: createProjectEnvironment, update: updateProjectEnvironment, remove: deleteProjectEnvironment } = environments.useMutations(project.id);
 

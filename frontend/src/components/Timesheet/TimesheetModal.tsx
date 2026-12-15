@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Trash2 } from 'lucide-react';
 import type { TimesheetEntry } from '../../types';
 import { timesheetApi } from '../../services/api';
-import { useStore } from '../../store';
+import { useProjects } from '../../queries/projects';
 import { compareProjectCode, fmtDate } from '../../utils';
 import { Btn, C, ConfirmModal, FormRow, Input, Modal, ProgressBar, Textarea } from '../Common';
 
@@ -74,7 +74,7 @@ type View = 'month' | 'week';
  * selected day. Click a day to see it, then add or edit its entries; project chips filter the calendar.
  */
 export default function TimesheetModal({ onClose, inline = false }: Props) {
-  const projects = useStore((state) => state.projects);
+  const projects = useProjects();
   const today = iso(new Date());
   const [anchor, setAnchor] = useState(() => new Date());
   const [dir, setDir] = useState(0);

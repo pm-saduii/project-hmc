@@ -3,7 +3,7 @@ import { parseISO, isValid } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useStore } from '../../store';
+import { useProjectMutations, useProjects } from '../../queries/projects';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { Btn, Modal } from '../Common';
 import { projectPath } from '../../utils/projectRoutes';
@@ -32,7 +32,8 @@ function getTodayDeletePassword(): string {
  *  - mode "projects"  (route /projects): status cards (click to filter) + the project list
  */
 export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' | 'projects' }) {
-  const { projects, deleteProject } = useStore();
+  const projects = useProjects();
+  const { deleteProject } = useProjectMutations();
   // Progress per project needs every accessible task; milestones feed the reminder toast.
   const tasks = tasksData.useAll().data ?? NO_TASKS;
   const milestones = msData.useAll().data ?? NO_MILESTONES;

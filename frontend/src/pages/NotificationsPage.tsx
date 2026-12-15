@@ -6,7 +6,7 @@ import { Btn, C } from '../components/Common';
 import { AdminHeader, Pill, tw } from '../components/Admin/AdminUi';
 import { cx } from '../utils/cx';
 import { useAuth } from '../contexts/AuthContext';
-import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { notificationsApi, teamsHookProblem } from '../services/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { errorText, qk, useMasterCodes, useNotifyHooks, useNotifyLog, useNotifyPreview } from '../queries';
@@ -19,7 +19,7 @@ export default function NotificationsPage() {
   const role = profile?.role || '';
   const accessMap = useProjectsAccess();
   const canSend = role === 'admin' || role === 'team_lead' || [...(accessMap?.values() || [])].some((a) => a.canManage);
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const masterCodes = useMasterCodes();
   const qc = useQueryClient();
   const previewQ = useNotifyPreview();

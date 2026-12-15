@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { isValid, parseISO } from 'date-fns';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { memberApi, taskApi } from '../services/api';
 import { C, ProgressBar } from '../components/Common';
 import { fmtDate } from '../utils';
@@ -35,7 +35,7 @@ function toDate(value: string): Date | null {
 /** /my-tasks — leaf tasks assigned to me across every project I can read. */
 export default function MyTasksPage() {
   const { user, profile } = useAuth();
-  const projects = useStore((state) => state.projects);
+  const projects = useProjects();
   const navigate = useNavigate();
   const [tasks, setTasks] = React.useState<Task[]>([]);
   const [members, setMembers] = React.useState<Member[]>([]);

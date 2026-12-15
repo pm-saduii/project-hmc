@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useStore } from './store';
+import { fetchProjects, useProjectsState } from './queries/projects';
 import { useAuth } from './contexts/AuthContext';
 import { useTheme } from './contexts/ThemeContext';
 import { useRealtimeSubscription } from './hooks/useRealtime';
@@ -57,14 +58,9 @@ const page = (node: React.ReactNode) => <Suspense fallback={pageFallback}>{node}
 export default function App() {
   const { user, loading: authLoading, configured } = useAuth();
   const { theme } = useTheme();
-  const fetchProjects = useStore(state => state.fetchProjects);
   const activeProject = useStore(state => state.activeProject);
-  const projectsLoading = useStore(state => state.projectsLoading);
-  const projects = useStore(state => state.projects);
-  const storeSaving = useStore(state => state.dataLoading);
-  const querySaving = useIsMutating() > 0; // saves of data that moved to React Query
-  const dataLoading = storeSaving || querySaving;
-  const error = useStore(state => state.error);
+  const { projects, loading: projectsLoading, error } = useProjectsState();
+  const dataLoading = useIsMutating() > 0; // any save running: show "Saving…"
 
   // Realtime subscriptions
   useRealtimeSubscription(activeProject?.id);
@@ -73,9 +69,9 @@ export default function App() {
     // Fetch projects and lookup codes if authenticated or if Supabase isn't configured (demo mode).
     // Use user?.id (not user object) to avoid re-fetching on every token refresh (tab switch).
     // Signed-in users get their projects from AuthContext (after their memberships are linked).
-    if (!configured) fetchProjects();
+    if (!configured) void fetchProjects();
     if (!configured || user) { void prefetchMasterCodes(); void prefetchEffortLines(); }
-  }, [fetchProjects, user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, configured]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Signed in: load every page's code in the background, so a deploy cannot force a full reload on a menu click.
   useEffect(() => { if (user?.id) preloadAllPages(); }, [user?.id]);

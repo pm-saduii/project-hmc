@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../store';
+import { useProjectsState } from '../queries/projects';
 import ProjectDetail from '../components/Dashboard/ProjectDetail';
 import { C } from '../components/Common';
 
@@ -10,8 +11,7 @@ import { C } from '../components/Common';
  */
 export default function ProjectPage() {
   const { projectId = '' } = useParams();
-  const projects = useStore((state) => state.projects);
-  const projectsLoading = useStore((state) => state.projectsLoading);
+  const { projects, loading: projectsLoading } = useProjectsState();
   const activeProject = useStore((state) => state.activeProject);
   const setActiveProject = useStore((state) => state.setActiveProject);
   const project = projects.find((item) => item.id === projectId) || null;

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { addDays, format, isValid, parseISO } from 'date-fns';
 import { AlertTriangle, CalendarClock, CircleDollarSign, FolderKanban, ListChecks, ShieldAlert, TrendingDown, Bug } from 'lucide-react';
-import { useStore } from '../../store';
+import { useProjects } from '../../queries/projects';
 import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
 
 const NO_MILESTONES: Milestone[] = [];
@@ -58,7 +58,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   // Team filter (Super Admin and Sponsors see every team; others usually one)
   const [teamId, setTeamId] = React.useState('');
   const teams = useTeams().data ?? null;
-  const allProjects = useStore((s) => s.projects);
+  const allProjects = useProjects();
   const projects = React.useMemo(() => (teamId ? allProjects.filter((p) => p.teamId === teamId) : allProjects), [allProjects, teamId]);
   const inTeam = React.useMemo(() => new Set(projects.map((p) => p.id)), [projects]);
   const allTasks = tasksData.useAll().data ?? NO_TASKS;

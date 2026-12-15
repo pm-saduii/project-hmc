@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckSquare, FileDown, Lock, PenLine, Repeat } from 'lucide-react';
 import { Btn, C } from '../components/Common';
 import { FormModal } from '../components/Admin/AdminUi';
-import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { currentPhase, hasGate, type MethodStep, type Owner } from '../services/methodology';
 import { errorText, useMasterCodes, useMethodology, usePhaseGates } from '../queries';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
@@ -24,7 +24,7 @@ const CADENCE: { when: string; what: string; note: string; hot?: boolean }[] = [
 /** /methodology — the company implementation protocol on one board: phases → steps → deliverables → gates. */
 export default function MethodologyPage() {
   const navigate = useNavigate();
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const masterCodes = useMasterCodes();
   const methodQ = useMethodology();
   const method = methodQ.data ?? null;

@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, Home, Search } from 'lucide-react';
 import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { useMasterCodes } from '../queries';
 import { useAuth } from '../contexts/AuthContext';
 import { useRolePermissions } from '../hooks/useRolePermissions';
@@ -78,7 +79,7 @@ export default function OnePagePage() {
   const setPeriod = (next: string) => setParams((p) => { const n = new URLSearchParams(p); n.set('month', next); return n; }, { replace: true });
   const withMonth = (path: string) => `${path}?month=${period}`;
 
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const masterCodes = useMasterCodes();
   const activeProject = useStore((s) => s.activeProject);
 

@@ -4,7 +4,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import { Building2, FolderPlus, ListTree, ShoppingBag, Sparkles } from 'lucide-react';
 import { Btn, C, Modal } from '../Common';
-import { useStore } from '../../store';
+import { useProjectMutations } from '../../queries/projects';
 import { useAuth } from '../../contexts/AuthContext';
 import { taskTemplateApi } from '../../services/api';
 import { supabase } from '../../services/supabase';
@@ -43,7 +43,7 @@ function Head({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?
  * tasks always come from a task template (copying another project's tasks is not offered).
  */
 export default function NewProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated?: (p: Project) => void }) {
-  const { createProject } = useStore();
+  const { createProject } = useProjectMutations();
   const masterCodes = useMasterCodes();
   const { profile } = useAuth();
   const isSuper = profile?.role === 'admin';

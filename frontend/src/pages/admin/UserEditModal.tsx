@@ -7,7 +7,7 @@ import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Btn, C, Modal } from '../../components/Common';
 import { FormModal, Pill, StatusDot, tw } from '../../components/Admin/AdminUi';
 import { useAuth } from '../../contexts/AuthContext';
-import { useStore } from '../../store';
+import { useProjects } from '../../queries/projects';
 import {
   ROLE_INFO, adminUsersApi, heldRoles, projectIdsFor,
   type AdminUser, type SignInInfo, type UserPatch,
@@ -58,7 +58,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   const { user: me, profile: myProfile } = useAuth();
   // Team Lead (acting): views their team's people and can only deactivate / activate Staff.
   const leadView = myProfile?.role === 'team_lead';
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const [user, setUser] = React.useState<AdminUser | null>(null);
   const [signIn, setSignIn] = React.useState<SignInInfo | null>(null);
   const [projectIds, setProjectIds] = React.useState<string[]>([]);

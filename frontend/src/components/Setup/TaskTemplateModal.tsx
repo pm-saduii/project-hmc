@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Copy, FolderOpen, Layers, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../../store';
+import { fetchProjects, useProjects } from '../../queries/projects';
 import { useAuth } from '../../contexts/AuthContext';
 import { taskApi, taskTemplateApi } from '../../services/api';
 import { compareWbs } from '../../utils';
@@ -33,7 +34,8 @@ interface Props {
 
 export default function TaskTemplateModal({ onClose, inline = false, only }: Props) {
   const { profile } = useAuth();
-  const { activeProject, projects, fetchProjects } = useStore();
+  const { activeProject } = useStore();
+  const projects = useProjects();
 
   const [activeView, setActiveView] = useState<'copy' | 'templates'>(only ?? 'copy');
   const [loading, setLoading] = useState(false);
@@ -155,7 +157,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
 
   useEffect(() => {
     if (projects.length === 0) {
-      fetchProjects();
+      void fetchProjects();
     }
     loadTemplates();
     // eslint-disable-next-line react-hooks/exhaustive-deps

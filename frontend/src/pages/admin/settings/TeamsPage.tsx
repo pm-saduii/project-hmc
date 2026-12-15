@@ -4,7 +4,7 @@ import { Plus, X } from 'lucide-react';
 import { Btn } from '../../../components/Common';
 import { AdminHeader, Pill, tw } from '../../../components/Admin/AdminUi';
 import { cx } from '../../../utils/cx';
-import { useStore } from '../../../store';
+import { useProjects } from '../../../queries/projects';
 import { teamsApi } from '../../../services/teams';
 import { useQueryClient } from '@tanstack/react-query';
 import { qk, useActiveStaff, useTeams } from '../../../queries';
@@ -14,7 +14,7 @@ import { qk, useActiveStaff, useTeams } from '../../../queries';
  * A project belongs to a main team and a sub-team; access follows the main team. A person leads at most one team.
  */
 export default function TeamsPage({ eyebrow, description }: { eyebrow: string; description: string }) {
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const qc = useQueryClient();
   const data = useTeams().data ?? null;
   const users = useActiveStaff().data ?? [];

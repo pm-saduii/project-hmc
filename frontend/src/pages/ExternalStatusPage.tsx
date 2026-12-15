@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, FileDown, Pencil, Presentation, Search, Send, Sparkles } from 'lucide-react';
 import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { useAuth } from '../contexts/AuthContext';
 import { Btn, C } from '../components/Common';
 import { FormModal, input, tw } from '../components/Admin/AdminUi';
@@ -48,7 +49,7 @@ export default function ExternalStatusPage() {
   const period = PERIOD_RE.test(pParam) && pParam <= current ? pParam : current;
   const setPeriod = (p: string) => setParams((x) => { const n = new URLSearchParams(x); n.set('period', p); return n; }, { replace: true });
 
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const masterCodes = useMasterCodes();
 
   const [query, setQuery] = React.useState('');

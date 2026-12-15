@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
 import { AdminHeader, F, SearchBox, FormModal, Switch, tw } from '../../../components/Admin/AdminUi';
-import { useStore } from '../../../store';
+import { useProjects } from '../../../queries/projects';
 import { useMasterCodeMutations, useMasterCodes } from '../../../queries';
 import { supabase } from '../../../services/supabase';
 import type { MasterCode } from '../../../types';
@@ -15,7 +15,7 @@ type Usage = Record<string, number>;
 /** One lookup list (Project Status, Task Phases, …): reorder, activate, add, edit, delete. */
 export default function LookupListPage({ section }: { section: LookupSection & { group: string } }) {
   const masterCodes = useMasterCodes();
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const { create: createMasterCode, update: updateMasterCode, remove: deleteMasterCode } = useMasterCodeMutations();
   const [search, setSearch] = React.useState('');
   const [showInactive, setShowInactive] = React.useState(true);

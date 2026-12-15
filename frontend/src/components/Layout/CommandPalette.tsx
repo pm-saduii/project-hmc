@@ -3,6 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, FileText, FolderKanban, Search } from 'lucide-react';
 import { useStore } from '../../store';
+import { useProjects } from '../../queries/projects';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { PROJECT_GROUPS } from '../../utils/projectRoutes';
 import { C } from '../Common';
@@ -29,7 +30,7 @@ export interface PageLink {
  */
 export default function CommandPalette({ open, onClose, pages }: { open: boolean; onClose: () => void; pages: PageLink[] }) {
   const navigate = useNavigate();
-  const projects = useStore((state) => state.projects);
+  const projects = useProjects();
   const activeProject = useStore((state) => state.activeProject);
   const permissions = useRolePermissions();
   const [query, setQuery] = React.useState('');

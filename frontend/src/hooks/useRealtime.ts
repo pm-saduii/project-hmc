@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
-import { useStore } from '../store';
+import { fetchProjects } from '../queries/projects';
 import { queryClient } from '../queries/client';
 import { activities, changeRequests, efforts, issues, members, milestones, risks, tasks } from '../queries/projectData';
 
@@ -9,10 +9,6 @@ import { activities, changeRequests, efforts, issues, members, milestones, risks
  * Automatically refetches data when inserts/updates/deletes occur.
  */
 export function useRealtimeSubscription(projectId: string | undefined) {
-  const {
-    fetchProjects,
-  } = useStore();
-
   useEffect(() => {
     if (!isSupabaseConfigured() || !projectId) return;
 
@@ -24,7 +20,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
     const later = (key: string, run: () => unknown) => () => {
       window.clearTimeout(timers.get(key));
       const tick = () => {
-        if ((useStore.getState() as unknown as { _pendingMutationCount?: number })._pendingMutationCount || queryClient.isMutating() > 0) {
+        if (queryClient.isMutating() > 0) {
           timers.set(key, window.setTimeout(tick, 600));
           return;
         }
@@ -96,17 +92,17 @@ export function useRealtimeSubscription(projectId: string | undefined) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'projects' },
-        () => { fetchProjects(); }
+        () => { void fetchProjects(); }
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'project_members' },
-        () => { fetchProjects(); }
+        () => { void fetchProjects(); }
       )
       .subscribe();
 
     return () => {
       supabase.removeChannel(projectChannel);
     };
-  }, [fetchProjects]);
+  }, []);
 }

@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, FileSpreadsheet, FileText } from 'lucide-rea
 import { Btn, C } from '../components/Common';
 import { AdminHeader, FormModal, Pill, SearchBox, td, th, tw } from '../components/Admin/AdminUi';
 import { useAuth } from '../contexts/AuthContext';
-import { useStore } from '../store';
+import { useProjects } from '../queries/projects';
 import { useMasterCodes } from '../queries';
 import { effortApi, memberApi, taskApi } from '../services/api';
 import { BUDGET_STATUS, budgetReportApi, type BudgetReport, type BudgetStatus } from '../services/budgetReports';
@@ -28,7 +28,7 @@ export default function BudgetControlPage() {
   const { profile } = useAuth();
   const role = profile?.role || '';
   const accessMap = useProjectsAccess();
-  const projects = useStore((s) => s.projects);
+  const projects = useProjects();
   const masterCodes = useMasterCodes();
   const thisMonth = format(new Date(), 'yyyy-MM');
   const [period, setPeriod] = React.useState(defaultPeriod());

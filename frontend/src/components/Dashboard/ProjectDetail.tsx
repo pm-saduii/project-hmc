@@ -13,6 +13,7 @@ import ProjectModal from './ProjectModal';
 import TaskTemplateModal from '../Setup/TaskTemplateModal';
 import { PROJECT_GROUPS, PROJECT_TAB_ORDER } from '../../utils/projectRoutes';
 import { useStore }      from '../../store';
+import { fetchProjects, useProjects } from '../../queries/projects';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { effortApi, memberApi, milestoneApi, projectChecklistApi, riskApi, taskApi } from '../../services/api';
@@ -595,10 +596,7 @@ export default function ProjectDetail({ project }: Props) {
     }
   }, [shownGroup?.key, shownSub?.key, groupParam, subParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const {
-    projects,
-    fetchProjects,
-  } = useStore();
+  const projects = useProjects();
   const tasks = tasksData.useList(project?.id ?? '').data ?? NO_TASKS;
 
   const masterCodes = useMasterCodes();
@@ -708,9 +706,9 @@ export default function ProjectDetail({ project }: Props) {
 
   React.useEffect(() => {
     if (!projects.length) {
-      fetchProjects();
+      void fetchProjects();
     }
-  }, [projects.length, fetchProjects]);
+  }, [projects.length]);
 
   React.useEffect(() => {
     if (!project?.id) return;
