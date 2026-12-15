@@ -19,7 +19,9 @@ import { parseImportRows } from './taskImport';
 import { TaskCardList, TaskKanban } from './TaskViews';
 import { TaskTableRow, type TaskRowCtx } from './TaskTableRow';
 import TasksToolbar from './TasksToolbar';
-import { useDateSuggestions, useTaskCellEdits, useTaskStructure } from './useTaskActions';
+import { useTaskStructure } from './useTaskStructure';
+import { useTaskCellEdits } from './useTaskCellEdits';
+import { useDateSuggestions } from './useDateSuggestions';
 import { ImportPreviewModal, MoveToMainModal, MoveToSubModal, SuggestDatesModal, TaskColumnsModal, TaskContextMenu, UnlockSuggestionModal } from './TaskDialogs';
 
 interface Props {
