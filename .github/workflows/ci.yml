@@ -1,6 +1,6 @@
 name: CI
 
-# Every push / pull request to main: type check and build the app. The SQL permission
+# Every push / pull request to main: type check, unit tests and build the app. The SQL permission
 # tests run too when the repository secret TEST_DATABASE_URL is set (they always roll back).
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npm run typecheck
+      - name: Unit tests
+        run: npm test
       - name: Build
         run: npx vite build
       - name: SQL permission tests

@@ -66,7 +66,7 @@ export async function getCurrentUserRoleAndId(): Promise<CachedAuthInfo> {
 // No custom backend needed.
 
 
-export const TASK_DEPENDENCY_TYPES = new Set(['FS', 'SS', 'FF', 'SF']);
+export { TASK_DEPENDENCY_TYPES } from './taskPlan';
 
 // ── Snake ↔ Camel conversion helpers ────────────────────────────────────────
 
