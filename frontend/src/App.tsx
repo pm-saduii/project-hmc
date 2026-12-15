@@ -13,6 +13,7 @@ import { ForbiddenPage, NotFoundPage } from './pages/StatusPages';
 import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
 import { useProjectsAccess } from './services/access';
+import { useIsMutating } from '@tanstack/react-query';
 
 const noop = () => undefined;
 
@@ -60,7 +61,9 @@ export default function App() {
   const activeProject = useStore(state => state.activeProject);
   const projectsLoading = useStore(state => state.projectsLoading);
   const projects = useStore(state => state.projects);
-  const dataLoading = useStore(state => state.dataLoading);
+  const storeSaving = useStore(state => state.dataLoading);
+  const querySaving = useIsMutating() > 0; // saves of data that moved to React Query
+  const dataLoading = storeSaving || querySaving;
   const error = useStore(state => state.error);
 
   // Realtime subscriptions

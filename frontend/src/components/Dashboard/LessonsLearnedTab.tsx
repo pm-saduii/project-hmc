@@ -4,7 +4,8 @@ import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, Textarea } from '../Common';
 import { fmtDate, todayISO } from '../../utils';
-import { useStore } from '../../store';
+import { errorText } from '../../queries';
+import { useLessonMutations, useProjectLessons } from '../../queries/projectData';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Project, ProjectLessonLearned } from '../../types';
@@ -46,11 +47,9 @@ function Tag({ value }: { value: string }) {
 }
 
 export default function LessonsLearnedTab({ project }: { project: Project }) {
-  const lessons = useStore((state) => state.projectLessonsLearned);
-  const fetchLessons = useStore((state) => state.fetchProjectLessonsLearned);
-  const createLesson = useStore((state) => state.createProjectLessonLearned);
-  const updateLesson = useStore((state) => state.updateProjectLessonLearned);
-  const deleteLesson = useStore((state) => state.deleteProjectLessonLearned);
+  const lessonsQ = useProjectLessons(project.id);
+  const lessons = useMemo(() => lessonsQ.data ?? [], [lessonsQ.data]);
+  const { createLesson, updateLesson, deleteLesson } = useLessonMutations(project.id);
   const permission = useRolePermissions();
   const { profile } = useAuth();
   const canEdit = profile?.role !== 'client' && permission.getScreenAccess('lessons') === 'full';
@@ -62,21 +61,9 @@ export default function LessonsLearnedTab({ project }: { project: Project }) {
   const [deleting, setDeleting] = useState<Lesson | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const loading = lessonsQ.isPending;
+  const loadError = lessonsQ.error ? errorText(lessonsQ.error, 'Could not load lessons learned') : '';
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setLoadError('');
-    fetchLessons(project.id).then((loaded) => {
-      if (active && !loaded) setLoadError(useStore.getState().error || 'Could not load lessons learned');
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
-  }, [fetchLessons, project.id]);
 
   useEffect(() => {
     const resize = () => setIsMobile(window.innerWidth < 768);
