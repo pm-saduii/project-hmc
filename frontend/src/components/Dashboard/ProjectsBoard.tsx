@@ -10,7 +10,7 @@ import { C } from '../Common';
 import { compareProjectCode, fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../../utils/projectHealth';
 import type { Project, Task } from '../../types';
-import { teamsApi, type TeamsData } from '../../services/teams';
+import { useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 
@@ -53,10 +53,9 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   const [filter, setFilter] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>('ongoing');
   // Main team / sub-team filter (sub-teams are a reference for filtering only)
-  const [teams, setTeams] = React.useState<TeamsData | null>(null);
+  const teams = useTeams().data ?? null;
   const [teamId, setTeamId] = React.useState('');
   const [subTeamId, setSubTeamId] = React.useState('');
-  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
   const teamsInUse = (teams?.teams || []).filter((t) => projects.some((p) => p.teamId === t.id));
   const inTeam = (p: Project) => (!teamId || p.teamId === teamId) && (!subTeamId || p.subTeamId === subTeamId);
   const teamText = (p: Project) => {

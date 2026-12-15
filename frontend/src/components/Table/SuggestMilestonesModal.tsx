@@ -7,6 +7,7 @@ import { taskApi } from '../../services/api';
 import { useStore } from '../../store';
 import { compareWbs, fmtDate } from '../../utils';
 import type { Task } from '../../types';
+import { fetchMethodology } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 /** Task names that usually mark a milestone. */
@@ -23,7 +24,7 @@ export default function SuggestMilestonesModal({ projectId, tasks, onClose }: { 
   React.useEffect(() => {
     let alive = true;
     const parents = new Set(tasks.map((t) => t.parentId).filter(Boolean));
-    void Promise.all([methodologyApi.load().catch(() => null), methodologyApi.taskLinks(projectId).catch(() => [])]).then(([method, links]) => {
+    void Promise.all([fetchMethodology().catch(() => null), methodologyApi.taskLinks(projectId).catch(() => [])]).then(([method, links]) => {
       if (!alive) return;
       const signoff = new Set((method?.deliverables || []).filter((d) => d.requiresSignoff).map((d) => d.id));
       const reasons = new Map<string, string[]>();

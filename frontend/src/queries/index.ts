@@ -3,6 +3,9 @@ import { notificationsApi } from '../services/notifications';
 import { teamsApi } from '../services/teams';
 import { adminUsersApi } from '../services/adminUsers';
 import { supabase } from '../services/supabase';
+import { methodologyApi } from '../services/methodology';
+import { projectChecklistApi } from '../services/api';
+import { queryClient } from './client';
 
 export { queryClient, errorText } from './client';
 
@@ -16,7 +19,24 @@ export const qk = {
   teams: ['teams'] as const,
   adminUsers: ['admin-users'] as const,
   emailLogs: ['email-logs'] as const,
+  methodology: ['methodology'] as const,
+  phaseGates: ['methodology', 'gates'] as const,
+  checklistTopics: ['checklist-topics'] as const,
 };
+
+// ── Shared reference data ─────────────────────────────────────
+// Read by many screens. Screens with hooks use useX(); code that loads inside a callback uses fetchX(),
+// which answers from the cache while it is fresh. Pass fresh=true after a save so every screen sees the change.
+const fetchFrom = <T,>(queryKey: readonly unknown[], queryFn: () => Promise<T>, fresh = false) =>
+  queryClient.fetchQuery({ queryKey, queryFn, ...(fresh ? { staleTime: 0 } : {}) });
+
+export const fetchMethodology = (fresh = false) => fetchFrom(qk.methodology, methodologyApi.load, fresh);
+export const fetchPhaseGates = (fresh = false) => fetchFrom(qk.phaseGates, methodologyApi.allGates, fresh);
+export const fetchTeams = (fresh = false) => fetchFrom(qk.teams, () => teamsApi.load(true), fresh);
+export const fetchChecklistTopics = (fresh = false) => fetchFrom(qk.checklistTopics, projectChecklistApi.getTopics, fresh);
+
+export const useMethodology = () => useQuery({ queryKey: qk.methodology, queryFn: methodologyApi.load });
+export const usePhaseGates = () => useQuery({ queryKey: qk.phaseGates, queryFn: methodologyApi.allGates });
 
 // ── Notifications ─────────────────────────────────────────────
 export const useNotifyPreview = () => useQuery({ queryKey: qk.notifyPreview, queryFn: notificationsApi.preview });

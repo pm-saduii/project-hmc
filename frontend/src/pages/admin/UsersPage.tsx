@@ -10,9 +10,10 @@ import {
   ROLE_INFO, ROLE_ORDER, adminUsersApi, heldRoles, projectIdsFor,
   type AdminUser, type HeldRole, type SignInInfo,
 } from '../../services/adminUsers';
-import { teamsApi, type TeamsData } from '../../services/teams';
+import { type TeamsData } from '../../services/teams';
 import { useAuth } from '../../contexts/AuthContext';
 import UserEditModal from './UserEditModal';
+import { fetchTeams } from '../../queries';
 
 const PAGE_SIZE = 25;
 const AVATAR = ['#0C4C7D', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#F97316', '#14B8A6'];
@@ -42,7 +43,7 @@ export default function UsersPage() {
     try {
       const [list, signInMap, memberMap] = await Promise.all([adminUsersApi.list(), adminUsersApi.signIns(), adminUsersApi.memberships()]);
       setUsers(list); setSignIns(signInMap); setMemberships(memberMap);
-      setTeams(await teamsApi.load(true));
+      setTeams(await fetchTeams(true));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to load users');
     } finally { setLoading(false); }

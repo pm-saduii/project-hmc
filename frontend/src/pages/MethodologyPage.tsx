@@ -4,7 +4,8 @@ import { CheckSquare, FileDown, Lock, PenLine, Repeat } from 'lucide-react';
 import { Btn, C } from '../components/Common';
 import { FormModal } from '../components/Admin/AdminUi';
 import { useStore } from '../store';
-import { currentPhase, hasGate, methodologyApi, type MethodStep, type Methodology, type Owner, type PhaseGate } from '../services/methodology';
+import { currentPhase, hasGate, type MethodStep, type Owner } from '../services/methodology';
+import { errorText, useMethodology, usePhaseGates } from '../queries';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { projectPath } from '../utils/projectRoutes';
 import MethodBoard, { OWNER_COLOR } from '../components/Methodology/MethodBoard';
@@ -25,15 +26,11 @@ export default function MethodologyPage() {
   const navigate = useNavigate();
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
-  const [method, setMethod] = React.useState<Methodology | null>(null);
-  const [gates, setGates] = React.useState<PhaseGate[]>([]);
-  const [error, setError] = React.useState('');
+  const methodQ = useMethodology();
+  const method = methodQ.data ?? null;
+  const gates = usePhaseGates().data ?? [];
+  const error = methodQ.error ? errorText(methodQ.error) : '';
   const [step, setStep] = React.useState<MethodStep | null>(null);
-
-  React.useEffect(() => {
-    methodologyApi.load().then(setMethod).catch((e) => setError(e instanceof Error ? e.message : 'Unable to load'));
-    methodologyApi.allGates().then(setGates).catch(() => undefined);
-  }, []);
 
   if (error) {
     return <div className="p-8 text-[13px] text-red-500 font-sans">{/relation|schema cache/i.test(error) ? 'The methodology is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.' : error}</div>;

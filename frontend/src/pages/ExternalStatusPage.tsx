@@ -19,6 +19,7 @@ import type { Member, Project } from '../types';
 import { useProjectAccess } from '../services/access';
 import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
 import { compareProjectCode } from '../utils';
+import { fetchMethodology } from '../queries';
 
 const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
@@ -94,7 +95,7 @@ export default function ExternalStatusPage() {
     void Promise.allSettled([
       s.fetchTasks(selected.id), s.fetchMilestones(selected.id), s.fetchIssues(selected.id), s.fetchRisks(selected.id), s.fetchProjectProgressSnapshots(selected.id),
       memberApi.getByProject(selected.id).then((r) => { if (alive) setMembers(r.data); }),
-      Promise.all([methodologyApi.load(), methodologyApi.projectState(selected.id)]).then(([m, st]) => {
+      Promise.all([fetchMethodology(), methodologyApi.projectState(selected.id)]).then(([m, st]) => {
         if (alive) setPhaseName(currentPhase(m.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder), st.gates)?.name || labelOf(selected));
       }).catch(() => { if (alive) setPhaseName(labelOf(selected)); }),
       statusReportApi.sentLog(selected.id).then((r) => { if (alive) setLog(r); }).catch(() => undefined),

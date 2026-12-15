@@ -8,7 +8,7 @@ import type { Project, ProjectPurchase } from '../../types';
 import { imageFileToPng } from '../../utils/imagePng';
 import PurchaseFields from './PurchaseFields';
 import { useAuth } from '../../contexts/AuthContext';
-import { teamsApi, type TeamsData } from '../../services/teams';
+import { useTeams } from '../../queries';
 
 const COLORS = ['#0C4C7D','#0EA5E9','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#F97316'];
 
@@ -51,8 +51,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
   const [testing, setTesting] = useState(false);
   const { profile } = useAuth();
   const isSuper = profile?.role === 'admin';
-  const [teams, setTeams] = useState<TeamsData | null>(null);
-  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
+  const teams = useTeams().data ?? null;
 
   const statusOptions = masterCodes
     .filter((code) => code.codeType === 'project_status' && code.active)

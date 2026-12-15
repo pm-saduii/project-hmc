@@ -7,6 +7,7 @@ import { AdminHeader, FormModal, Pill, Switch, tw } from '../../../components/Ad
 import { OWNER_INFO, hasGate, methodologyApi, type MethodDeliverable, type MethodPhase, type MethodStep, type Methodology, type Owner } from '../../../services/methodology';
 import { PHASE_ICONS, PhaseIconBadge, phaseColor } from '../../../components/Methodology/MethodBoard';
 import { linkBtn } from './LookupListPage';
+import { fetchMethodology } from '../../../queries';
 
 type Mode = 'phases' | 'steps' | 'deliverables';
 const CODE_RE = /^[A-Z0-9_]{2,16}$/;
@@ -44,7 +45,7 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
 
   const load = React.useCallback(async () => {
     try {
-      const [m, u, pu] = await Promise.all([methodologyApi.load(), methodologyApi.deliverableUsage(), methodologyApi.phaseUsage()]);
+      const [m, u, pu] = await Promise.all([fetchMethodology(true), methodologyApi.deliverableUsage(), methodologyApi.phaseUsage()]);
       setMethod(m); setUsage(u); setPhaseUse(pu); setError('');
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load'); }
   }, []);

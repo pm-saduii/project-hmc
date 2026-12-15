@@ -7,10 +7,10 @@ import { useStore } from '../../store';
 import { useAuth } from '../../contexts/AuthContext';
 import { taskTemplateApi } from '../../services/api';
 import { supabase } from '../../services/supabase';
-import { teamsApi, type TeamsData } from '../../services/teams';
 import { imageFileToPng } from '../../utils/imagePng';
 import PurchaseFields from './PurchaseFields';
 import type { Project, ProjectPurchase, TaskTemplate } from '../../types';
+import { useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 const label: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' };
@@ -47,10 +47,9 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
   const isSuper = profile?.role === 'admin';
   const statusOptions = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const [teams, setTeams] = React.useState<TeamsData | null>(null);
+  const teams = useTeams().data ?? null;
   const [templates, setTemplates] = React.useState<(TaskTemplate & { items: number; md: number })[]>([]);
   React.useEffect(() => {
-    void teamsApi.load().then(setTeams);
     void (async () => {
       const [list, items] = await Promise.all([
         taskTemplateApi.getAll().then((r) => r.data).catch(() => [] as TaskTemplate[]),

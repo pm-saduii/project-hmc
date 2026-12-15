@@ -12,7 +12,7 @@ import { HEALTH_LOOK, healthLevel, isClosedStatus, isHyperCareStatus, projectHea
 import { isMyTask, myIdentityNames } from '../../utils/myTasks';
 import { projectPath } from '../../utils/projectRoutes';
 import type { Issue, Member, Milestone, Project, Risk, Task } from '../../types';
-import { teamsApi, type TeamsData } from '../../services/teams';
+import { useTeams } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 
@@ -53,8 +53,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const canSeeBilling = showMs && permissions.getMaskedAmount(1) !== 0;
   // Team filter (Super Admin and Sponsors see every team; others usually one)
   const [teamId, setTeamId] = React.useState('');
-  const [teams, setTeams] = React.useState<TeamsData | null>(null);
-  React.useEffect(() => { void teamsApi.load().then(setTeams); }, []);
+  const teams = useTeams().data ?? null;
   const allProjects = useStore((s) => s.projects);
   const projects = React.useMemo(() => (teamId ? allProjects.filter((p) => p.teamId === teamId) : allProjects), [allProjects, teamId]);
   const inTeam = React.useMemo(() => new Set(projects.map((p) => p.id)), [projects]);

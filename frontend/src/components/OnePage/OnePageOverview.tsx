@@ -4,10 +4,11 @@ import { CheckCircle2, LayoutGrid, CalendarRange } from 'lucide-react';
 import { C } from '../Common';
 import { fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, projectHealth } from '../../utils/projectHealth';
-import { currentPhase, methodologyApi, type MethodPhase, type PhaseGate } from '../../services/methodology';
+import { currentPhase, type MethodPhase, type PhaseGate } from '../../services/methodology';
 import { memberApi, taskApi } from '../../services/api';
 import { phaseColor, phaseIcon } from '../Methodology/MethodBoard';
 import type { Member, Project, Task } from '../../types';
+import { fetchMethodology, fetchPhaseGates } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 const toDate = (v?: string | null) => { if (!v) return null; const d = parseISO(String(v).slice(0, 10)); return isValid(d) ? d : null; };
@@ -33,7 +34,7 @@ export default function OnePageOverview({ projects, onOpen }: { projects: Projec
   // Loaded here (not through the store) so the project open in other screens keeps its own data.
   React.useEffect(() => {
     let alive = true;
-    void Promise.allSettled([methodologyApi.load(), methodologyApi.allGates(), memberApi.getByProject(), taskApi.getByProject()]).then(([m, g, mb, t]) => {
+    void Promise.allSettled([fetchMethodology(), fetchPhaseGates(), memberApi.getByProject(), taskApi.getByProject()]).then(([m, g, mb, t]) => {
       if (!alive) return;
       if (m.status === 'fulfilled') setPhases(m.value.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder));
       if (g.status === 'fulfilled') setGates(g.value);

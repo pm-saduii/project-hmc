@@ -1,6 +1,7 @@
+import { fetchChecklistTopics } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Copy, Download, Home, Plus, Save, Trash2 } from 'lucide-react';
+import { ChevronRight, Copy, Download, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Badge, Tabs, C, Btn, Modal, FormRow, Select, Input } from '../Common';
 import { fmtDate } from '../../utils';
@@ -88,7 +89,7 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
     setLoadedProjectId('');
     setLoadError('');
     Promise.all([
-      projectChecklistApi.getTopics(),
+      fetchChecklistTopics(),
       projectChecklistApi.getProgress(projectId).catch((error) => {
         if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load checklist progress');
         return {};
@@ -115,7 +116,7 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
     let active = true;
     const refreshTopics = async () => {
       try {
-        const loadedTopics = await projectChecklistApi.getTopics();
+        const loadedTopics = await fetchChecklistTopics();
         if (active) setTopics(loadedTopics);
       } catch (error) {
         if (active) toast.error(error instanceof Error ? error.message : 'Unable to refresh checklist topics');

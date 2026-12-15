@@ -4,10 +4,10 @@ import { Copy, FolderOpen, Layers, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../../store';
 import { useAuth } from '../../contexts/AuthContext';
 import { taskApi, taskTemplateApi } from '../../services/api';
-import { methodologyApi } from '../../services/methodology';
 import { compareWbs } from '../../utils';
 import type { TaskTemplateItem, TaskTemplate } from '../../types';
 import { Btn, C, FormRow, Input, Modal, Select } from '../Common';
+import { fetchMethodology } from '../../queries';
 
 /** Creating new templates is turned off; edit the two company templates instead. */
 const TEMPLATE_CREATE_ENABLED = false as boolean;
@@ -56,7 +56,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
   // Methodology lists for the link column: phases (top-level rows) and deliverables grouped by phase (task rows)
   const [methodLists, setMethodLists] = useState<{ phases: { id: string; name: string }[]; deliverables: { id: string; phaseId: string; name: string }[] }>({ phases: [], deliverables: [] });
   useEffect(() => {
-    void methodologyApi.load().then((m) => {
+    void fetchMethodology().then((m) => {
       setMethodNames({
         phases: Object.fromEntries(m.phases.map((p) => [p.id, p.name])),
         deliverables: Object.fromEntries(m.deliverables.map((d) => [d.id, d.shortName || d.name])),

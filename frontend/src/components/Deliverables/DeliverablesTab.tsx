@@ -21,6 +21,7 @@ import {
   type DeliverableStatus, type MethodDeliverable, type MethodPhase, type Methodology, type Owner, type PhaseGate, type ProjectDeliverable,
 } from '../../services/methodology';
 import { useProjectAccess } from '../../services/access';
+import { fetchMethodology, qk, queryClient } from '../../queries';
 
 const F = 'Poppins, sans-serif';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -77,7 +78,8 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
 
   const load = React.useCallback(async () => {
     try {
-      const [m, s] = await Promise.all([methodologyApi.load(), methodologyApi.projectState(projectId)]);
+      const [m, s] = await Promise.all([fetchMethodology(), methodologyApi.projectState(projectId)]);
+      void queryClient.invalidateQueries({ queryKey: qk.phaseGates }); // gates may have changed here; other screens refetch
       setMethod(m);
       setState(Object.fromEntries(s.deliverables.map((d) => [d.deliverableId, d])));
       setGates(s.gates);

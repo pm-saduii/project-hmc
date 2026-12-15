@@ -12,11 +12,12 @@ import {
   ROLE_INFO, adminUsersApi, heldRoles, projectIdsFor,
   type AdminUser, type SignInInfo, type UserPatch,
 } from '../../services/adminUsers';
-import { teamsApi, type TeamsData } from '../../services/teams';
+import { type TeamsData } from '../../services/teams';
 import { PROJECT_ROLE_LABEL } from '../../services/access';
 import { supabase } from '../../services/supabase';
 import { projectPath } from '../../utils/projectRoutes';
 import type { ProjectRole } from '../../types';
+import { fetchTeams } from '../../queries';
 
 const when = (v?: string | null) => { if (!v) return ''; const d = parseISO(v); return isValid(d) ? format(d, 'dd/MM/yyyy') : ''; };
 
@@ -80,7 +81,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       setDraft(found ? draftOf(found) : null);
       setSignIn(signIns[userId] || null);
       setProjectIds(found ? [...projectIdsFor(found, memberships)] : []);
-      setTeams(await teamsApi.load(true));
+      setTeams(await fetchTeams(true));
       if (found) {
         const { data } = await supabase.from('members').select('project_id,project_role').ilike('email', found.email);
         const log = await supabase.from('audit_log').select('at,actor_name,action,project_id,detail').ilike('target_email', found.email).order('at', { ascending: false }).limit(30);

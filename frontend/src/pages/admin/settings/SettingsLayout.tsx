@@ -3,7 +3,6 @@ import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Bell, Building2, FolderKanban, LayoutTemplate, ListChecks, Workflow } from 'lucide-react';
 import { C } from '../../../components/Common';
 import { useStore } from '../../../store';
-import { projectChecklistApi } from '../../../services/api';
 import type { ProjectChecklistTopic } from '../../../utils/projectChecklist';
 import { SETTINGS_GROUPS, findSection } from './sections';
 import LookupListPage from './LookupListPage';
@@ -14,6 +13,7 @@ import EffortItemsPage from './EffortItemsPage';
 import TeamsPage from './TeamsPage';
 import GoLiveTopicsPage from './GoLiveTopicsPage';
 import TaskTemplateModal from '../../../components/Setup/TaskTemplateModal';
+import { fetchChecklistTopics } from '../../../queries';
 
 const noop = () => undefined;
 /** Icon of each settings group (main heading). */
@@ -41,7 +41,7 @@ export default function SettingsLayout() {
   React.useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [path]);
 
   const reloadTopics = React.useCallback(async () => {
-    try { setTopics(await projectChecklistApi.getTopics()); } catch { setTopics([]); }
+    try { setTopics(await fetchChecklistTopics(true)); } catch { setTopics([]); } // fresh: runs after every edit
     // Open project checklists refresh their topic list.
     window.dispatchEvent(new Event('checklist-topics-updated'));
   }, []);
