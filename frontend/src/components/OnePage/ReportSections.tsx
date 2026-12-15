@@ -84,8 +84,6 @@ export function PhaseTimeline({ plan, asOf, published }: { plan: NonNullable<Mon
 function MilestoneSummary({ list: all }: { list?: NonNullable<MonthlyReportData['progressChart']>['milestoneList'] }) {
   // Project milestones only (key milestones of the plan); billing milestones are in "Milestones & billing".
   const list = all?.filter((m) => m.group === 'project');
-  const th: React.CSSProperties = { textAlign: 'left', padding: '7px 10px', fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, background: '#F1F5F9', whiteSpace: 'nowrap' };
-  const td: React.CSSProperties = { padding: '7px 10px', fontSize: 12, borderTop: `1px solid ${C.border}`, verticalAlign: 'middle' };
   const done = (list || []).filter((m) => m.status === 'Completed').length;
   return (
     <div>

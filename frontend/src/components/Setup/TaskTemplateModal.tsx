@@ -44,7 +44,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
   const [savingItems, setSavingItems] = useState(false);
 
   // Tasks come from a template only (copying another project's tasks is turned off).
-  const [sourceMode, setSourceMode] = useState<CopySourceMode>('template');
+  const [sourceMode] = useState<CopySourceMode>('template');
   const [sourceProjectId, setSourceProjectId] = useState('');
   const [sourceTemplateId, setSourceTemplateId] = useState('');
   const [password, setPassword] = useState('');

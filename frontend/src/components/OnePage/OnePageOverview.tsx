@@ -10,7 +10,6 @@ import { phaseColor, phaseIcon } from '../Methodology/MethodBoard';
 import type { Member, Project, Task } from '../../types';
 import { fetchMethodology, fetchPhaseGates } from '../../queries';
 
-const F = 'Poppins, sans-serif';
 const toDate = (v?: string | null) => { if (!v) return null; const d = parseISO(String(v).slice(0, 10)); return isValid(d) ? d : null; };
 
 /** Project Manager(s) of a project: the internal members whose role says so (a project can have two). */

@@ -11,8 +11,6 @@ import { HEALTH_LOOK, healthLevel, isHyperCareStatus, projectHealth } from '../.
 import type { Project, Task } from '../../types';
 import { useMasterCodes, useTeams } from '../../queries';
 
-const F = 'Poppins, sans-serif';
-
 /** One colour per stage (in stage order), used by the journey and the table. */
 const STAGE_COLORS = ['#2F77B0', '#0EA5E9', '#F59E0B', '#8B5CF6', '#10B981', '#EC4899', '#14B8A6', '#F97316'];
 const DEFAULT_STAGES = ['Planning', 'Req & Design', 'Setup', 'Testing', 'Go Live', 'Hyper Care'];
@@ -66,7 +64,6 @@ export default function ProjectsBoard({ projects, tasks, canEdit, isMobile, acti
   const codes = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
   const stages: Stage[] = (codes.length ? codes.map((c) => ({ value: c.codeValue, label: c.label })) : DEFAULT_STAGES.map((v) => ({ value: v, label: v })))
     .map((s, i) => ({ ...s, color: STAGE_COLORS[i % STAGE_COLORS.length], hyperCare: isHyperCareStatus(s.value, s.label) }));
-  const stageIndex = (status: string) => stages.findIndex((s) => s.value === status);
   const isHC = (p: Project) => isHyperCareStatus(p.status, stages.find((s) => s.value === p.status)?.label || '');
   const inScope = (p: Project) => scope === 'all' || (scope === 'hypercare' ? isHC(p) : !isHC(p));
 
@@ -248,14 +245,11 @@ function Journey({ stages, projects, filter, onFilter, isMobile, onOpen, dimmed 
   );
 }
 
-
 /* ── Table: one row per project, read-only; click anywhere on a row to open the project ── */
 function ProjectTable({ projects, teamText, tasksBy, stages, canEdit: canEditRow, onOpen, onEditFull, onDelete }: {
   projects: Project[]; teamText: (p: Project) => string; tasksBy: Map<string, Task[]>; stages: Stage[]; canEdit: (p: Project) => boolean;
   onOpen: (p: Project) => void; onEditFull: (p: Project) => void; onDelete: (p: Project) => void;
 }) {
-  const th: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1, textAlign: 'left', padding: '11px 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: C.text3, background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' };
-  const td: React.CSSProperties = { padding: '12px 14px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' };
   const today = new Date();
   return (
     <div data-card="" className="overflow-x-auto bg-white rounded-2xl border border-line shadow-[0_4px_18px_rgba(15,23,42,0.05)]">

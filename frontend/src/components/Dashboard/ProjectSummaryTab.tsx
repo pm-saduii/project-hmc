@@ -1,5 +1,5 @@
 import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, tasks as tasksData } from '../../queries/projectData';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -53,7 +53,6 @@ export default function ProjectSummaryTab({ project }: Props) {
     observer.observe(chartWrapperRef.current);
     return () => observer.disconnect();
   }, [windowWidth]);
-
 
   const projectTasks = useMemo(
     () => tasks.filter((t) => t.projectId === project.id),

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Download, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
@@ -92,7 +92,7 @@ export default function LessonsLearnedTab({ project }: { project: Project }) {
     let exportRoot: HTMLDivElement | null = null;
     const thaiFontUrl = '/fonts/Sarabun-Regular.ttf';
     const thaiBoldFontUrl = '/fonts/Sarabun-Bold.ttf';
-    const applyTextFont = (element: HTMLElement, value: string, bold = false) => {
+    const applyTextFont = (element: HTMLElement, _value: string, bold = false) => {
       element.style.fontFamily = 'Sarabun, sans-serif';
       element.style.fontWeight = bold ? '700' : '400';
     };

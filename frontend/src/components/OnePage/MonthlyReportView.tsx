@@ -9,8 +9,6 @@ import { MethodologyStages, PhaseTimeline, ProgressOverview } from './ReportSect
 import { splitSummary } from '../../utils/externalStatus';
 import { HEALTH_LOOK } from '../../utils/projectHealth';
 
-const F = 'Poppins, sans-serif';
-
 // Same words and colours as the Project page (utils/projectHealth).
 export const STATUS_LOOK: Record<ReportStatus, { label: string; bg: string; fg: string; dot: string }> = {
   completed: HEALTH_LOOK.completed,

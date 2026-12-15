@@ -1,6 +1,5 @@
 import React from 'react';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { C } from './index';
 
 /**
  * Hide the project list on One Page and External Status (presenting to a customer:
@@ -18,8 +17,6 @@ export function useProjectListHidden(): [boolean, (hidden: boolean) => void] {
   }, []);
   return [hidden, set];
 }
-
-const F = 'Poppins, sans-serif';
 
 /** In the list header: hide the list. */
 export function HideProjectListButton({ onClick }: { onClick: () => void }) {

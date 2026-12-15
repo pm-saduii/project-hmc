@@ -9,7 +9,6 @@ import { CR_MILESTONES, CR_MODULES, contactsFromMembers, defaultCrForm, download
 import type { ChangeRequest, CRItem, Member, Project } from '../../types';
 
 type CR = ChangeRequest & { items?: CRItem[]; form?: Partial<CrForm> | null };
-const F = 'Poppins, sans-serif';
 const area: React.CSSProperties = { ...input, height: 'auto', padding: '8px 12px', lineHeight: 1.5, resize: 'vertical' };
 const grid2: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 };
 const section = (title: string) => <div className="text-[11px] font-bold tracking-[0.04em] text-ink-2 border-b border-b-line pb-1 mt-1">{title}</div>;

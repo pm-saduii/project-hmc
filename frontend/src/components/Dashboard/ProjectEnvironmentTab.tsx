@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Project, ProjectEnvironment } from '../../types';

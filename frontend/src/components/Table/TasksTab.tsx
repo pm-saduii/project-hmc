@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Check, SlidersHorizontal } from 'lucide-react';
+import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, SlidersHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
@@ -273,7 +273,6 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     return result;
   })() : visible;
 
-  const isTableView = view === 'table';
   const viewModes: ViewMode[] = isMobile ? ['table'] : ['table', 'split', 'gantt', 'kanban'];
   const kanbanColumns = TASK_STATUS_OPTIONS.map((status) => ({
     status,
@@ -943,7 +942,6 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     try { await updateTask(form.id, form); toast.success('Saved'); setEditModal(null); }
     catch (e) { toast.error(e instanceof Error && e.message ? e.message : 'Failed to save'); }
   };
-
 
   const openAddTaskDefault = () => {
     const anchor = projectTasks.find(t => t.id === selected) || null;

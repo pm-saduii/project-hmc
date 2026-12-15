@@ -12,7 +12,6 @@ import type { Project, Task } from '../../types';
 import ProjectModal from './ProjectModal';
 import TaskTemplateModal from '../Setup/TaskTemplateModal';
 import { PROJECT_GROUPS, PROJECT_TAB_ORDER } from '../../utils/projectRoutes';
-import { useStore }      from '../../store';
 import { fetchProjects, useProjects } from '../../queries/projects';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
@@ -378,7 +377,7 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
     color: C.text3,
     cursor: 'not-allowed',
   };
-  const renderTopicRow = (topic: ProjectChecklistTopic, index: number, rowNumber = topic.orderNo) => {
+  const renderTopicRow = (topic: ProjectChecklistTopic, _index: number, rowNumber = topic.orderNo) => {
     const itemProgress = progress[topic.id] || { notRequired: false, done: false, completionDate: '', completedBy: '', jiraId: '', notes: '' };
     const isNotRequired = Boolean(itemProgress.notRequired);
     const isDone = !isNotRequired && Boolean(itemProgress.done || itemProgress.completionDate);

@@ -20,11 +20,6 @@ const normalizeRecipients = (raw) => {
   ));
 };
 
-const normalizeNameFromEmail = (email) => {
-  const username = email.split('@')[0] || '';
-  return username.replace(/\.|_|-|\d+/g, ' ').trim();
-};
-
 const formatKhunName = (name) => {
   if (!name) return '';
   const normalized = String(name).trim();
@@ -256,7 +251,6 @@ export default async function handler(req, res) {
     }
 
     const { nowKey, currentTime, today } = getBangkokNow();
-    const todayString = `${today.getFullYear().toString().padStart(4, '0')}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
 
   let projectsResp = await supabase
     .from('projects')

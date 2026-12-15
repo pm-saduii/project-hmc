@@ -10,7 +10,6 @@ import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { projectPath } from '../utils/projectRoutes';
 import MethodBoard, { OWNER_COLOR } from '../components/Methodology/MethodBoard';
 
-const F = 'Poppins, sans-serif';
 const CADENCE: { when: string; what: string; note: string; hot?: boolean }[] = [
   { when: 'Every Friday', what: 'External Status', note: 'To the customer · PowerPoint' },
   { when: 'Weekly', what: 'Internal Status', note: 'Team only · with billing' },

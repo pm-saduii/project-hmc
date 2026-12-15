@@ -69,7 +69,6 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
     setEditModal,
     setNewTaskInsert,
     setSelected,
-    tasks,
     todayIsoDate,
     toggle,
     view,

@@ -282,7 +282,6 @@ function chartData(input: ExternalInput, M: PsrModel, rd: number, rdDate: Date, 
   return { labels: points.map((p) => p.label), plan, actual, phases, milestones: { project: count('project'), billing: count('billing') } };
 }
 
-
 /* ── Auto text for the editable fields ─────────────────────────────────── */
 const POINT_RE = /^\s*(?:[-•*]\s*)?(achieved|completed|in progress|work in progress|current activities|attention required|attention|dependencies|dependency|risks?|decision required|management focus|next steps?)\s*:\s*(.+)$/i;
 const PART_HEAD_RE = /^\s*(part\s*\d+\s*[:\-–]?\s*)?(executive summary|key highlights?( & | and )attention required)\s*:?\s*$/i;
@@ -326,7 +325,6 @@ export function suggestText(psr: PsrApi, input: ExternalInput): SuggestedText {
   const nextMs = keyMs.find((m) => m.status !== 'Delayed');
   const openIssues = input.issues.filter((i) => i.status !== 'Resolved');
   const blocked = openIssues.filter((i) => i.status === 'Blocked');
-  const { project } = input;
 
   // Part 1 · Executive summary: status → progress → achievements → current work → dependencies/risks → next focus
   const hiddenT = internalTaskIds(input.tasks);

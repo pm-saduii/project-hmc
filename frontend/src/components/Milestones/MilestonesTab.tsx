@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD, MILESTONE_STATUS } from '../Common';
-import { compareWbs, fmtDate, fmtMoney, isoToDmy, dmyToIso } from '../../utils';
+import { compareWbs, fmtDate, fmtMoney, dmyToIso } from '../../utils';
 import type { Milestone } from '../../types';
 
 const PHASES = [
@@ -83,7 +83,7 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
     setPhaseBudgetDraft('0');
   };
 
-  const savePhaseBudget = async (phase: string, phaseMilestones: Milestone[]) => {
+  const savePhaseBudget = async (_phase: string, phaseMilestones: Milestone[]) => {
     const nextBudget = Number(phaseBudgetDraft);
     if (Number.isNaN(nextBudget) || nextBudget < 0) {
       toast.error('Please enter a valid phase budget');

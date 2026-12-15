@@ -14,10 +14,8 @@ import { projectPath } from '../../utils/projectRoutes';
 import { RESULT_LOOK, SECTIONS, goLiveApi, readiness, type GoLiveItem, type GoLiveResult, type GoLiveSection } from '../../services/goLive';
 import type { Project } from '../../types';
 
-const F = 'Poppins, sans-serif';
 const today = () => new Date().toISOString().slice(0, 10);
 const dmy = (v?: string | null) => (v ? v.split('-').reverse().join('/') : '');
-const input: React.CSSProperties = { height: 32, border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0 9px', fontFamily: F, fontSize: 12.5, color: C.text, background: C.white, outline: 'none', width: '100%', boxSizing: 'border-box' };
 const label: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, color: C.text2, letterSpacing: '0.04em', textTransform: 'uppercase' };
 
 /**

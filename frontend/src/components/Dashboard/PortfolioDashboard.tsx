@@ -18,8 +18,6 @@ import { projectPath } from '../../utils/projectRoutes';
 import type { Issue, Member, Milestone, Project, Risk, Task } from '../../types';
 import { useMasterCodes, useTeams } from '../../queries';
 
-const F = 'Poppins, sans-serif';
-
 const toDate = (value?: string) => {
   if (!value) return null;
   const d = parseISO(value);
@@ -38,7 +36,6 @@ interface ProjectRow {
   unpaidMilestones: number;
   finished: boolean;
 }
-
 
 /**
  * Home page: what needs attention today and how the portfolio is doing.

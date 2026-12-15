@@ -1,6 +1,6 @@
 import {
   format, parseISO, isValid, differenceInCalendarDays, addDays,
-  startOfMonth, endOfMonth,
+  endOfMonth,
 } from 'date-fns';
 import type { Task } from '../types';
 

@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState, useCallback, RefObject } from 'react';
 import { format, addDays, parseISO, isValid } from 'date-fns';
-import { ZoomIn, ZoomOut } from 'lucide-react';
 import { C } from '../Common';
 import { getProjectDateRange, getMonths, getDays, dayOffset, fmtDate, hasChildren } from '../../utils';
 import { ROW_H, HDR_H } from '../Table/taskUtils';
@@ -17,8 +16,6 @@ export const ZOOM_LEVELS = [
 
 export type ZoomLevel = typeof ZOOM_LEVELS[number];
 
-const DEFAULT_ZOOM_INDEX = 3; // Week
-
 interface Props {
   tasks: Task[];
   visibleTasks: Task[];
@@ -32,7 +29,7 @@ interface Props {
   bottomSpacerRows?: number;
 }
 
-export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, onUpdate, ganttBodyRef, onGanttScroll, zoomIndex, onZoomChange, bottomSpacerRows = 0 }: Props) {
+export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, onUpdate, ganttBodyRef, onGanttScroll, zoomIndex, bottomSpacerRows = 0 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [tooltip, setTooltip] = useState<{ task: Task; x: number; y: number } | null>(null);
   const [drag, setDrag]       = useState<{ taskId: string; startX: number; deltaDays: number } | null>(null);

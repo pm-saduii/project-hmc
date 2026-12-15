@@ -1,4 +1,3 @@
-import React from 'react';
 import { C, FormRow, Input, Select } from '../Common';
 
 export interface ExternalFieldValues {

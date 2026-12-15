@@ -103,9 +103,6 @@ export default function MyTasksPage() {
     })
     .sort((a, b) => (a.endDate || '9999').localeCompare(b.endDate || '9999') || a.taskName.localeCompare(b.taskName));
 
-  const th: React.CSSProperties = { textAlign: 'left', padding: '10px 12px', fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap', background: C.bg };
-  const td: React.CSSProperties = { padding: '10px 12px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}`, verticalAlign: 'middle' };
-
   return (
     <PageBody>
       <div className="flex items-start justify-between gap-3 flex-wrap mb-3.5">

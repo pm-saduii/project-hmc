@@ -1,5 +1,5 @@
 import { issues as issuesData, useProjectMembers } from '../../queries/projectData';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
@@ -28,7 +28,6 @@ export default function IssuesTab({ projectId }: Props) {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
 
   const memberNames = members.map(m => m.name);
   const sortedIssues = [...issues].sort((a, b) => {

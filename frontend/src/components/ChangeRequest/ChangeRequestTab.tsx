@@ -1,5 +1,5 @@
 import { changeRequests as crData, useProjectMembers, type CRWithItems as CRWithItemsRow } from '../../queries/projectData';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, FileText } from 'lucide-react';
 import CrFormModal from '../Documents/CrFormModal';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
@@ -39,7 +39,6 @@ export default function ChangeRequestTab({ projectId }: Props) {
   const toggle = (id: string) => setExpanded(p => { const s = new Set(p); s.has(id) ? s.delete(id) : s.add(id); return s; });
 
   const totalMD    = changeRequests.reduce((s, c) => s + (c.totalManday || 0), 0);
-  const totalDisc  = changeRequests.reduce((s, c) => s + (c.discount || 0), 0);
   const openCount  = changeRequests.filter(c => c.status === 'Submitted' || c.status === 'Under Review').length;
 
   const handleSave = async (form: Partial<CRWithItems>) => {

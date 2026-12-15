@@ -29,7 +29,6 @@ import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } fr
 import { compareProjectCode } from '../utils';
 import { fetchMethodology, useMasterCodes } from '../queries';
 
-const F = 'Poppins, sans-serif';
 const PAGE_W = 1123;
 
 /**
@@ -41,7 +40,7 @@ export default function ExternalStatusPage() {
   const { projectId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const access = useProjectAccess(projectId);
   const canEdit = !!access?.canManage;
   const current = periodOf(new Date());

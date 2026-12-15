@@ -6,11 +6,9 @@ import { C } from '../Common';
 import { useMasterCodes } from '../../queries';
 import type { Project, ProjectPurchase } from '../../types';
 
-const F = 'Poppins, sans-serif';
 export const SOFTWARE: Project['softwareVersion'][] = ['Workplaze', 'Humatrix'];
 
 const label: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' };
-const input: React.CSSProperties = { height: 36, border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0 10px', fontFamily: F, fontSize: 13, color: C.text, background: C.white, outline: 'none', width: '100%', boxSizing: 'border-box' };
 
 function Chips({ options, value, onChange, disabled }: { options: { value: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
   return (

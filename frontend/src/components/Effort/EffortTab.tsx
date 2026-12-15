@@ -4,7 +4,6 @@ import toast from 'react-hot-toast';
 import { useStore } from '../../store';
 import { useMasterCodes, useEffortLines } from '../../queries';
 import { efforts as effortsData, tasks as tasksData } from '../../queries/projectData';
-import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { StatStrip, Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
 import { fmtMoney, fmtMonth } from '../../utils';

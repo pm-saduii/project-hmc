@@ -1,7 +1,6 @@
 // Reading the Tasks Excel import, moved out of TasksTab.
 import * as XLSX from 'xlsx';
 import { dmyToIso } from '../../utils';
-import type { Task } from '../../types';
 import { TASK_DEPENDENCY_OPTIONS, TASK_IMPORT_REQUIRED_HEADERS, TASK_STATUS_OPTIONS, TaskImportRow, TaskStatus } from './taskUtils';
 
 /** An Excel cell (date, serial number or text) as YYYY-MM-DD, or "" when it is not a date. */

@@ -9,7 +9,6 @@ import { compareWbs, fmtDate } from '../../utils';
 import type { Task } from '../../types';
 import { fetchMethodology } from '../../queries';
 
-const F = 'Poppins, sans-serif';
 /** Task names that usually mark a milestone. */
 const KEYWORDS = /\b(kick[\s-]?off|sign[\s-]?off|go[\s-]?live|go\s*\/\s*no[\s-]?go|uat|parallel\s*run|cut[\s-]?over|blueprint|hand[\s-]?over|closure|hypercare\s*close)\b/i;
 

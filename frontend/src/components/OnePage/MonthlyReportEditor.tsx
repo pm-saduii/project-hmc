@@ -6,7 +6,6 @@ import { periodLabel, type MonthlyReportData } from '../../utils/monthlyReport';
 import type { MonthlyReport, ReportStatus } from '../../types';
 import { AREAS, STATUS_LOOK, statusReason, type AreaKey } from './MonthlyReportView';
 
-const F = 'Poppins, sans-serif';
 /** Overall and schedule come from project health (read-only); budget, scope and payment are on track / at risk / delayed. */
 const AREA_ONLY: ReportStatus[] = ['on_track', 'at_risk', 'off_track'];
 

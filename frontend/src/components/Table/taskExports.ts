@@ -21,7 +21,7 @@ export interface TaskExportContext {
 export type TaskPdfOptions = { includeBaselineColumns?: boolean; fileName?: string; successMessage?: string; customer?: boolean };
 
 /** Tasks as an Excel file the Import can read back (with a Reference sheet). */
-export function exportTasksXlsx({ projectId, projectTasks, tasks, phaseOptions: effectivePhaseOptions, onDone }: TaskExportContext) {
+export function exportTasksXlsx({ projectId, projectTasks, phaseOptions: effectivePhaseOptions, onDone }: TaskExportContext) {
   const taskById = new Map(projectTasks.map((task) => [task.id, task]));
   const sortedTasks = [...projectTasks].sort((a, b) => compareWbs(a.wbs, b.wbs));
   const exampleRows = [
@@ -79,7 +79,7 @@ export function exportTasksXlsx({ projectId, projectTasks, tasks, phaseOptions: 
 }
 
 /** Plan vs Baseline as an Excel sheet. */
-export function exportPlanVsBaselineXlsx({ projectId, projectTasks, tasks, onDone }: TaskExportContext) {
+export function exportPlanVsBaselineXlsx({ projectId, projectTasks, onDone }: TaskExportContext) {
   const sortedTasks = [...projectTasks].sort((a, b) => compareWbs(a.wbs, b.wbs));
   if (!sortedTasks.length) {
     toast.error('No tasks to export');
@@ -227,7 +227,6 @@ export async function exportTasksPdf({ projectId, projectTasks, activeProject, o
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
   const scheduleStatus = healthLook.label;
   const scheduleColor = rgb(healthLook.fg);
-  const scheduleBg = rgb(healthLook.bg);
 
   // ── Render pages ──
   for (let pg = 0; pg < totalPages; pg++) {

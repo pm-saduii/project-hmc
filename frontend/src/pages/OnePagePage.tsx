@@ -30,7 +30,6 @@ import { useProjectAccess } from '../services/access';
 import { HideProjectListButton, ShowProjectListButton, useProjectListHidden } from '../components/Common/ProjectListToggle';
 import { compareProjectCode } from '../utils';
 
-const F = 'Poppins, sans-serif';
 const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function useIsNarrow(): boolean {
@@ -67,7 +66,7 @@ export default function OnePagePage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const narrow = useIsNarrow();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const permissions = useRolePermissions();
   const access = useProjectAccess(projectId);
   const canEdit = !!access?.canManage;
@@ -132,7 +131,6 @@ export default function OnePagePage() {
     let alive = true;
     const store = useStore.getState();
     if (store.activeProject?.id !== selected.id) store.setActiveProject(selected);
-    const s = useStore.getState();
     void Promise.allSettled([
       tasksData.fetch(selected.id), msData.fetch(selected.id), effortsData.fetch(selected.id),
       crData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id),

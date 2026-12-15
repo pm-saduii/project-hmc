@@ -1,7 +1,7 @@
 import { tasks as tasksData } from '../../queries/projectData';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { useProjectMutations, useProjects } from '../../queries/projects';
+import { useProjectMutations } from '../../queries/projects';
 import { taskApi } from '../../services/api';
 import { supabase } from '../../services/supabase';
 import { Modal, FormRow, Input, Select, Textarea, Btn } from '../Common';
@@ -45,12 +45,11 @@ function normalizeDescription(raw: string): string {
 }
 
 export default function ProjectModal({ project, onClose, inline = false }: Props) {
-  const projects = useProjects();
   const { createProject, updateProject } = useProjectMutations();
   const masterCodes = useMasterCodes();
   const [saving, setSaving] = useState(false);
-  const [copyFromProjectId, setCopyFromProjectId] = useState('');
-  const [copyScope, setCopyScope] = useState<'all' | 'main'>('all');
+  const [copyFromProjectId] = useState('');
+  const [copyScope] = useState<'all' | 'main'>('all');
   const [testing, setTesting] = useState(false);
   const { profile } = useAuth();
   const isSuper = profile?.role === 'admin';

@@ -24,7 +24,6 @@ import {
 import { useProjectAccess } from '../../services/access';
 import { fetchMethodology, qk, queryClient } from '../../queries';
 
-const F = 'Poppins, sans-serif';
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Project › Methodology: the company methodology as a board (phases → steps → deliverables → gate), quick tools, and a list view. */
@@ -172,7 +171,6 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
 
   const cell: React.CSSProperties = { padding: '8px 10px', borderBottom: `1px solid ${C.border}`, fontSize: 13, color: C.text, verticalAlign: 'middle' };
   const head: React.CSSProperties = { ...cell, fontSize: 11, fontWeight: 700, color: C.text2, background: '#F8FAFC', textAlign: 'left', whiteSpace: 'nowrap' };
-  const input: React.CSSProperties = { height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0 6px', fontFamily: F, fontSize: 13, color: C.text, background: C.white, boxSizing: 'border-box' };
 
   // ── Board helpers ─────────────────────────────────────────────────────────
   const stepsOf = (phaseId: string) => method.steps.filter((x) => x.phaseId === phaseId).sort((a, b) => a.sortOrder - b.sortOrder);

@@ -54,7 +54,6 @@ export default function MethodologySettingsPage({ mode, eyebrow }: { mode: Mode;
   if (error) return <div data-card="" className={cx(tw.panel, '!p-[18px] !text-red-500 !text-[13px]')}>{/relation|schema cache/i.test(error) ? 'Run the migration 2026-11-27-methodology-and-budget-control.sql first.' : error}</div>;
   if (!method) return <div className="text-[13px] text-ink-2">Loading…</div>;
   const phases = [...method.phases].sort((a, b) => a.sortOrder - b.sortOrder);
-  const phaseName = (id: string) => phases.find((p) => p.id === id)?.name || id;
   const stepName = (id: string | null) => method.steps.find((s) => s.id === id)?.name || '—';
 
   const run = async (fn: () => Promise<void>, ok: string) => {

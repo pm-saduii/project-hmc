@@ -7,13 +7,6 @@ import { hasChildren, calcDuration, compareWbs, formatNameWithLastInitial } from
 import type { Task } from '../../types';
 import { EFFORT_STEP, PHASE_OPTIONS, PhaseOption, TASK_DEPENDENCY_OPTIONS, normalizeTaskDateRange, roundEffortManday, toDependencyType } from './taskUtils';
 
-function formatDmyInput(raw: string): string {
-  const digits = String(raw || '').replace(/\D/g, '').slice(0, 8);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-}
-
 export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, onSave }: { tasks:Task[]; selectedTask: Task | null; preset: { anchorId: string | null; mode: 'main' | 'sub'; position: 'before' | 'after' | 'append' }; phaseOptions: PhaseOption[]; onClose:()=>void; onSave:(f:Partial<Task>)=>void }) {
   const { activeProject } = useStore();
   const members = useProjectMembers(activeProject?.id);
@@ -271,7 +264,6 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
     }
   }, [phaseOptions, form.phase]);
   const up = (k:string,v:string|number) => setForm(p=>({...p,[k]:v}));
-  const dur = calcDuration(String(form.startDate || ''), String(form.endDate || ''));
   const sortedTasks = [...tasks].sort((a, b) => compareWbs(a.wbs, b.wbs));
   // Exclude this task and everything under it from the parent choices (would create a loop).
   const blockedParentIds = new Set<string>([task.id]);

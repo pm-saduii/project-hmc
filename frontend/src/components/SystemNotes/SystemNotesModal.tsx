@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useNoteMutations, useNotes } from '../../queries';
 import type { Note } from '../../types';
 import { Btn, Card, C, ConfirmModal, FormRow, Input, Modal, Select, TD, TH, Textarea } from '../Common';
-import { fmtDate } from '../../utils';
 
 const NO_NOTES: Note[] = [];
 

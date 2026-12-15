@@ -8,7 +8,7 @@ import { PctCell } from './TaskCells';
 import { TaskRow, TaskStatus, formatPredecessorInput, getTaskStatus } from './taskUtils';
 
 /** Phone view: one card per task. */
-export function TaskCardList({ handlePct, handleUpdatePredecessor, loading, projectMembers, projectTasks, requestDelete, selected, setEditModal, setSelected, tasks, visible }: {
+export function TaskCardList({ handlePct, handleUpdatePredecessor, loading, projectMembers, projectTasks, requestDelete, selected, setEditModal, setSelected, visible }: {
   handlePct: (id: string, pct: number) => unknown;
   handleUpdatePredecessor: (task: TaskRow, value: string) => unknown;
   loading: boolean;
@@ -114,9 +114,8 @@ export function TaskCardList({ handlePct, handleUpdatePredecessor, loading, proj
   );
 }
 
-
 /** Kanban board: a column per status; drag a card to change its status. */
-export function TaskKanban({ handleCardDragStart, handleColumnDragOver, handleColumnDrop, kanbanColumns, projectMembers, selected, setEditModal, setSelected, tasks }: {
+export function TaskKanban({ handleCardDragStart, handleColumnDragOver, handleColumnDrop, kanbanColumns, projectMembers, selected, setEditModal, setSelected }: {
   handleCardDragStart: (task: Task) => (e: React.DragEvent<HTMLDivElement>) => void;
   handleColumnDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
   handleColumnDrop: (status: TaskStatus, e: React.DragEvent<HTMLDivElement>) => unknown;
