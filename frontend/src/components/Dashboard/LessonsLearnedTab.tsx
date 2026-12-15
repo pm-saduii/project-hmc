@@ -42,7 +42,7 @@ function badgeColors(value: string): { background: string; color: string } {
 function Tag({ value }: { value: string }) {
   const colors = badgeColors(value);
   const label = CATEGORIES.find((item) => item.value === value)?.label || value;
-  return <span style={{ padding: '3px 8px', borderRadius: 4, background: colors.background, color: colors.color, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</span>;
+  return <span className="py-[3px] px-2 rounded text-[11px] font-bold whitespace-nowrap" style={{ background: colors.background, color: colors.color }}>{label}</span>;
 }
 
 export default function LessonsLearnedTab({ project }: { project: Project }) {
@@ -348,48 +348,48 @@ export default function LessonsLearnedTab({ project }: { project: Project }) {
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: isMobile ? 14 : 24, boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+    <div className="h-full overflow-y-auto box-border" style={{ padding: isMobile ? 14 : 24 }}>
+      <div className="flex justify-between items-start gap-3 flex-wrap mb-4">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BookOpen size={18} color={C.primary} /><h2 style={{ margin: 0, color: C.text, fontSize: 16, fontWeight: 800 }}>Lessons Learned</h2></div>
-          <p style={{ margin: '5px 0 0', color: C.text3, fontSize: 11 }}>Project lessons and follow-up actions</p>
+          <div className="flex items-center gap-2"><BookOpen size={18} color={C.primary} /><h2 className="m-0 text-ink text-[16px] font-extrabold">Lessons Learned</h2></div>
+          <p className="mt-[5px] mx-0 mb-0 text-ink-3 text-[11px]">Project lessons and follow-up actions</p>
         </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-2">
             <Btn variant="ghost" onClick={exportPDF} small><Download size={13} /> Export PDF</Btn>
             {canEdit && <Btn onClick={openNew} small><Plus size={14} /> Add Lesson</Btn>}
           </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: 10, marginBottom: 14 }}>
+      <div className="grid gap-2.5 mb-3.5" style={{ gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))' }}>
         {[
           { label: 'Total lessons', value: lessons.length, color: C.primary },
           { label: 'Open follow-ups', value: followUps, color: '#B45309' },
           { label: 'Completed actions', value: done, color: '#047857' },
         ].map((item) => <Card key={item.label} style={{ padding: '11px 14px', borderRadius: 6, boxShadow: 'none' }}>
-          <div style={{ color: C.text3, fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>{item.label}</div>
-          <div style={{ marginTop: 3, color: item.color, fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{item.value}</div>
+          <div className="text-ink-3 text-[11px] font-bold uppercase">{item.label}</div>
+          <div className="mt-[3px] text-[20px] font-extrabold" style={{ color: item.color, fontVariantNumeric: 'tabular-nums' }}>{item.value}</div>
         </Card>)}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(220px, 1fr) 180px 170px', gap: 8, marginBottom: 14 }}>
-        <div style={{ position: 'relative' }}><Search size={14} color={C.text3} style={{ position: 'absolute', top: 11, left: 11 }} /><Input value={query} onChange={setQuery} placeholder="Search lessons, context, or owner" style={{ paddingLeft: 32, fontSize: 13 }} /></div>
+      <div className="grid gap-2 mb-3.5" style={{ gridTemplateColumns: isMobile ? '1fr' : 'minmax(220px, 1fr) 180px 170px' }}>
+        <div className="relative"><Search size={14} color={C.text3} className="absolute top-[11px] left-[11px]" /><Input value={query} onChange={setQuery} placeholder="Search lessons, context, or owner" style={{ paddingLeft: 32, fontSize: 13 }} /></div>
         <Select value={categoryFilter} onChange={setCategoryFilter} options={[{ value: '', label: 'All categories' }, ...CATEGORIES]} />
         <Select value={statusFilter} onChange={(value) => setStatusFilter(value as Status | '')} options={STATUSES} />
       </div>
 
-      {loadError ? <div role="alert" style={{ padding: 14, border: `1px solid ${C.red}44`, borderRadius: 6, background: C.redBg, color: C.red, fontSize: 13 }}>{loadError}</div>
-      : loading ? <div style={{ padding: 36, color: C.text3, textAlign: 'center', fontSize: 13 }}>Loading lessons…</div>
-      : visible.length ? <div style={{ display: 'grid', gap: 10 }}>
+      {loadError ? <div role="alert" className="p-3.5 rounded-md bg-red-100 text-red-500 text-[13px]" style={{ border: `1px solid ${C.red}44` }}>{loadError}</div>
+      : loading ? <div className="p-9 text-ink-3 text-center text-[13px]">Loading lessons…</div>
+      : visible.length ? <div className="grid gap-2.5">
         {visible.map((item) => <Card key={item.id} style={{ padding: isMobile ? 13 : '15px 18px', borderRadius: 6, boxShadow: 'none' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginBottom: 6 }}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-[7px] mb-1.5">
                 <Tag value={item.category} /><Tag value={item.status} />
-                <span style={{ color: C.text3, fontSize: 11 }}>{fmtDate(item.occurredAt)}</span>
-                <span style={{ color: C.text3, fontSize: 11 }}>{item.phase}</span>
+                <span className="text-ink-3 text-[11px]">{fmtDate(item.occurredAt)}</span>
+                <span className="text-ink-3 text-[11px]">{item.phase}</span>
               </div>
-              <h3 style={{ margin: '0 0 8px', color: C.text, fontSize: 13, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{item.title}</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+              <h3 className="mt-0 mx-0 mb-2 text-ink text-[13px] leading-[1.4] [overflow-wrap:anywhere]">{item.title}</h3>
+              <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr' }}>
                 {[
                   { label: 'Event and context', value: item.context },
                   { label: 'Impact / outcome', value: item.impact },
@@ -398,39 +398,39 @@ export default function LessonsLearnedTab({ project }: { project: Project }) {
                   { label: 'Recommendation', value: item.recommendation },
                   { label: 'Follow-up action', value: item.followUp },
                 ].map((field) => <div key={field.label}>
-                  <div style={{ color: C.text3, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', marginBottom: 3 }}>{field.label}</div>
-                  <div style={{ color: C.text2, fontSize: 11, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{field.value || '—'}</div>
+                  <div className="text-ink-3 text-[11px] font-bold uppercase mb-[3px]">{field.label}</div>
+                  <div className="text-ink-2 text-[11px] leading-normal whitespace-pre-wrap">{field.value || '—'}</div>
                 </div>)}
               </div>
-              {(item.owner || item.dueDate || item.referenceUrl) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 9, color: C.text3, fontSize: 11 }}>
-                {item.owner && <span>Owner: <strong style={{ color: C.text2 }}>{item.owner}</strong></span>}
-                {item.dueDate && <span>Due: <strong style={{ color: C.text2 }}>{fmtDate(item.dueDate)}</strong></span>}
-                {item.referenceUrl && <a href={item.referenceUrl} target="_blank" rel="noreferrer" style={{ color: C.primary, overflowWrap: 'anywhere' }}>Reference</a>}
+              {(item.owner || item.dueDate || item.referenceUrl) && <div className="flex flex-wrap gap-3 mt-[9px] text-ink-3 text-[11px]">
+                {item.owner && <span>Owner: <strong className="text-ink-2">{item.owner}</strong></span>}
+                {item.dueDate && <span>Due: <strong className="text-ink-2">{fmtDate(item.dueDate)}</strong></span>}
+                {item.referenceUrl && <a href={item.referenceUrl} target="_blank" rel="noreferrer" className="text-brand [overflow-wrap:anywhere]">Reference</a>}
               </div>}
             </div>
-            {canEdit && <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-              <button type="button" aria-label={`Edit ${item.title}`} title="Edit lesson" onClick={() => openEdit(item)} style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, border: `1px solid ${C.border}`, borderRadius: 5, background: C.white, color: C.text2, cursor: 'pointer' }}><Pencil size={14} /></button>
-              <button type="button" aria-label={`Delete ${item.title}`} title="Delete lesson" onClick={() => setDeleting(item)} style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, border: `1px solid ${C.border}`, borderRadius: 5, background: C.white, color: C.red, cursor: 'pointer' }}><Trash2 size={14} /></button>
+            {canEdit && <div className="flex gap-2 shrink-0">
+              <button type="button" aria-label={`Edit ${item.title}`} title="Edit lesson" onClick={() => openEdit(item)} className="grid place-items-center w-8 h-8 border border-line rounded-[5px] bg-white text-ink-2 cursor-pointer"><Pencil size={14} /></button>
+              <button type="button" aria-label={`Delete ${item.title}`} title="Delete lesson" onClick={() => setDeleting(item)} className="grid place-items-center w-8 h-8 border border-line rounded-[5px] bg-white text-red-500 cursor-pointer"><Trash2 size={14} /></button>
             </div>}
           </div>
         </Card>)}
-      </div> : <div style={{ display: 'grid', placeItems: 'center', minHeight: 230, padding: 24, border: `1px dashed ${C.border2}`, borderRadius: 6, background: C.white, textAlign: 'center' }}>
-        <div><BookOpen size={22} color={C.text3} /><h3 style={{ margin: '8px 0 4px', color: C.text, fontSize: 13 }}>{projectLessons.length ? 'No matching lessons' : 'No lessons recorded yet'}</h3>
-          <p style={{ margin: 0, color: C.text3, fontSize: 11 }}>{projectLessons.length ? 'Adjust filters to see more results.' : 'Add the first lesson for this project.'}</p>
+      </div> : <div className="grid place-items-center min-h-[230px] p-6 border border-line-strong border-dashed rounded-md bg-white text-center">
+        <div><BookOpen size={22} color={C.text3} /><h3 className="mt-2 mx-0 mb-1 text-ink text-[13px]">{projectLessons.length ? 'No matching lessons' : 'No lessons recorded yet'}</h3>
+          <p className="m-0 text-ink-3 text-[11px]">{projectLessons.length ? 'Adjust filters to see more results.' : 'Add the first lesson for this project.'}</p>
           {!projectLessons.length && canEdit && <Btn onClick={openNew} small style={{ marginTop: 14 }}><Plus size={13} /> Add Lesson</Btn>}
         </div>
       </div>}
 
       {modalOpen && <Modal title={editingId ? 'Edit Lesson' : 'Add Lesson'} onClose={() => setModalOpen(false)} width={920} closeOnBackdrop={false}>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '0 14px' }}>
+        <div className="grid gap-y-0 gap-x-3.5" style={{ gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr' }}>
           <FormRow label="Topic" required><Input value={draft.title} onChange={(value) => update('title', value)} placeholder="Short lesson title" /></FormRow>
           <FormRow label="Category" required><Select value={draft.category} onChange={(value) => update('category', value as Category)} options={CATEGORIES} /></FormRow>
           <FormRow label="Project phase"><Select value={draft.phase} onChange={(value) => update('phase', value)} options={PHASES.map((value) => ({ value, label: value }))} /></FormRow>
           <FormRow label="Date occurred" required><Input type="date" value={draft.occurredAt} onChange={(value) => update('occurredAt', value)} /></FormRow>
-          <div style={{ gridColumn: '1 / -1' }}><FormRow label="Event and context" required><Textarea rows={3} value={draft.context} onChange={(value) => update('context', value)} placeholder="What happened? Include relevant context." /></FormRow></div>
+          <div className="col-[1/-1]"><FormRow label="Event and context" required><Textarea rows={3} value={draft.context} onChange={(value) => update('context', value)} placeholder="What happened? Include relevant context." /></FormRow></div>
           <FormRow label="Impact / outcome"><Textarea rows={3} value={draft.impact} onChange={(value) => update('impact', value)} placeholder="Effect on schedule, quality, cost, or users" /></FormRow>
           <FormRow label="Root cause"><Textarea rows={3} value={draft.rootCause} onChange={(value) => update('rootCause', value)} placeholder="What contributed to the outcome?" /></FormRow>
-          <div style={{ gridColumn: '1 / -1' }}><FormRow label="Lesson learned" required><Textarea rows={3} value={draft.lesson} onChange={(value) => update('lesson', value)} placeholder="What should the team remember?" /></FormRow></div>
+          <div className="col-[1/-1]"><FormRow label="Lesson learned" required><Textarea rows={3} value={draft.lesson} onChange={(value) => update('lesson', value)} placeholder="What should the team remember?" /></FormRow></div>
           <FormRow label="Recommendation"><Textarea rows={3} value={draft.recommendation} onChange={(value) => update('recommendation', value)} placeholder="What should be repeated or changed next time?" /></FormRow>
           <FormRow label="Follow-up action"><Textarea rows={3} value={draft.followUp} onChange={(value) => update('followUp', value)} placeholder="Action to carry forward" /></FormRow>
           <FormRow label="Action owner"><Input value={draft.owner} onChange={(value) => update('owner', value)} placeholder="Name" /></FormRow>
@@ -438,7 +438,7 @@ export default function LessonsLearnedTab({ project }: { project: Project }) {
           <FormRow label="Follow-up status"><Select value={draft.status} onChange={(value) => update('status', value as Status)} options={STATUSES.filter((item) => item.value)} /></FormRow>
           <FormRow label="Reference link"><Input value={draft.referenceUrl} onChange={(value) => update('referenceUrl', value)} placeholder="https://" /></FormRow>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+        <div className="flex justify-end gap-2 mt-3">
           <Btn variant="ghost" onClick={() => setModalOpen(false)} disabled={saving}><X size={13} /> Cancel</Btn><Btn onClick={save} disabled={saving}>{saving ? 'Saving…' : <><Check size={13} /> Save Lesson</>}</Btn>
         </div>
       </Modal>}
