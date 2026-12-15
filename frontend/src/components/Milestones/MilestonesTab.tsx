@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, ProgressBar, C, TH, TD, MILESTONE_STATUS } from '../Common';
+import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD, MILESTONE_STATUS } from '../Common';
 import { compareWbs, fmtDate, fmtMoney, isoToDmy, dmyToIso } from '../../utils';
 import type { Milestone } from '../../types';
 
@@ -108,7 +108,7 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
   };
 
   return (
-    <div style={{ padding: isMobile ? 16 : 24, width: '100%', margin: '0 auto' }}>
+    <div className="w-full my-0 mx-auto" style={{ padding: isMobile ? 16 : 24 }}>
       {/* Summary cards */}
       <StatStrip items={[
         { label: 'Total Contract', value: `฿${fmtMoney(total)}`,             color: C.primary, icon: '💰' },
@@ -118,21 +118,21 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
       ]} />
 
       {/* Payment progress — one compact line: label · bar · legend · % */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: isMobile ? 'wrap' : 'nowrap', marginBottom: 14, fontSize: 11 }}>
-        <span style={{ fontWeight: 600, color: C.text2, whiteSpace: 'nowrap' }}>Payment Progress</span>
-        <div style={{ flex: 1, minWidth: 80, display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: C.bg2 }}>
-          <div style={{ width: `${total > 0 ? (paid   / total) * 100 : 0}%`, background: C.green, transition: 'width 0.4s' }} />
-          <div style={{ width: `${total > 0 ? (billed / total) * 100 : 0}%`, background: C.blue,  transition: 'width 0.4s' }} />
+      <div className="flex items-center gap-2.5 mb-3.5 text-[11px]" style={{ flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+        <span className="font-semibold text-ink-2 whitespace-nowrap">Payment Progress</span>
+        <div className="flex-1 min-w-20 flex h-1.5 rounded-[3px] overflow-hidden bg-page-2">
+          <div className="bg-emerald-500" style={{ width: `${total > 0 ? (paid   / total) * 100 : 0}%`, transition: 'width 0.4s' }} />
+          <div className="bg-blue-500" style={{ width: `${total > 0 ? (billed / total) * 100 : 0}%`, transition: 'width 0.4s' }} />
         </div>
         {[{ c: C.green, l: 'Paid' }, { c: C.blue, l: 'Billed' }, { c: C.bg2, l: 'Pending' }].map(x => (
-          <span key={x.l} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', color: C.text2 }}>
-            <span style={{ width: 8, height: 8, borderRadius: 2, background: x.c, border: `1px solid ${C.border}` }} />{x.l}
+          <span key={x.l} className="inline-flex items-center gap-1 whitespace-nowrap text-ink-2">
+            <span className="w-2 h-2 rounded-sm border border-line" style={{ background: x.c }} />{x.l}
           </span>
         ))}
-        <span style={{ fontWeight: 700, color: C.text, whiteSpace: 'nowrap' }}>{total > 0 ? Math.round((paid / total) * 100) : 0}% Collected</span>
+        <span className="font-bold text-ink whitespace-nowrap">{total > 0 ? Math.round((paid / total) * 100) : 0}% Collected</span>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14, flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 10 : 0, alignItems: isMobile ? 'stretch' : 'center' }}>
+      <div className="flex justify-end mb-3.5" style={{ flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 10 : 0, alignItems: isMobile ? 'stretch' : 'center' }}>
         {extraActions}
         <Btn onClick={() => setModal({})} small style={{ width: isMobile ? '100%' : 'auto' }}><Plus size={14} /> Add Milestone</Btn>
       </div>
@@ -155,111 +155,71 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
         const phaseBudget = phaseBudgetByPhase[phase] ?? 0;
         return (
           <div key={phase} style={{ marginBottom: isMobile ? 18 : 24 }}>
-            <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', gap: 12, marginBottom: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{phase}</span>
-              <div style={{ height: 1, flex: 1, background: C.border, minWidth: 80 }} />
+            <div className="flex gap-3 mb-2.5 flex-wrap" style={{ flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center' }}>
+              <span className="text-[13px] font-bold text-ink">{phase}</span>
+              <div className="h-px flex-1 bg-line min-w-20" />
               {editingPhaseBudget === phase ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 13, color: C.text2 }}>Phase Budget</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[13px] text-ink-2">Phase Budget</span>
                   <input
                     type="number"
                     value={phaseBudgetDraft}
                     onChange={(e) => setPhaseBudgetDraft(e.target.value)}
-                    style={{
-                      width: 110,
-                      height: 28,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 6,
-                      padding: '0 8px',
-                      fontSize: 13,
-                      color: C.text,
-                      background: C.white,
-                    }}
+                    className="w-[110px] h-7 border border-line rounded-md py-0 px-2 text-[13px] text-ink bg-white"
                   />
                   <button
                     onClick={() => savePhaseBudget(phase, pms)}
-                    style={{
-                      height: 28,
-                      padding: '0 8px',
-                      border: 'none',
-                      borderRadius: 6,
-                      background: C.primary,
-                      color: C.white,
-                      fontSize: 11,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
+                    className="h-7 py-0 px-2 border-0 rounded-md bg-brand text-white text-[11px] font-bold cursor-pointer"
                   >
                     Save
                   </button>
                   <button
                     onClick={cancelEditPhaseBudget}
-                    style={{
-                      height: 28,
-                      padding: '0 8px',
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 6,
-                      background: C.white,
-                      color: C.text2,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
+                    className="h-7 py-0 px-2 border border-line rounded-md bg-white text-ink-2 text-[11px] font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
                 </div>
               ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 13, color: C.text2 }}>Phase Budget ฿{fmtMoney(phaseBudget)}</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[13px] text-ink-2">Phase Budget ฿{fmtMoney(phaseBudget)}</span>
                   <button
                     onClick={() => startEditPhaseBudget(phase, phaseBudget)}
                     aria-label={`Edit ${phase} budget`}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: C.primaryBg,
-                      border: 'none',
-                      borderRadius: 6,
-                      color: C.primary,
-                      cursor: 'pointer',
-                    }}
+                    className="w-6 h-6 inline-flex items-center justify-center bg-brand-light border-0 rounded-md text-brand cursor-pointer"
                   >
                     <Pencil size={12} />
                   </button>
                 </div>
               )}
-              <span style={{ fontSize: 13, color: C.text2 }}>Milestone Total ฿{fmtMoney(pTotal)}</span>
+              <span className="text-[13px] text-ink-2">Milestone Total ฿{fmtMoney(pTotal)}</span>
             </div>
             {isMobile ? (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
+              <div className="grid grid-cols-[1fr] gap-3">
                 {pms.map(ms => {
                   const ss = MILESTONE_STATUS[ms.status] ?? MILESTONE_STATUS.pending;
                   return (
                     <Card key={ms.id} style={{ padding: 14, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 10, alignItems: 'flex-start' }}>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ms.name}</div>
-                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', color: C.text2, fontSize: 13 }}>
+                      <div className="flex justify-between gap-2.5 mb-2.5 items-start">
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-bold text-ink mb-1.5 overflow-hidden text-ellipsis whitespace-nowrap">{ms.name}</div>
+                          <div className="flex gap-2 flex-wrap text-ink-2 text-[13px]">
                             <span>{ms.percent}%</span>
                             <span>฿{fmtMoney(ms.amount)}</span>
                           </div>
                         </div>
                         <Badge bg={ss.bg} color={ss.color}>{ss.label}</Badge>
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10, fontSize: 13, color: C.text2 }}>
+                      <div className="grid grid-cols-[1fr_1fr] gap-2 mb-2.5 text-[13px] text-ink-2">
                         <div><strong>Due</strong><br />{fmtDate(ms.dueDate)}</div>
                         <div><strong>Billing</strong><br />{fmtDate(ms.billingDate)}</div>
                       </div>
-                      <div style={{ fontSize: 13, color: C.text3, marginBottom: 10, minHeight: 36 }}>{ms.notes || 'No notes'}</div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <button onClick={() => setModal(ms)} aria-label="Edit milestone" style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.primaryBg, border: 'none', borderRadius: 8, color: C.primary, cursor: 'pointer' }}>
+                      <div className="text-[13px] text-ink-3 mb-2.5 min-h-9">{ms.notes || 'No notes'}</div>
+                      <div className="flex gap-2 items-center">
+                        <button onClick={() => setModal(ms)} aria-label="Edit milestone" className="w-[34px] h-[34px] inline-flex items-center justify-center bg-brand-light border-0 rounded-lg text-brand cursor-pointer">
                           <Pencil size={16} />
                         </button>
-                        <button onClick={() => setDeleting(ms)} aria-label="Delete milestone" style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.redBg, border: 'none', borderRadius: 8, color: C.red, cursor: 'pointer' }}>
+                        <button onClick={() => setDeleting(ms)} aria-label="Delete milestone" className="w-[34px] h-[34px] inline-flex items-center justify-center bg-red-100 border-0 rounded-lg text-red-500 cursor-pointer">
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -269,20 +229,20 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
               </div>
             ) : (
               <Card>
-                <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: 13, lineHeight: 1.35 }}>
+                <table className="w-full text-[13px] leading-[1.35]" style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                   <colgroup>
-                    <col style={{ width: '26%' }} />
-                    <col style={{ width: '10%' }} />
-                    <col style={{ width: '16%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '12%' }} />
-                    <col style={{ width: '8%' }} />
+                    <col className="w-[26%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[16%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[12%]" />
+                    <col className="w-[8%]" />
                   </colgroup>
                   <thead>
-                    <tr style={{ background: C.bg }}>
+                    <tr className="bg-page">
                       {['Milestone', '% Value', 'Amount (฿)', 'Due Date', 'Billing Date', 'Status', 'Actions'].map(h => (
-                        <th key={h} style={{ ...TH, padding: '8px 10px', fontSize: 11 }}>{h}</th>
+                        <th key={h} className="py-2 px-2.5 text-[11px]" style={{ ...TH }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -291,18 +251,18 @@ export default function MilestonesTab({ projectId, extraActions }: Props) {
                       const ss = MILESTONE_STATUS[ms.status] ?? MILESTONE_STATUS.pending;
                       return (
                         <tr key={ms.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}>
-                          <td style={{ ...TD, padding: '8px 10px', fontWeight: 600 }}>{ms.name}</td>
-                          <td style={{ ...TD, padding: '8px 10px', fontWeight: 700, color: C.primary }}>{ms.percent}%</td>
-                          <td style={{ ...TD, padding: '8px 10px', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>{fmtMoney(ms.amount)}</td>
-                          <td style={{ ...TD, padding: '8px 10px', color: C.text2 }}>{fmtDate(ms.dueDate)}</td>
-                          <td style={{ ...TD, padding: '8px 10px', color: C.text2 }}>{fmtDate(ms.billingDate)}</td>
-                          <td style={{ ...TD, padding: '8px 10px' }}><Badge bg={ss.bg} color={ss.color}>{ss.label}</Badge></td>
-                          <td style={{ ...TD, padding: '8px 10px' }}>
-                            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
-                              <button onClick={() => setModal(ms)} aria-label="Edit milestone" style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.primaryBg, border: 'none', borderRadius: 8, color: C.primary, cursor: 'pointer' }}>
+                          <td className="py-2 px-2.5 font-semibold" style={{ ...TD }}>{ms.name}</td>
+                          <td className="py-2 px-2.5 font-bold text-brand" style={{ ...TD }}>{ms.percent}%</td>
+                          <td className="py-2 px-2.5 font-sans font-semibold" style={{ ...TD }}>{fmtMoney(ms.amount)}</td>
+                          <td className="py-2 px-2.5 text-ink-2" style={{ ...TD }}>{fmtDate(ms.dueDate)}</td>
+                          <td className="py-2 px-2.5 text-ink-2" style={{ ...TD }}>{fmtDate(ms.billingDate)}</td>
+                          <td className="py-2 px-2.5" style={{ ...TD }}><Badge bg={ss.bg} color={ss.color}>{ss.label}</Badge></td>
+                          <td className="py-2 px-2.5" style={{ ...TD }}>
+                            <div className="flex gap-2 justify-end items-center">
+                              <button onClick={() => setModal(ms)} aria-label="Edit milestone" className="w-[34px] h-[34px] inline-flex items-center justify-center bg-brand-light border-0 rounded-lg text-brand cursor-pointer">
                                 <Pencil size={16} />
                               </button>
-                              <button onClick={() => setDeleting(ms)} aria-label="Delete milestone" style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.redBg, border: 'none', borderRadius: 8, color: C.red, cursor: 'pointer' }}>
+                              <button onClick={() => setDeleting(ms)} aria-label="Delete milestone" className="w-[34px] h-[34px] inline-flex items-center justify-center bg-red-100 border-0 rounded-lg text-red-500 cursor-pointer">
                                 <Trash2 size={16} />
                               </button>
                             </div>
@@ -377,11 +337,11 @@ function MilestoneModal({ data, phaseBudgetByPhase, isMobile, onClose, onSave }:
       <FormRow label="Milestone Name" required>
         <Input autoFocus value={form.name ?? ''} onChange={v => up('name', v)} placeholder="e.g. Project Kickoff" />
       </FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr' }}>
         {phaseBudgetByPhase[form.phase ?? ''] ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <label style={{ fontSize: 13, fontWeight: 600, color: C.text2 }}>Phase Budget (฿)</label>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{fmtMoney(phaseBudgetByPhase[form.phase ?? ''] ?? 0)}</div>
+          <div className="flex flex-col gap-1">
+            <label className="text-[13px] font-semibold text-ink-2">Phase Budget (฿)</label>
+            <div className="text-[13px] font-bold text-ink">{fmtMoney(phaseBudgetByPhase[form.phase ?? ''] ?? 0)}</div>
           </div>
         ) : (
           <FormRow label="Phase Budget (฿)">
@@ -395,7 +355,7 @@ function MilestoneModal({ data, phaseBudgetByPhase, isMobile, onClose, onSave }:
           <Input type="number" value={form.amount ?? 0} onChange={v => up('amount', Number(v))} placeholder="Auto from phase budget" />
         </FormRow>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr' }}>
         <FormRow label="Due Date">
           <Input type="date" value={form.dueDate ?? ''} onChange={v => up('dueDate', v)} placeholder="dd/mm/yyyy" />
         </FormRow>
@@ -409,16 +369,16 @@ function MilestoneModal({ data, phaseBudgetByPhase, isMobile, onClose, onSave }:
       </div>
       <FormRow label="Progress follows task">
         <select value={form.taskId || ''} onChange={e => setForm(p => ({ ...p, taskId: e.target.value || null }))} aria-label="Linked task"
-          style={{ width: '100%', height: 38, border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0 10px', fontFamily: 'Poppins, sans-serif', fontSize: 13, color: C.text, background: C.white }}>
+          className="w-full h-[38px] border-[1.5px] border-line rounded-lg py-0 px-2.5 font-sans text-[13px] text-ink bg-white">
           <option value="">— None (Billed / Paid = complete) —</option>
           {taskOptions.map(t => <option key={t.id} value={t.id}>{'\u00A0\u00A0\u00A0'.repeat(Math.max(0, String(t.wbs || '').split('.').length - 1))}{t.wbs} {t.taskName}</option>)}
         </select>
-        <div style={{ fontSize: 11, color: C.text3, marginTop: 4 }}>Used for progress and status on the External Status report (Key Milestone Tracker).</div>
+        <div className="text-[11px] text-ink-3 mt-1">Used for progress and status on the External Status report (Key Milestone Tracker).</div>
       </FormRow>
       <FormRow label="Notes">
         <Textarea value={form.notes ?? ''} onChange={v => up('notes', v)} rows={2} placeholder="Additional notes…" />
       </FormRow>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={save}>Save</Btn>
       </div>

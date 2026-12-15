@@ -4,7 +4,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
 import { Check, Trash2 } from 'lucide-react';
-import { StatStrip, Btn, Card, C, FormRow, TH, TD } from '../Common';
+import { StatStrip, Btn, Card, C, TH, TD } from '../Common';
 import { fmtDate, getHalfMonthSnapshotDates, computeBaselineProgress } from '../../utils';
 import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Project, ProjectProgressSnapshot } from '../../types';
@@ -380,10 +380,10 @@ export default function ProjectSummaryTab({ project }: Props) {
   };
 
   return (
-    <div style={{ padding: 24, background: C.bg2, minHeight: '100%', fontFamily: 'Poppins, sans-serif' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10, alignItems: 'center', padding: '8px 12px', borderRadius: 12, background: '#EFF6FF' }}>
-        <h3 title="15-day baseline progress with actual tracking and snapshot persistence." style={{ margin: 0, fontSize: 14, color: C.text }}>Project Summary</h3>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+    <div className="p-6 bg-page-2 min-h-full font-sans">
+      <div className="flex flex-wrap gap-2 mb-2.5 items-center py-2 px-3 rounded-xl bg-[#EFF6FF]">
+        <h3 title="15-day baseline progress with actual tracking and snapshot persistence." className="m-0 text-[14px] text-ink">Project Summary</h3>
+        <div className="ml-auto flex gap-2.5 flex-wrap">
           <Btn variant="outline" onClick={refreshBaseline} small disabled={refreshing || savingSnapshot !== null}>
             {refreshing ? 'Recalculating…' : 'Recalculate baseline'}
           </Btn>
@@ -410,19 +410,19 @@ export default function ProjectSummaryTab({ project }: Props) {
       ]} />
 
       <Card style={{ padding: 14, marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 8 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Baseline vs Actual</div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: C.text2 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 999, background: C.primary, display: 'inline-block' }} /> Baseline
+        <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
+          <div className="text-[14px] font-bold text-ink">Baseline vs Actual</div>
+          <div className="flex gap-2.5 items-center">
+            <div className="flex gap-1.5 items-center text-[13px] text-ink-2">
+              <span className="w-3 h-3 rounded-full bg-brand inline-block" /> Baseline
             </div>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: C.text2 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 999, background: C.green, display: 'inline-block' }} /> Actual
+            <div className="flex gap-1.5 items-center text-[13px] text-ink-2">
+              <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> Actual
             </div>
           </div>
         </div>
         <div ref={chartWrapperRef} style={{ overflowX: isMobile ? 'hidden' : 'auto' }}>
-          <svg ref={svgRef} width={chartWidth} height={chartHeight} style={{ display: 'block', fontFamily: 'Poppins, sans-serif', width: '100%', maxWidth: '100%' }}>
+          <svg ref={svgRef} width={chartWidth} height={chartHeight} className="block font-sans w-full max-w-full">
             {[0, 25, 50, 75, 100].map((value) => {
               const y = chartMargin.top + innerHeight * (1 - value / 100);
               return (
@@ -463,22 +463,22 @@ export default function ProjectSummaryTab({ project }: Props) {
 
       <div>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 6 }}>
+          <div className="grid gap-1.5">
             {rows.map((row) => (
               <Card key={row.snapshotDate} style={{ padding: 8, minHeight: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8, minHeight: ROW_H, alignItems: 'center' }}>
-                  <div style={{ minWidth: 0, flex: '1 1 120px' }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: C.text }}>{fmtDate(row.snapshotDate)}</div>
-                    <div style={{ marginTop: 4, fontSize: 11, color: C.text2, lineHeight: 1.3, maxWidth: 160, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.note || 'No notes yet'}</div>
+                <div className="flex justify-between flex-wrap gap-2 mb-2 items-center" style={{ minHeight: ROW_H }}>
+                  <div className="min-w-0 flex-[1_1_120px]">
+                    <div className="text-[11px] font-bold text-ink">{fmtDate(row.snapshotDate)}</div>
+                    <div className="mt-1 text-[11px] text-ink-2 leading-[1.3] max-w-[160px] overflow-hidden text-ellipsis" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{row.note || 'No notes yet'}</div>
                   </div>
-                  <div style={{ display: 'grid', gap: 4, minWidth: 80, textAlign: 'right' }}>
-                    <div style={{ fontSize: 11, color: C.text2 }}>Baseline</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.primary }}>{row.baselinePercent}%</div>
-                    <div style={{ fontSize: 11, color: C.text2 }}>Actual</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.green }}>{row.actualPercent}%</div>
+                  <div className="grid gap-1 min-w-20 text-right">
+                    <div className="text-[11px] text-ink-2">Baseline</div>
+                    <div className="text-[13px] font-bold text-brand">{row.baselinePercent}%</div>
+                    <div className="text-[11px] text-ink-2">Actual</div>
+                    <div className="text-[13px] font-bold text-emerald-500">{row.actualPercent}%</div>
                   </div>
                 </div>
-                <div style={{ display: 'grid', gap: 6, marginBottom: 8 }}>
+                <div className="grid gap-1.5 mb-2">
                   <input
                     type="number"
                     min={0}
@@ -486,54 +486,30 @@ export default function ProjectSummaryTab({ project }: Props) {
                     value={row.actualInput}
                     onChange={(e) => handleActualChange(row.snapshotDate, e.target.value)}
                     placeholder="0-100"
-                    style={{ width: '100%', height: 32, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif' }}
+                    className="w-full h-8 py-1.5 px-2.5 rounded-lg border border-line text-[13px] font-sans"
                   />
                   <textarea
                     rows={1}
                     value={row.note}
                     onChange={(e) => handleNoteChange(row.snapshotDate, e.target.value)}
-                    style={{ width: '100%', minWidth: 0, height: 32, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif', resize: 'none', lineHeight: 1.3, overflow: 'hidden' }}
+                    className="w-full min-w-0 h-8 py-1.5 px-2.5 rounded-lg border border-line text-[13px] font-sans resize-none leading-[1.3] overflow-hidden"
                   />
                 </div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <div className="flex gap-1.5 flex-wrap justify-end items-center">
                   <button
                     type="button"
                     onClick={() => handleSave(row.snapshotDate)}
                     disabled={!row.dirty || savingSnapshot === row.snapshotDate}
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: 8,
-                      border: `1px solid ${row.dirty ? C.primary : C.border}`,
-                      background: row.dirty ? C.primary : C.white,
-                      color: row.dirty ? '#fff' : C.text,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                    }}
+                    className="w-5 h-5 rounded-lg inline-flex items-center justify-center cursor-pointer shrink-0" style={{ border: `1px solid ${row.dirty ? C.primary : C.border}`, background: row.dirty ? C.primary : C.white, color: row.dirty ? '#fff' : C.text }}
                   >
-                    {savingSnapshot === row.snapshotDate ? <span style={{ fontSize: 11 }}>…</span> : <Check size={12} />}
+                    {savingSnapshot === row.snapshotDate ? <span className="text-[11px]">…</span> : <Check size={12} />}
                   </button>
                   {row.id && (
                     <button
                       type="button"
                       onClick={() => handleDelete(row.id, row.snapshotDate)}
                       disabled={savingSnapshot === row.snapshotDate}
-                      style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: 8,
-                        border: `1px solid ${C.red}`,
-                        background: C.redBg,
-                        color: C.red,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                      }}
+                      className="w-5 h-5 rounded-lg border border-red-500 bg-red-100 text-red-500 inline-flex items-center justify-center cursor-pointer shrink-0"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -543,9 +519,9 @@ export default function ProjectSummaryTab({ project }: Props) {
             ))}
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, minWidth: 760, background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, overflow: 'hidden' }}>
-              <thead style={{ background: C.bg2 }}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] bg-white border border-line rounded-[14px] overflow-hidden" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
+              <thead className="bg-page-2">
                 <tr>
                   <th style={TH}>Snapshot date</th>
                   <th style={TH}>Baseline %</th>
@@ -557,9 +533,9 @@ export default function ProjectSummaryTab({ project }: Props) {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.snapshotDate} style={{ background: row.dirty ? '#FEFBF7' : undefined, height: ROW_H, minHeight: ROW_H }}>
-                    <td style={{ ...TD, height: ROW_H, verticalAlign: 'middle', padding: '8px 10px' }}>{fmtDate(row.snapshotDate)}</td>
-                    <td style={{ ...TD, height: ROW_H, verticalAlign: 'middle', padding: '8px 10px' }}>{row.baselinePercent}%</td>
-                    <td style={{ ...TD, height: ROW_H, verticalAlign: 'middle', padding: '8px 10px' }}>
+                    <td className="align-middle py-2 px-2.5" style={{ ...TD, height: ROW_H }}>{fmtDate(row.snapshotDate)}</td>
+                    <td className="align-middle py-2 px-2.5" style={{ ...TD, height: ROW_H }}>{row.baselinePercent}%</td>
+                    <td className="align-middle py-2 px-2.5" style={{ ...TD, height: ROW_H }}>
                       <input
                         type="number"
                         min={0}
@@ -567,57 +543,33 @@ export default function ProjectSummaryTab({ project }: Props) {
                         value={row.actualInput}
                         onChange={(e) => handleActualChange(row.snapshotDate, e.target.value)}
                         placeholder=""
-                        style={{ width: 72, height: 28, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif' }}
+                        className="w-[72px] h-7 py-1.5 px-2.5 rounded-lg border border-line text-[13px] font-sans"
                       />
                     </td>
-                    <td style={{ ...TD, height: ROW_H, verticalAlign: 'middle', padding: '8px 10px' }}>
+                    <td className="align-middle py-2 px-2.5" style={{ ...TD, height: ROW_H }}>
                       <textarea
                         rows={1}
                         value={row.note}
                         onChange={(e) => handleNoteChange(row.snapshotDate, e.target.value)}
-                        style={{ width: '100%', minWidth: 220, height: 28, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, fontFamily: 'Poppins, sans-serif', resize: 'none', lineHeight: 1.3, overflow: 'hidden' }}
+                        className="w-full min-w-[220px] h-7 py-1.5 px-2.5 rounded-lg border border-line text-[13px] font-sans resize-none leading-[1.3] overflow-hidden"
                       />
                     </td>
-                    <td style={{ ...TD, height: ROW_H, verticalAlign: 'middle', padding: '8px 10px' }}>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <td className="align-middle py-2 px-2.5" style={{ ...TD, height: ROW_H }}>
+                      <div className="flex gap-2 flex-wrap items-center">
                         <button
                           type="button"
                           onClick={() => handleSave(row.snapshotDate)}
                           disabled={!row.dirty || savingSnapshot === row.snapshotDate}
-                          style={{
-                            width: 20,
-                            height: 20,
-                            borderRadius: 8,
-                            border: `1px solid ${row.dirty ? C.primary : C.border}`,
-                            background: row.dirty ? C.primary : C.white,
-                            color: row.dirty ? '#fff' : C.text,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            flexShrink: 0,
-                          }}
+                          className="w-5 h-5 rounded-lg inline-flex items-center justify-center cursor-pointer shrink-0" style={{ border: `1px solid ${row.dirty ? C.primary : C.border}`, background: row.dirty ? C.primary : C.white, color: row.dirty ? '#fff' : C.text }}
                         >
-                          {savingSnapshot === row.snapshotDate ? <span style={{ fontSize: 11 }}>…</span> : <Check size={12} />}
+                          {savingSnapshot === row.snapshotDate ? <span className="text-[11px]">…</span> : <Check size={12} />}
                         </button>
                         {row.id && (
                           <button
                             type="button"
                             onClick={() => handleDelete(row.id, row.snapshotDate)}
                             disabled={savingSnapshot === row.snapshotDate}
-                            style={{
-                              width: 20,
-                              height: 20,
-                              borderRadius: 8,
-                              border: `1px solid ${C.red}`,
-                              background: C.redBg,
-                              color: C.red,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer',
-                              flexShrink: 0,
-                            }}
+                            className="w-5 h-5 rounded-lg border border-red-500 bg-red-100 text-red-500 inline-flex items-center justify-center cursor-pointer shrink-0"
                           >
                             <Trash2 size={12} />
                           </button>

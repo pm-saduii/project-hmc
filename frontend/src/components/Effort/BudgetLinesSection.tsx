@@ -52,21 +52,21 @@ export default function BudgetLinesSection({ lines, months, currentMonth, canEdi
   const sticky: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 2, textAlign: 'left', whiteSpace: 'normal', minWidth: 280, maxWidth: 320 };
 
   return (
-    <section style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden', fontFamily: F }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '14px 16px', borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ flex: '1 1 320px' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>Budget Control lines</h3>
-          <div style={{ fontSize: 13, color: C.text2 }}>The company template's activities. Enter the budget man-days and the man-days used each month; these feed the monthly Budget Control report.</div>
+    <section className="bg-white border border-line rounded-xl overflow-hidden font-sans">
+      <div className="flex items-center gap-3 flex-wrap py-3.5 px-4 border-b border-b-line">
+        <div className="flex-[1_1_320px]">
+          <h3 className="m-0 text-[16px] font-bold text-ink">Budget Control lines</h3>
+          <div className="text-[13px] text-ink-2">The company template's activities. Enter the budget man-days and the man-days used each month; these feed the monthly Budget Control report.</div>
         </div>
         {canEdit && missingCount > 0 && (
           <Btn small onClick={onAddMissing} disabled={adding}>{adding ? 'Adding…' : `Set up ${missingCount} missing line${missingCount > 1 ? 's' : ''}`}</Btn>
         )}
       </div>
-      <div style={{ overflow: 'auto', maxHeight: '70vh' }}>
-        <table style={{ borderCollapse: 'separate', borderSpacing: 0, minWidth: '100%' }}>
+      <div className="overflow-auto max-h-[70vh]">
+        <table className="min-w-full" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
           <thead>
             <tr>
-              <th style={{ ...head, ...sticky, zIndex: 3, textAlign: 'left' }}>Stage / Phase · Activity</th>
+              <th className="z-[3] text-left" style={{ ...head, ...sticky }}>Stage / Phase · Activity</th>
               <th style={head}>Budget (MD)</th>
               {months.map((m) => <th key={m} style={{ ...head, background: m === currentMonth ? '#3D66C4' : '#13284C' }}>{format(parseISO(`${m}-01`), 'MMM yy')}</th>)}
               <th style={head}>Sum</th>
@@ -77,15 +77,15 @@ export default function BudgetLinesSection({ lines, months, currentMonth, canEdi
             {groups.map((g) => (
               <React.Fragment key={g}>
                 <tr>
-                  <td colSpan={months.length + 4} style={{ ...cell, ...sticky, fontWeight: 700, background: '#E2E8F0', textAlign: 'left' }}>{g}</td>
+                  <td colSpan={months.length + 4} className="font-bold bg-[#E2E8F0] text-left" style={{ ...cell, ...sticky }}>{g}</td>
                 </tr>
                 {effortLines.filter((l) => l.group === g).map((std) => {
                   const efforts = byCode(std.code);
                   if (!efforts.length) {
                     return (
                       <tr key={std.code}>
-                        <td style={{ ...cell, ...sticky, color: C.text3 }}>{std.name} <span style={{ fontSize: 11, color: '#B45309' }}>· not set up</span></td>
-                        <td colSpan={months.length + 3} style={{ ...cell, color: C.text3, textAlign: 'left', fontSize: 11 }}>{canEdit ? 'Use "Set up missing lines" above.' : ''}</td>
+                        <td className="text-ink-3" style={{ ...cell, ...sticky }}>{std.name} <span className="text-[11px] text-[#B45309]">· not set up</span></td>
+                        <td colSpan={months.length + 3} className="text-ink-3 text-left text-[11px]" style={{ ...cell }}>{canEdit ? 'Use "Set up missing lines" above.' : ''}</td>
                       </tr>
                     );
                   }
@@ -94,15 +94,15 @@ export default function BudgetLinesSection({ lines, months, currentMonth, canEdi
                     const bal = (Number(e.budgetManday) || 0) - u;
                     return (
                       <tr key={e.id}>
-                        <td style={{ ...cell, ...sticky }}>{std.name}{k > 0 && <span style={{ fontSize: 11, color: '#B45309' }}> · duplicate</span>}</td>
+                        <td style={{ ...cell, ...sticky }}>{std.name}{k > 0 && <span className="text-[11px] text-[#B45309]"> · duplicate</span>}</td>
                         <td style={cell}>{canEdit ? <NumInput value={Number(e.budgetManday) || 0} onCommit={(v) => onBudget(e, v)} label={`${std.name} budget`} highlight /> : n(Number(e.budgetManday) || 0)}</td>
                         {months.map((m) => (
                           <td key={m} style={{ ...cell, background: m === currentMonth ? '#F5F7FF' : C.white }}>
                             {canEdit ? <NumInput value={Number(e.monthly?.[m]) || 0} onCommit={(v) => onMonthly(e, m, v)} label={`${std.name} ${m}`} /> : (Number(e.monthly?.[m]) ? n(Number(e.monthly?.[m])) : '–')}
                           </td>
                         ))}
-                        <td style={{ ...cell, fontWeight: 700 }}>{n(u)}</td>
-                        <td style={{ ...cell, fontWeight: 700, color: bal < 0 ? '#B91C1C' : C.text }}>{n(bal)}</td>
+                        <td className="font-bold" style={{ ...cell }}>{n(u)}</td>
+                        <td className="font-bold" style={{ ...cell, color: bal < 0 ? '#B91C1C' : C.text }}>{n(bal)}</td>
                       </tr>
                     );
                   });
@@ -110,11 +110,11 @@ export default function BudgetLinesSection({ lines, months, currentMonth, canEdi
               </React.Fragment>
             ))}
             <tr>
-              <td style={{ ...cell, ...sticky, fontWeight: 800, background: '#F1F5F9' }}>TOTAL MAN-DAY</td>
-              <td style={{ ...cell, fontWeight: 800, background: '#F1F5F9' }}>{n(budget)}</td>
-              {months.map((m) => <td key={m} style={{ ...cell, fontWeight: 700, background: '#F1F5F9' }}>{monthTotal(m) ? n(monthTotal(m)) : '–'}</td>)}
-              <td style={{ ...cell, fontWeight: 800, background: '#F1F5F9' }}>{n(usedTotal)}</td>
-              <td style={{ ...cell, fontWeight: 800, background: '#F1F5F9', color: budget - usedTotal < 0 ? '#B91C1C' : C.text }}>{n(budget - usedTotal)}</td>
+              <td className="font-extrabold bg-[#F1F5F9]" style={{ ...cell, ...sticky }}>TOTAL MAN-DAY</td>
+              <td className="font-extrabold bg-[#F1F5F9]" style={{ ...cell }}>{n(budget)}</td>
+              {months.map((m) => <td key={m} className="font-bold bg-[#F1F5F9]" style={{ ...cell }}>{monthTotal(m) ? n(monthTotal(m)) : '–'}</td>)}
+              <td className="font-extrabold bg-[#F1F5F9]" style={{ ...cell }}>{n(usedTotal)}</td>
+              <td className="font-extrabold bg-[#F1F5F9]" style={{ ...cell, color: budget - usedTotal < 0 ? '#B91C1C' : C.text }}>{n(budget - usedTotal)}</td>
             </tr>
             <tr>
               <td style={{ ...cell, ...sticky }}>ACCUMULATED MAN-DAY</td>

@@ -25,12 +25,12 @@ export default function ProjectPage() {
 
   if (!project) {
     if (projectsLoading || !projects.length) {
-      return <div style={{ padding: 32, color: C.text2, fontSize: 13 }}>Loading project…</div>;
+      return <div className="p-8 text-ink-2 text-[13px]">Loading project…</div>;
     }
     return (
-      <div style={{ padding: 32, fontFamily: 'Poppins, sans-serif' }}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 16, color: C.text }}>Project not found</h2>
-        <p style={{ margin: '0 0 16px', fontSize: 13, color: C.text2 }}>It may have been deleted, or your account cannot access it.</p>
+      <div className="p-8 font-sans">
+        <h2 className="mt-0 mx-0 mb-1.5 text-[16px] text-ink">Project not found</h2>
+        <p className="mt-0 mx-0 mb-4 text-[13px] text-ink-2">It may have been deleted, or your account cannot access it.</p>
         <Link to="/projects" style={{ fontSize: 13, color: C.primary, fontWeight: 600 }}>Back to Projects</Link>
       </div>
     );
@@ -38,7 +38,7 @@ export default function ProjectPage() {
 
   // Wait until the store switched to this project so no other project's data flashes.
   if (activeProject?.id !== project.id) {
-    return <div style={{ padding: 32, color: C.text2, fontSize: 13 }}>Loading project…</div>;
+    return <div className="p-8 text-ink-2 text-[13px]">Loading project…</div>;
   }
   return <ProjectDetail project={activeProject} />;
 }

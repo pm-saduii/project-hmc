@@ -4,7 +4,7 @@ import CrFormModal from '../Documents/CrFormModal';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C } from '../Common';
 import { fmtDate, fmtMoney, PROCESS_STATUS_STYLE, todayISO } from '../../utils';
 import type { ChangeRequest, CRItem } from '../../types';
 
@@ -57,7 +57,7 @@ export default function ChangeRequestTab({ projectId }: Props) {
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="p-6">
       {/* Summary */}
       <StatStrip items={[
         { label: 'Total CRs',      value: changeRequests.length, color: C.primary, icon: '📝' },
@@ -65,7 +65,7 @@ export default function ChangeRequestTab({ projectId }: Props) {
         { label: 'Open / Pending', value: openCount,             color: openCount > 0 ? C.red : C.green, icon: '🔄' },
       ]} />
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
+      <div className="flex justify-end mb-3.5">
         <Btn onClick={() => setModal({})} small><Plus size={14} /> Add CR</Btn>
       </div>
 
@@ -79,29 +79,29 @@ export default function ChangeRequestTab({ projectId }: Props) {
         return (
           <Card key={cr.id} style={{ marginBottom: 14, overflow: 'hidden' }}>
             {/* CR Header */}
-            <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', padding: '12px 16px', background: i % 2 === 0 ? C.white : C.bg, gap: 12, cursor: 'pointer' }}
+            <div className="flex py-3 px-4 gap-3 cursor-pointer" style={{ flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', background: i % 2 === 0 ? C.white : C.bg }}
               onClick={() => toggle(cr.id)}>
-              <div style={{ width: 28, height: 28, borderRadius: 8, background: C.primaryBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: C.primary, flexShrink: 0 }}>
+              <div className="w-7 h-7 rounded-lg bg-brand-light flex items-center justify-center text-[11px] font-bold text-brand shrink-0">
                 {cr.crId || `CR${i + 1}`}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{cr.title || '—'}</div>
-                <div style={{ fontSize: 11, color: C.text2, marginTop: 2 }}>
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] font-bold text-ink">{cr.title || '—'}</div>
+                <div className="text-[11px] text-ink-2 mt-0.5">
                   Requested by: {cr.requestedBy || '—'} · {fmtDate(cr.requestDate)} · {cr.totalManday} MD · Discount: {fmtMoney(cr.discount)}฿
                 </div>
               </div>
               <Badge bg={ss.bg} color={ss.color}>{cr.status}</Badge>
-              <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
+              <div className="flex gap-1.5 shrink-0 items-center">
                 <button onClick={e => { e.stopPropagation(); setFormFor(cr); }} title="Change Request Form (Word)"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: C.white, border: `1px solid ${C.border}`, borderRadius: 6, padding: '3px 8px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}>
+                  className="inline-flex items-center gap-1 bg-white border border-line rounded-md py-[3px] px-2 text-[11px] text-brand cursor-pointer font-semibold">
                   <FileText size={11} />CR form
                 </button>
                 <button onClick={e => { e.stopPropagation(); setModal(cr); }}
-                  style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}>
+                  className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-[11px] text-brand cursor-pointer font-semibold">
                   <Pencil size={11} />
                 </button>
                 <button onClick={e => { e.stopPropagation(); setDeleting(cr); }}
-                  style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}>
+                  className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold">
                   <Trash2 size={11} />
                 </button>
                 {isExp ? <ChevronUp size={14} color={C.text3} /> : <ChevronDown size={14} color={C.text3} />}
@@ -110,18 +110,18 @@ export default function ChangeRequestTab({ projectId }: Props) {
 
             {/* CR Items — expanded */}
             {isExp && (
-              <div style={{ borderTop: `1px solid ${C.border}`, padding: '0 16px 12px' }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: C.text2, padding: '10px 0 6px' }}>CR Items</div>
-                {cr.items?.length === 0 && <div style={{ fontSize: 11, color: C.text3 }}>No items</div>}
+              <div className="border-t border-t-line pt-0 px-4 pb-3">
+                <div className="text-[13px] font-semibold text-ink-2 pt-2.5 px-0 pb-1.5">CR Items</div>
+                {cr.items?.length === 0 && <div className="text-[11px] text-ink-3">No items</div>}
                 {cr.items?.map((item, j) => (
-                  <div key={item.id} style={{ display: 'flex', gap: 12, padding: '6px 10px', background: j % 2 === 0 ? C.bg : C.white, borderRadius: 6, marginBottom: 4, fontSize: 13 }}>
-                    <span style={{ fontWeight: 600, color: C.text2, minWidth: 20 }}>{j + 1}.</span>
-                    <span style={{ flex: 1, color: C.text }}>{item.detail}</span>
-                    <span style={{ fontWeight: 600, color: C.amber, flexShrink: 0 }}>{item.manday} MD</span>
+                  <div key={item.id} className="flex gap-3 py-1.5 px-2.5 rounded-md mb-1 text-[13px]" style={{ background: j % 2 === 0 ? C.bg : C.white }}>
+                    <span className="font-semibold text-ink-2 min-w-5">{j + 1}.</span>
+                    <span className="flex-1 text-ink">{item.detail}</span>
+                    <span className="font-semibold text-amber-500 shrink-0">{item.manday} MD</span>
                   </div>
                 ))}
-                {cr.notes && <div style={{ fontSize: 11, color: C.text2, marginTop: 8, padding: '8px 10px', background: C.bg, borderRadius: 6 }}>📌 {cr.notes}</div>}
-                <div style={{ display: 'flex', gap: 16, marginTop: 10, fontSize: 11, color: C.text2 }}>
+                {cr.notes && <div className="text-[11px] text-ink-2 mt-2 py-2 px-2.5 bg-page rounded-md">📌 {cr.notes}</div>}
+                <div className="flex gap-4 mt-2.5 text-[11px] text-ink-2">
                   <span>Approved by: <strong>{cr.approvedBy || '—'}</strong></span>
                   <span>Approval date: <strong>{fmtDate(cr.approvalDate)}</strong></span>
                 </div>
@@ -163,11 +163,11 @@ function CRModal({ data, onClose, onSave }: { data: Partial<CRWithItems>; onClos
 
   return (
     <Modal title={form.id ? 'Edit Change Request' : 'New Change Request'} onClose={onClose} width={640}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-3">
         <FormRow label="CR ID" required><Input autoFocus value={form.crId ?? ''} onChange={v => up('crId', v)} placeholder="CR-001" /></FormRow>
         <FormRow label="Title" required><Input value={form.title ?? ''} onChange={v => up('title', v)} placeholder="Short description of the change" /></FormRow>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-3">
         <FormRow label="Requested By"><>
           <Input value={form.requestedBy ?? ''} onChange={v => up('requestedBy', v)} placeholder="Requested by" list="cr-member-options" />
           <datalist id="cr-member-options">
@@ -179,33 +179,33 @@ function CRModal({ data, onClose, onSave }: { data: Partial<CRWithItems>; onClos
           <Select value={form.status ?? 'Draft'} onChange={v => up('status', v)} options={STATUSES.map(s => ({ value: s, label: s }))} />
         </FormRow>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-3">
         <FormRow label="Approved By"><Input value={form.approvedBy ?? ''} onChange={v => up('approvedBy', v)} placeholder="Approved by" list="cr-member-options" /></FormRow>
         <FormRow label="Approval Date"><Input type="date" value={form.approvalDate ?? ''} onChange={v => up('approvalDate', v)} /></FormRow>
         <FormRow label="Discount (฿)"><Input type="number" value={form.discount ?? 0} onChange={v => up('discount', Number(v))} /></FormRow>
       </div>
 
       {/* Items */}
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <label style={{ fontSize: 11, fontWeight: 600, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            CR Items (Total: <span style={{ color: C.amber }}>{totalMD} MD</span>)
+      <div className="mb-4">
+        <div className="flex justify-between items-center mb-2">
+          <label className="text-[11px] font-semibold text-ink-2 uppercase tracking-[0.05em]">
+            CR Items (Total: <span className="text-amber-500">{totalMD} MD</span>)
           </label>
           <Btn onClick={addItem} small variant="outline"><Plus size={12} /> Add Item</Btn>
         </div>
         {items.map((item, i) => (
-          <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 80px 32px', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+          <div key={i} className="grid grid-cols-[minmax(0,_1fr)_80px_32px] gap-2 mb-2 items-center">
             <Input value={item.detail ?? ''} onChange={v => updateItem(i, 'detail', v)} placeholder={`Item ${i + 1} detail…`} />
             <Input type="number" value={item.manday ?? 0} onChange={v => updateItem(i, 'manday', Number(v))} />
             <button onClick={() => removeItem(i)}
-              style={{ height: 34, background: C.redBg, border: 'none', borderRadius: 8, color: C.red, cursor: 'pointer', fontSize: 13 }}>✕</button>
+              className="h-[34px] bg-red-100 border-0 rounded-lg text-red-500 cursor-pointer text-[13px]">✕</button>
           </div>
         ))}
         <input type="hidden" value={totalMD} onChange={() => up('totalManday', totalMD)} />
       </div>
 
       <FormRow label="Notes"><Textarea value={form.notes ?? ''} onChange={v => up('notes', v)} rows={2} placeholder="Additional notes…" /></FormRow>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => { if (!form.crId?.trim() || !form.title?.trim()) return; onSave({ ...form, totalManday: totalMD, items: items as CRItem[] }); }}>Save</Btn>
       </div>

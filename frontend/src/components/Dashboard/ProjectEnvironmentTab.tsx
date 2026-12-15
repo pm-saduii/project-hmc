@@ -133,10 +133,10 @@ export default function ProjectEnvironmentTab({ project }: Props) {
   };
 
   return (
-    <div style={{ padding: 24, background: C.bg, height: '100%', overflowY: 'auto' }}>
+    <div className="p-6 bg-page h-full overflow-y-auto">
       <Card style={{ padding: 14, marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ minWidth: 180 }}>
+        <div className="flex items-center gap-3">
+          <div className="min-w-[180px]">
             <FormRow label="Software Version">
               <Select
                 value={version}
@@ -149,13 +149,13 @@ export default function ProjectEnvironmentTab({ project }: Props) {
               />
             </FormRow>
           </div>
-          <div style={{ marginTop: 6 }}>
+          <div className="mt-1.5">
             <Btn small onClick={saveVersion}>Save Version</Btn>
           </div>
         </div>
       </Card>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
+      <div className="flex justify-end mb-2.5">
         <Btn small onClick={() => setModal({ environment: 'DEV', url: '', username: '', password: '' })}>
           <Plus size={14} /> Add Environment
         </Btn>
@@ -163,53 +163,53 @@ export default function ProjectEnvironmentTab({ project }: Props) {
 
       <Card>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div className="grid gap-3">
             {rows.length > 0 ? rows.map((row) => {
               const revealed = Boolean(revealedPasswords[row.id]);
               return (
                 <Card key={row.id} style={{ padding: 16 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-                    <div style={{ minWidth: 0, flex: '1 1 180px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8 }}>{row.environment}</div>
-                      <div style={{ fontSize: 13, color: C.text2, marginBottom: 12, wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{row.url || '—'}</div>
+                  <div className="flex justify-between items-start gap-3 flex-wrap mb-3">
+                    <div className="min-w-0 flex-[1_1_180px]">
+                      <div className="text-[13px] font-bold text-ink mb-2">{row.environment}</div>
+                      <div className="text-[13px] text-ink-2 mb-3 break-words [overflow-wrap:anywhere]">{row.url || '—'}</div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div className="flex gap-2 flex-wrap items-center">
                       {row.password ? (
                         <button
                           onClick={() => revealed ? setRevealedPasswords((prev) => ({ ...prev, [row.id]: false })) : requestPasswordReveal(row)}
-                          style={{ width: 38, height: 38, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, border: '1px solid '+C.border, background: C.white, cursor: 'pointer', color: C.text2 }}
+                          className="w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] bg-white cursor-pointer text-ink-2" style={{ border: '1px solid '+C.border }}
                           aria-label={revealed ? 'Hide password' : 'Reveal password'}>
                           {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
                       ) : null}
                       <button
                         onClick={() => openUrl(row.url)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 12px', borderRadius: 10, border: `1px solid ${C.border}`, background: C.primaryBg, color: C.primary, cursor: row.url?.trim() ? 'pointer' : 'not-allowed', opacity: row.url?.trim() ? 1 : 0.6 }}
+                        className="inline-flex items-center gap-1.5 py-2 px-3 rounded-[10px] border border-line bg-brand-light text-brand" style={{ cursor: row.url?.trim() ? 'pointer' : 'not-allowed', opacity: row.url?.trim() ? 1 : 0.6 }}
                         disabled={!row.url?.trim()}>
                         <ExternalLink size={14} /> Open
                       </button>
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14, color: C.text2, fontSize: 13 }}>
+                  <div className="grid grid-cols-[1fr_1fr] gap-3 mb-3.5 text-ink-2 text-[13px]">
                     <div>
-                      <div style={{ fontWeight: 700, marginBottom: 6 }}>User</div>
+                      <div className="font-bold mb-1.5">User</div>
                       <div>{row.username || '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, marginBottom: 6 }}>Password</div>
+                      <div className="font-bold mb-1.5">Password</div>
                       <div>{row.password ? (revealed ? row.password : '••••••••') : '—'}</div>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                  <div className="flex gap-2 justify-end flex-wrap">
                     <button
                       onClick={() => setModal(row)}
-                      style={{ width: 40, height: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, border: '1px solid '+C.primary, background: C.primaryBg, color: C.primary, cursor: 'pointer' }}
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-[10px] bg-brand-light text-brand cursor-pointer" style={{ border: '1px solid '+C.primary }}
                       aria-label="Edit environment">
                       <Pencil size={16} />
                     </button>
                     <button
                       onClick={() => setDeleting(row)}
-                      style={{ width: 40, height: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, border: '1px solid '+C.red, background: C.redBg, color: C.red, cursor: 'pointer' }}
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-[10px] bg-red-100 text-red-500 cursor-pointer" style={{ border: '1px solid '+C.red }}
                       aria-label="Delete environment">
                       <Trash2 size={16} />
                     </button>
@@ -217,13 +217,13 @@ export default function ProjectEnvironmentTab({ project }: Props) {
                 </Card>
               );
             }) : (
-              <div style={{ padding: 28, textAlign: 'center', color: C.text3 }}>No environment URLs yet.</div>
+              <div className="p-7 text-center text-ink-3">No environment URLs yet.</div>
             )}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="w-full" style={{ borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: C.bg }}>
+              <tr className="bg-page">
                 {['Env', 'URL', 'User', 'Password', 'Open', ''].map((h) => (
                   <th key={h} style={TH}>{h}</th>
                 ))}
@@ -234,15 +234,15 @@ export default function ProjectEnvironmentTab({ project }: Props) {
                 const revealed = Boolean(revealedPasswords[row.id]);
                 return (
                   <tr key={row.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}>
-                    <td style={{ ...TD, fontWeight: 700 }}>{row.environment}</td>
-                    <td style={{ ...TD, color: C.text2, maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.url || '—'}</td>
+                    <td className="font-bold" style={{ ...TD }}>{row.environment}</td>
+                    <td className="text-ink-2 max-w-[280px] overflow-hidden text-ellipsis whitespace-nowrap" style={{ ...TD }}>{row.url || '—'}</td>
                     <td style={TD}>{row.username || '—'}</td>
-                    <td style={{ ...TD, display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <td className="flex items-center gap-2" style={{ ...TD }}>
                       <span>{row.password ? (revealed ? row.password : '••••••••') : '—'}</span>
                       {row.password ? (
                         <button
                           onClick={() => revealed ? setRevealedPasswords((prev) => ({ ...prev, [row.id]: false })) : requestPasswordReveal(row)}
-                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 8, border: '1px solid '+C.border, background: C.white, color: C.text2, cursor: 'pointer' }}>
+                          className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white text-ink-2 cursor-pointer" style={{ border: '1px solid '+C.border }}>
                           {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
                         </button>
                       ) : null}
@@ -253,9 +253,9 @@ export default function ProjectEnvironmentTab({ project }: Props) {
                       </Btn>
                     </td>
                     <td style={TD}>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button onClick={() => setModal(row)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.primary, cursor: 'pointer' }}><Pencil size={11} /></button>
-                        <button onClick={() => setDeleting(row)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.red, cursor: 'pointer' }}><Trash2 size={11} /></button>
+                      <div className="flex gap-1.5">
+                        <button onClick={() => setModal(row)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-brand cursor-pointer"><Pencil size={11} /></button>
+                        <button onClick={() => setDeleting(row)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-red-500 cursor-pointer"><Trash2 size={11} /></button>
                       </div>
                     </td>
                   </tr>
@@ -278,8 +278,8 @@ export default function ProjectEnvironmentTab({ project }: Props) {
       )}
       {passwordModal && (
         <Modal title="Reveal Environment Password" onClose={() => setPasswordModal(null)} width={520}>
-          <div style={{ display: 'grid', gap: 12 }}>
-            <div style={{ color: C.text2, lineHeight: 1.5 }}>
+          <div className="grid gap-3">
+            <div className="text-ink-2 leading-normal">
               Enter the verification code to reveal the stored environment password.
             </div>
             <FormRow label="Verification Code" required>
@@ -290,7 +290,7 @@ export default function ProjectEnvironmentTab({ project }: Props) {
                 placeholder="Verification code"
               />
             </FormRow>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <div className="flex gap-2.5 justify-end">
               <Btn variant="ghost" onClick={() => setPasswordModal(null)}>Cancel</Btn>
               <Btn onClick={confirmPasswordReveal}>Reveal Password</Btn>
             </div>
@@ -318,7 +318,7 @@ function EnvironmentModal({ data, onClose, onSave }: {
 
   return (
     <Modal title={form.id ? 'Edit Environment URL' : 'Add Environment URL'} onClose={onClose} width={520}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 8 }}>
+      <div className="grid grid-cols-[1fr] gap-2">
         <FormRow label="Environment" required>
           <Select
             value={form.environment ?? 'DEV'}
@@ -329,12 +329,12 @@ function EnvironmentModal({ data, onClose, onSave }: {
         <FormRow label="URL" required>
           <Input value={form.url ?? ''} onChange={(v) => up('url', v)} placeholder="https://example.com" />
         </FormRow>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid grid-cols-[1fr_1fr] gap-3">
           <FormRow label="User"><Input value={form.username ?? ''} onChange={(v) => up('username', v)} placeholder="Username" /></FormRow>
           <FormRow label="Password"><Input value={form.password ?? ''} onChange={(v) => up('password', v)} placeholder="Password" /></FormRow>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => {
           if (!form.url?.trim()) {

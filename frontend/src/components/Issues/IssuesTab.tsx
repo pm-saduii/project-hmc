@@ -53,7 +53,7 @@ export default function IssuesTab({ projectId }: Props) {
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="p-6">
       {/* Summary */}
       <StatStrip items={[
         { label: 'Total Issues', value: issues.length,                                      color: C.primary, icon: '🔴' },
@@ -62,11 +62,11 @@ export default function IssuesTab({ projectId }: Props) {
       ]} />
 
       {/* Toolbar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <div style={{ display: 'flex', gap: 6 }}>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex gap-1.5">
           {['all', ...STATUSES].map(v => (
             <button key={v} onClick={() => setFilterStatus(v)}
-              style={{ fontFamily: 'Poppins, sans-serif', fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 16, border: `1.5px solid ${filterStatus === v ? C.primary : C.border}`, background: filterStatus === v ? C.primaryBg : C.white, color: filterStatus === v ? C.primary : C.text2, cursor: 'pointer' }}>
+              className="font-sans text-[11px] font-semibold py-[5px] px-3 rounded-2xl cursor-pointer" style={{ border: `1.5px solid ${filterStatus === v ? C.primary : C.border}`, background: filterStatus === v ? C.primaryBg : C.white, color: filterStatus === v ? C.primary : C.text2 }}>
               {v === 'all' ? 'All' : v}
             </button>
           ))}
@@ -77,35 +77,35 @@ export default function IssuesTab({ projectId }: Props) {
       {/* Table */}
       <Card>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-2.5">
             {shown.map((issue) => {
               const ss = PROCESS_STATUS_STYLE[issue.status] ?? PROCESS_STATUS_STYLE['N/A'];
               return (
                 <Card key={issue.id} style={{ padding: 10, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: 'rgba(0,0,0,0.06) 0px 1px 3px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                    <div style={{ minWidth: 0, flex: '1 1 160px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{issue.title}</div>
-                      <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{fmtDate(issue.issueDate)} · {issue.reportedBy || '—'}</div>
+                  <div className="flex justify-between gap-2.5 items-start flex-wrap">
+                    <div className="min-w-0 flex-[1_1_160px]">
+                      <div className="text-[13px] font-bold text-ink">{issue.title}</div>
+                      <div className="text-[11px] text-ink-2 mt-1">{fmtDate(issue.issueDate)} · {issue.reportedBy || '—'}</div>
                     </div>
                     <Badge bg={ss.bg} color={ss.color}>{issue.status}</Badge>
                   </div>
-                  <div style={{ display: 'grid', gap: 6, marginTop: 8, fontSize: 11, color: C.text2 }}>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Assigned</strong>: {issue.assignedTo || '—'}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Resolved</strong>: {issue.resolvedDate ? fmtDate(issue.resolvedDate) : '—'}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Description</strong>: {issue.description || '—'}</div>
+                  <div className="grid gap-1.5 mt-2 text-[11px] text-ink-2">
+                    <div><strong className="text-ink font-semibold">Assigned</strong>: {issue.assignedTo || '—'}</div>
+                    <div><strong className="text-ink font-semibold">Resolved</strong>: {issue.resolvedDate ? fmtDate(issue.resolvedDate) : '—'}</div>
+                    <div><strong className="text-ink font-semibold">Description</strong>: {issue.description || '—'}</div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 }}>
-                    <button onClick={() => setModal(issue)} style={{ background: C.primaryBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={14} /></button>
-                    <button onClick={() => setDeleting(issue)} style={{ background: C.redBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={14} /></button>
+                  <div className="flex gap-2 justify-end mt-2.5">
+                    <button onClick={() => setModal(issue)} className="bg-brand-light border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-brand cursor-pointer font-semibold"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleting(issue)} className="bg-red-100 border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold"><Trash2 size={14} /></button>
                   </div>
                 </Card>
               );
             })}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="w-full" style={{ borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: C.bg }}>
+              <tr className="bg-page">
                 {['Date', 'Title', 'Description', 'Reported By', 'Assigned To', 'Status', 'Resolved', ''].map(h => (
                   <th key={h} style={TH}>{h}</th>
                 ))}
@@ -116,17 +116,17 @@ export default function IssuesTab({ projectId }: Props) {
                 const ss = PROCESS_STATUS_STYLE[issue.status] ?? PROCESS_STATUS_STYLE['N/A'];
                 return (
                   <tr key={issue.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}>
-                    <td style={{ ...TD, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDate(issue.issueDate)}</td>
-                    <td style={{ ...TD, fontWeight: 600, minWidth: 120 }}>{issue.title}</td>
-                    <td style={{ ...TD, color: C.text2, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{issue.description || '—'}</td>
-                    <td style={{ ...TD, fontSize: 11 }}>{issue.reportedBy || '—'}</td>
-                    <td style={{ ...TD, fontSize: 11 }}>{issue.assignedTo || '—'}</td>
-                    <td style={TD}><span style={{ fontSize: 11, fontWeight: 600, color: ss.color, background: ss.bg, padding: '3px 10px', borderRadius: 20 }}>{issue.status}</span></td>
-                    <td style={{ ...TD, fontSize: 11 }}>{issue.resolvedDate ? fmtDate(issue.resolvedDate) : '—'}</td>
+                    <td className="text-[11px] whitespace-nowrap" style={{ ...TD }}>{fmtDate(issue.issueDate)}</td>
+                    <td className="font-semibold min-w-[120px]" style={{ ...TD }}>{issue.title}</td>
+                    <td className="text-ink-2 max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap" style={{ ...TD }}>{issue.description || '—'}</td>
+                    <td className="text-[11px]" style={{ ...TD }}>{issue.reportedBy || '—'}</td>
+                    <td className="text-[11px]" style={{ ...TD }}>{issue.assignedTo || '—'}</td>
+                    <td style={TD}><span className="text-[11px] font-semibold py-[3px] px-2.5 rounded-[20px]" style={{ color: ss.color, background: ss.bg }}>{issue.status}</span></td>
+                    <td className="text-[11px]" style={{ ...TD }}>{issue.resolvedDate ? fmtDate(issue.resolvedDate) : '—'}</td>
                     <td style={TD}>
-                      <div style={{ display: 'flex', gap: 5 }}>
-                        <button onClick={() => setModal(issue)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={11} /></button>
-                        <button onClick={() => setDeleting(issue)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={11} /></button>
+                      <div className="flex gap-[5px]">
+                        <button onClick={() => setModal(issue)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-[11px] text-brand cursor-pointer font-semibold"><Pencil size={11} /></button>
+                        <button onClick={() => setDeleting(issue)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold"><Trash2 size={11} /></button>
                       </div>
                     </td>
                   </tr>
@@ -135,7 +135,7 @@ export default function IssuesTab({ projectId }: Props) {
             </tbody>
           </table>
         )}
-        {shown.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: C.text3 }}>No issues.</div>}
+        {shown.length === 0 && <div className="p-10 text-center text-ink-3">No issues.</div>}
       </Card>
 
       {modal !== null && <IssueModal data={modal} memberNames={memberNames} onClose={() => setModal(null)} onSave={handleSave} />}
@@ -154,13 +154,13 @@ function IssueModal({ data, memberNames, onClose, onSave }: { data: Partial<Issu
   const ownerOptions = memberNames.filter(Boolean);
   return (
     <Modal title={form.id ? 'Edit Issue' : 'Log Issue'} onClose={onClose} width={560}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
         <FormRow label="Issue Date"><Input autoFocus type="date" value={form.issueDate ?? ''} onChange={v => up('issueDate', v)} /></FormRow>
         <FormRow label="Status"><Select value={form.status ?? 'Open'} onChange={v => up('status', v)} options={STATUSES.map(s => ({ value: s, label: s }))} /></FormRow>
       </div>
       <FormRow label="Title" required><Input value={form.title ?? ''} onChange={v => up('title', v)} placeholder="Short issue description" /></FormRow>
       <FormRow label="Description"><Textarea value={form.description ?? ''} onChange={v => up('description', v)} rows={2} placeholder="Detailed description…" /></FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
         <FormRow label="Reported By"><>
           <Input value={form.reportedBy ?? ''} onChange={v => up('reportedBy', v)} placeholder="Reported by" list="issues-member-options" />
           <datalist id="issues-member-options">
@@ -174,7 +174,7 @@ function IssueModal({ data, memberNames, onClose, onSave }: { data: Partial<Issu
       <FormRow label="Resolved Date"><Input type="date" value={form.resolvedDate ?? ''} onChange={v => up('resolvedDate', v)} /></FormRow>
       <FormRow label="Notes"><Textarea value={form.notes ?? ''} onChange={v => up('notes', v)} rows={2} placeholder="Additional notes…" /></FormRow>
       <ExternalFields value={form} withAction onChange={(k, v) => setForm(p => ({ ...p, [k]: v }))} />
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => { if (!form.title?.trim()) return; onSave(form); }}>Save</Btn>
       </div>

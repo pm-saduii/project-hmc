@@ -1,3 +1,5 @@
+import { cx } from '../../utils/cx';
+import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -67,7 +69,7 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
     finally { setBusy(false); }
   };
 
-  if (!items) return <div style={{ padding: 24, fontSize: 13, color: C.text2 }}>Loading…</div>;
+  if (!items) return <div className="p-6 text-[13px] text-ink-2">Loading…</div>;
   const sum = readiness(items);
   const bought = [...(project.purchase?.modules || []), ...(project.purchase?.services || [])];
   const scopeLabel = (code: string) => masterCodes.find((c) => (c.codeType === 'work_system' || c.codeType === 'purchased_service') && c.codeValue === code)?.label || code;
@@ -105,49 +107,48 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
 
   const filterBtn = (key: typeof filter, text: string, n: number) => (
     <button type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
-      style={{ height: 30, padding: '0 12px', borderRadius: 999, border: `1px solid ${filter === key ? C.primary : C.border}`, background: filter === key ? C.primaryBg : C.white,
-        color: filter === key ? C.primary : C.text2, fontFamily: F, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{text} <span style={{ opacity: 0.7 }}>{n}</span></button>
+      className="h-[30px] py-0 px-3 rounded-full font-sans text-[12px] font-semibold cursor-pointer" style={{ border: `1px solid ${filter === key ? C.primary : C.border}`, background: filter === key ? C.primaryBg : C.white, color: filter === key ? C.primary : C.text2 }}>{text} <span className="opacity-[0.7]">{n}</span></button>
   );
 
   return (
-    <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, fontFamily: F }}>
+    <div className="p-5 flex flex-col gap-3.5 font-sans">
       {/* Header + status */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+      <div className="flex justify-between items-start gap-3 flex-wrap">
         <div>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: C.text }}>Go-live Checklist</h2>
-          <div style={{ fontSize: 12, color: C.text2, marginTop: 2 }}>Check that the system works correctly and completely before go-live.</div>
+          <h2 className="m-0 text-[18px] font-extrabold text-ink">Go-live Checklist</h2>
+          <div className="text-[12px] text-ink-2 mt-0.5">Check that the system works correctly and completely before go-live.</div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="flex gap-2 flex-wrap">
           {canWrite && <Btn small variant="ghost" disabled={busy} onClick={() => void run(async () => { const n = await goLiveApi.addStandard(project, items); toast(n ? `${n} topic(s) added` : 'Nothing new to add'); })}
-            title="Add standard topics for what the customer bought that are not here yet"><RefreshCw size={13} style={{ marginRight: 4 }} />Add standard topics</Btn>}
-          {canWrite && <Btn small variant="ghost" onClick={() => setAdding({ section: 'readiness', title: '' })}><Plus size={13} style={{ marginRight: 4 }} />Add a topic</Btn>}
-          <Btn small variant="outline" onClick={printSignOff} disabled={!items.length}><Printer size={13} style={{ marginRight: 4 }} />Print sign-off</Btn>
+            title="Add standard topics for what the customer bought that are not here yet"><RefreshCw size={13} className="mr-1" />Add standard topics</Btn>}
+          {canWrite && <Btn small variant="ghost" onClick={() => setAdding({ section: 'readiness', title: '' })}><Plus size={13} className="mr-1" />Add a topic</Btn>}
+          <Btn small variant="outline" onClick={printSignOff} disabled={!items.length}><Printer size={13} className="mr-1" />Print sign-off</Btn>
         </div>
       </div>
 
-      {error && <div style={{ padding: 12, borderRadius: 10, background: C.redBg, color: '#B91C1C', fontSize: 13 }}>{error}</div>}
+      {error && <div className="p-3 rounded-[10px] bg-red-100 text-[#B91C1C] text-[13px]">{error}</div>}
       {!bought.length && (
-        <div style={{ padding: '10px 12px', borderRadius: 10, background: C.amberBg, color: '#92400E', fontSize: 12.5 }}>
+        <div className="py-2.5 px-3 rounded-[10px] bg-amber-100 text-[#92400E] text-[12.5px]">
           What the customer bought is not filled in, so only the general topics are here. Fill it in Project Settings, then press "Add standard topics".
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
-        <div style={{ borderRadius: 12, padding: '12px 14px', background: sum.ready ? '#047857' : '#B45309', color: '#fff', display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', opacity: 0.85 }}>GO-LIVE STATUS</span>
-          <span style={{ fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>{sum.ready ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}{sum.ready ? 'Ready' : 'Not ready'}</span>
-          <span style={{ fontSize: 11, opacity: 0.9 }}>{sum.ready ? 'Readiness passed, nothing failed' : `${sum.readinessOpen} readiness open · ${sum.fails} failed`}</span>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(170px,_1fr))] gap-2.5">
+        <div className="rounded-xl py-3 px-3.5 text-[#fff] flex flex-col gap-0.5" style={{ background: sum.ready ? '#047857' : '#B45309' }}>
+          <span className="text-[10.5px] font-bold tracking-[0.06em] opacity-[0.85]">GO-LIVE STATUS</span>
+          <span className="text-[18px] font-extrabold flex items-center gap-1.5">{sum.ready ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}{sum.ready ? 'Ready' : 'Not ready'}</span>
+          <span className="text-[11px] opacity-[0.9]">{sum.ready ? 'Readiness passed, nothing failed' : `${sum.readinessOpen} readiness open · ${sum.fails} failed`}</span>
         </div>
         {sum.sections.filter((s) => s.items).map((s) => (
-          <div key={s.key} style={{ borderRadius: 12, padding: '12px 14px', background: C.white, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>{s.label}</span>
-            <span style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{s.pass}/{s.total}{s.fail ? <span style={{ fontSize: 11, color: '#B91C1C', marginLeft: 6 }}>{s.fail} failed</span> : null}</span>
-            <span style={{ height: 6, borderRadius: 3, background: C.bg2, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${s.total ? (s.pass / s.total) * 100 : 0}%`, background: s.fail ? '#F59E0B' : '#10B981' }} /></span>
+          <div key={s.key} className="rounded-xl py-3 px-3.5 bg-white border border-line flex flex-col gap-1.5">
+            <span className="text-[11px] font-bold text-ink-2">{s.label}</span>
+            <span className="text-[16px] font-extrabold text-ink">{s.pass}/{s.total}{s.fail ? <span className="text-[11px] text-[#B91C1C] ml-1.5">{s.fail} failed</span> : null}</span>
+            <span className="h-1.5 rounded-[3px] bg-page-2 overflow-hidden"><span className="block h-full" style={{ width: `${s.total ? (s.pass / s.total) * 100 : 0}%`, background: s.fail ? '#F59E0B' : '#10B981' }} /></span>
           </div>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <div className="flex gap-1.5 flex-wrap">
         {filterBtn('all', 'All', items.length)}
         {filterBtn('open', 'Not passed', items.filter((i) => i.result === 'pending' || i.result === 'fail').length)}
         {filterBtn('fail', 'Failed', sum.fails)}
@@ -157,10 +158,10 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
         const list = shown.filter((i) => i.section === s.key).sort((a, b) => a.scope.localeCompare(b.scope) || a.sortOrder - b.sortOrder);
         if (!list.length) return null;
         return (
-          <section key={s.key} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden' }}>
-            <div style={{ padding: '10px 14px', background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{s.label}</span>
-              <span style={{ fontSize: 11, color: C.text3 }}>{s.hint}</span>
+          <section key={s.key} className="bg-white border border-line rounded-xl overflow-hidden">
+            <div className="py-2.5 px-3.5 bg-[#F8FAFC] border-b border-b-line flex items-baseline gap-2.5">
+              <span className="text-[14px] font-bold text-ink">{s.label}</span>
+              <span className="text-[11px] text-ink-3">{s.hint}</span>
             </div>
             {list.map((i, k) => {
               const expanded = open.has(i.id);
@@ -168,18 +169,18 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
               const showScope = i.scope && (k === 0 || list[k - 1].scope !== i.scope);
               return (
                 <React.Fragment key={i.id}>
-                  {showScope && <div style={{ padding: '6px 14px 2px 46px', fontSize: 11, fontWeight: 700, color: C.primary, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{scopeLabel(i.scope)}</div>}
+                  {showScope && <div className="pt-1.5 pr-3.5 pb-0.5 pl-[46px] text-[11px] font-bold text-brand tracking-[0.04em] uppercase">{scopeLabel(i.scope)}</div>}
                   <div style={{ borderTop: k ? `1px solid ${C.bg2}` : 'none' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px' }}>
+                    <div className="flex items-center gap-2.5 py-2 px-3.5">
                       <button type="button" aria-label={expanded ? 'Hide details' : 'Show details'} onClick={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })}
-                        style={{ border: 0, background: 'transparent', padding: 2, cursor: 'pointer', color: C.text3, display: 'grid' }}>{expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ fontSize: 13, color: C.text, fontWeight: 500 }}>{i.title}</span>
-                        {i.howToCheck && !expanded && <span style={{ display: 'block', fontSize: 11, color: C.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{i.howToCheck}</span>}
+                        className="border-0 bg-transparent p-0.5 cursor-pointer text-ink-3 grid">{expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
+                      <span className="flex-1 min-w-0">
+                        <span className="text-[13px] text-ink font-medium">{i.title}</span>
+                        {i.howToCheck && !expanded && <span className="block text-[11px] text-ink-3 whitespace-nowrap overflow-hidden text-ellipsis">{i.howToCheck}</span>}
                       </span>
                       {i.needsCustomer && (
                         <span title={i.customerName ? `Confirmed by ${i.customerName} ${dmy(i.customerOn)}` : 'Needs the customer to confirm'}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: i.customerName ? '#047857' : C.text3, whiteSpace: 'nowrap' }}>
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap" style={{ color: i.customerName ? '#047857' : C.text3 }}>
                           <UserCheck size={13} />{i.customerName ? 'Customer ✓' : 'Customer'}
                         </span>
                       )}
@@ -189,45 +190,44 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
                           Issue · {issue.status}
                         </Link>
                       )}
-                      <span role="radiogroup" aria-label={`Result of ${i.title}`} style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
+                      <span role="radiogroup" aria-label={`Result of ${i.title}`} className="inline-flex border border-line rounded-lg overflow-hidden shrink-0">
                         {(['pass', 'fail', 'na'] as GoLiveResult[]).map((r) => {
                           const on = i.result === r;
                           return (
                             <button key={r} type="button" role="radio" aria-checked={on} disabled={!canWrite} onClick={() => setResult(i, r)}
-                              style={{ height: 28, minWidth: 46, padding: '0 8px', border: 0, borderLeft: r === 'pass' ? 0 : `1px solid ${C.border}`, cursor: canWrite ? 'pointer' : 'default', fontFamily: F, fontSize: 11.5, fontWeight: 700,
-                                background: on ? RESULT_LOOK[r].fg : C.white, color: on ? '#fff' : C.text2 }}>{RESULT_LOOK[r].label}</button>
+                              className="h-7 min-w-[46px] py-0 px-2 border-0 font-sans text-[11.5px] font-bold" style={{ borderLeft: r === 'pass' ? 0 : `1px solid ${C.border}`, cursor: canWrite ? 'pointer' : 'default', background: on ? RESULT_LOOK[r].fg : C.white, color: on ? '#fff' : C.text2 }}>{RESULT_LOOK[r].label}</button>
                           );
                         })}
                       </span>
                     </div>
                     {expanded && (
-                      <div style={{ padding: '4px 14px 14px 46px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-                        {i.howToCheck && <div style={{ gridColumn: '1 / -1', fontSize: 12, color: C.text2 }}><b>How to check:</b> {i.howToCheck}</div>}
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Checked by (HMC)</span>
-                          <input defaultValue={i.checkedBy} disabled={!canWrite} onBlur={(e) => e.target.value !== i.checkedBy && void patch(i, { checkedBy: e.target.value })} style={input} /></label>
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Checked on</span>
-                          <input type="date" defaultValue={i.checkedOn || ''} disabled={!canWrite} onBlur={(e) => (e.target.value || null) !== i.checkedOn && void patch(i, { checkedOn: e.target.value || null })} style={input} /></label>
+                      <div className="pt-1 pr-3.5 pb-3.5 pl-[46px] grid grid-cols-[repeat(auto-fit,_minmax(200px,_1fr))] gap-2.5">
+                        {i.howToCheck && <div className="col-[1/-1] text-[12px] text-ink-2"><b>How to check:</b> {i.howToCheck}</div>}
+                        <label className="flex flex-col gap-1"><span style={label}>Checked by (HMC)</span>
+                          <input defaultValue={i.checkedBy} disabled={!canWrite} onBlur={(e) => e.target.value !== i.checkedBy && void patch(i, { checkedBy: e.target.value })} className={tw.input} /></label>
+                        <label className="flex flex-col gap-1"><span style={label}>Checked on</span>
+                          <input type="date" defaultValue={i.checkedOn || ''} disabled={!canWrite} onBlur={(e) => (e.target.value || null) !== i.checkedOn && void patch(i, { checkedOn: e.target.value || null })} className={tw.input} /></label>
                         {i.needsCustomer && <>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Confirmed by (customer)</span>
-                            <input defaultValue={i.customerName} disabled={!canWrite} placeholder="Customer name" onBlur={(e) => e.target.value !== i.customerName && void patch(i, { customerName: e.target.value, customerOn: e.target.value && !i.customerOn ? today() : i.customerOn })} style={input} /></label>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Confirmed on</span>
-                            <input type="date" defaultValue={i.customerOn || ''} disabled={!canWrite} onBlur={(e) => (e.target.value || null) !== i.customerOn && void patch(i, { customerOn: e.target.value || null })} style={input} /></label>
+                          <label className="flex flex-col gap-1"><span style={label}>Confirmed by (customer)</span>
+                            <input defaultValue={i.customerName} disabled={!canWrite} placeholder="Customer name" onBlur={(e) => e.target.value !== i.customerName && void patch(i, { customerName: e.target.value, customerOn: e.target.value && !i.customerOn ? today() : i.customerOn })} className={tw.input} /></label>
+                          <label className="flex flex-col gap-1"><span style={label}>Confirmed on</span>
+                            <input type="date" defaultValue={i.customerOn || ''} disabled={!canWrite} onBlur={(e) => (e.target.value || null) !== i.customerOn && void patch(i, { customerOn: e.target.value || null })} className={tw.input} /></label>
                         </>}
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: 'span 2' }}><span style={label}>Evidence (link)</span>
-                          <span style={{ display: 'flex', gap: 6 }}>
-                            <input defaultValue={i.evidence} disabled={!canWrite} placeholder="https://… (document, screenshot, file)" onBlur={(e) => e.target.value !== i.evidence && void patch(i, { evidence: e.target.value })} style={input} />
-                            {/^https?:\/\//.test(i.evidence) && <a href={i.evidence} target="_blank" rel="noreferrer" title="Open" style={{ display: 'grid', placeItems: 'center', width: 32, color: C.primary }}><ExternalLink size={15} /></a>}
+                        <label className="flex flex-col gap-1 col-[span2]"><span style={label}>Evidence (link)</span>
+                          <span className="flex gap-1.5">
+                            <input defaultValue={i.evidence} disabled={!canWrite} placeholder="https://… (document, screenshot, file)" onBlur={(e) => e.target.value !== i.evidence && void patch(i, { evidence: e.target.value })} className={tw.input} />
+                            {/^https?:\/\//.test(i.evidence) && <a href={i.evidence} target="_blank" rel="noreferrer" title="Open" className="grid place-items-center w-8 text-brand"><ExternalLink size={15} /></a>}
                           </span></label>
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / -1' }}><span style={label}>Remark / finding</span>
-                          <textarea defaultValue={i.remark} disabled={!canWrite} rows={2} onBlur={(e) => e.target.value !== i.remark && void patch(i, { remark: e.target.value })} style={{ ...input, height: 'auto', padding: '6px 9px', resize: 'vertical' }} /></label>
-                        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                        <label className="flex flex-col gap-1 col-[1/-1]"><span style={label}>Remark / finding</span>
+                          <textarea defaultValue={i.remark} disabled={!canWrite} rows={2} onBlur={(e) => e.target.value !== i.remark && void patch(i, { remark: e.target.value })} className={cx(tw.input, '!h-auto !py-1.5 !px-[9px] !resize-y')} /></label>
+                        <div className="col-[1/-1] flex gap-2 justify-end">
                           {canWrite && i.result === 'fail' && !i.issueId && (
                             <Btn small variant="outline" disabled={busy} onClick={() => void run(async () => { await goLiveApi.raiseIssue(i, me); await useStore.getState().fetchIssues(project.id); }, 'Issue created')}>
-                              <AlertTriangle size={13} style={{ marginRight: 4 }} />Create issue
+                              <AlertTriangle size={13} className="mr-1" />Create issue
                             </Btn>
                           )}
                           {canWrite && !i.topicId && (
-                            <Btn small variant="ghost" disabled={busy} onClick={() => void run(() => goLiveApi.remove(i.id), 'Topic removed')}><Trash2 size={13} style={{ marginRight: 4 }} />Remove</Btn>
+                            <Btn small variant="ghost" disabled={busy} onClick={() => void run(() => goLiveApi.remove(i.id), 'Topic removed')}><Trash2 size={13} className="mr-1" />Remove</Btn>
                           )}
                         </div>
                       </div>
@@ -239,19 +239,19 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
           </section>
         );
       })}
-      {shown.length === 0 && <div style={{ padding: 30, textAlign: 'center', fontSize: 13, color: C.text3 }}>{items.length ? 'Nothing here with this filter.' : 'No topics yet.'}</div>}
+      {shown.length === 0 && <div className="p-[30px] text-center text-[13px] text-ink-3">{items.length ? 'Nothing here with this filter.' : 'No topics yet.'}</div>}
 
       {adding && (
-        <div role="dialog" aria-label="Add a topic" style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.35)', display: 'grid', placeItems: 'center', zIndex: 500 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setAdding(null); }}>
-          <div style={{ width: 460, maxWidth: 'calc(100vw - 32px)', background: C.white, borderRadius: 14, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, fontFamily: F }}>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>Add a topic to this project</div>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>Section</span>
-              <select value={adding.section} onChange={(e) => setAdding({ ...adding, section: e.target.value as GoLiveSection })} style={input}>
+        <div role="dialog" aria-label="Add a topic" className="fixed inset-0 bg-[rgba(15,23,42,0.35)] grid place-items-center z-[500]" onMouseDown={(e) => { if (e.target === e.currentTarget) setAdding(null); }}>
+          <div className="w-[460px] max-w-[calc(100vw_-_32px)] bg-white rounded-[14px] p-[18px] flex flex-col gap-3 font-sans">
+            <div className="text-[16px] font-bold">Add a topic to this project</div>
+            <label className="flex flex-col gap-1"><span style={label}>Section</span>
+              <select value={adding.section} onChange={(e) => setAdding({ ...adding, section: e.target.value as GoLiveSection })} className={tw.input}>
                 {SECTIONS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select></label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={label}>What to check</span>
-              <input autoFocus value={adding.title} onChange={(e) => setAdding({ ...adding, title: e.target.value })} style={input} placeholder="e.g. Overtime rates for the night shift" /></label>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <label className="flex flex-col gap-1"><span style={label}>What to check</span>
+              <input autoFocus value={adding.title} onChange={(e) => setAdding({ ...adding, title: e.target.value })} className={tw.input} placeholder="e.g. Overtime rates for the night shift" /></label>
+            <div className="flex gap-2 justify-end">
               <Btn variant="ghost" onClick={() => setAdding(null)}>Cancel</Btn>
               <Btn disabled={busy || !adding.title.trim()} onClick={() => void run(async () => { await goLiveApi.addCustom(project.id, adding.section, adding.title.trim()); setAdding(null); }, 'Topic added')}>Add</Btn>
             </div>

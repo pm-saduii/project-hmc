@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, RefreshCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { StatStrip, Card, Btn, Badge, Avatar, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
+import { StatStrip, Card, Btn, Badge, Avatar, Modal, Input, Select, Textarea, ConfirmModal, C, TH, TD } from '../Common';
 import { roleColor } from '../../utils';
 import { imageFileToPng } from '../../utils/imagePng';
 import type { Member, ProjectRole } from '../../types';
@@ -207,22 +207,22 @@ export default function MembersTab({ projectId, extraActions }: Props) {
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="p-6">
       <StatStrip items={[
         { label: 'Internal Team',  value: internal.length, color: C.primary, icon: '👥' },
         { label: 'Client Members', value: client.length,   color: C.amber,   icon: '🏢' },
       ]} />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <div style={{ display: 'flex', gap: 6 }}>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex gap-1.5">
           {(['all', 'internal', 'client'] as const).map(v => (
             <button key={v} onClick={() => setFilter(v)}
-              style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, fontWeight: 600, padding: '6px 16px', borderRadius: 20, border: `1.5px solid ${filter === v ? C.primary : C.border}`, background: filter === v ? C.primaryBg : C.white, color: filter === v ? C.primary : C.text2, cursor: 'pointer' }}>
+              className="font-sans text-[13px] font-semibold py-1.5 px-4 rounded-[20px] cursor-pointer" style={{ border: `1.5px solid ${filter === v ? C.primary : C.border}`, background: filter === v ? C.primaryBg : C.white, color: filter === v ? C.primary : C.text2 }}>
               {v.charAt(0).toUpperCase() + v.slice(1)} ({v === 'all' ? members.length : v === 'internal' ? internal.length : client.length})
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="flex gap-2">
           {extraActions}
           <Btn variant="outline" small disabled={syncing} onClick={handleSyncProjectMembers}>
             <RefreshCcw size={14} /> Sync Members
@@ -233,48 +233,48 @@ export default function MembersTab({ projectId, extraActions }: Props) {
 
       <Card>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-2.5">
             {shown.map((mb) => {
               const role = mb.role || '—';
               return (
                 <Card key={mb.id} style={{ padding: 10, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: 'rgba(0,0,0,0.06) 0px 1px 3px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 120px' }}>
+                  <div className="flex justify-between gap-2.5 flex-wrap items-center">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-[1_1_120px]">
                       <Avatar name={mb.name} size={30} />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{mb.name}</div>
-                        {mb.thaiName ? <div style={{ fontSize: 11, color: C.text3, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{mb.thaiName}</div> : null}
-                        <div style={{ fontSize: 11, color: C.text2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{mb.email}</div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-bold text-ink overflow-hidden text-ellipsis whitespace-nowrap">{mb.name}</div>
+                        {mb.thaiName ? <div className="text-[11px] text-ink-3 mt-0.5 overflow-hidden text-ellipsis whitespace-nowrap">{mb.thaiName}</div> : null}
+                        <div className="text-[11px] text-ink-2 overflow-hidden text-ellipsis whitespace-nowrap">{mb.email}</div>
                       </div>
                     </div>
-                    <div style={{ textAlign: 'right', minWidth: 90 }}>
-                      <div style={{ fontSize: 11, color: C.text2 }}>Type</div>
+                    <div className="text-right min-w-[90px]">
+                      <div className="text-[11px] text-ink-2">Type</div>
                       <Badge bg={mb.type === 'internal' ? C.primaryBg : C.amberBg} color={mb.type === 'internal' ? C.primary : C.amber}>{mb.type === 'internal' ? 'Internal' : 'Client'}</Badge>
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gap: 6, marginTop: 10, fontSize: 11, color: C.text2 }}>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Role:</strong> <span style={{ color: roleColor(role) }}>{role}</span>{mb.type === 'internal' && mb.projectRole ? ` · Access: ${PROJECT_ROLE_LABEL[mb.projectRole]}` : ''}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Position:</strong> {mb.position || '—'}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Tel:</strong> {mb.tel || '—'}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Ext:</strong> {mb.ext || '—'}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Notes:</strong> {mb.notes || '—'}</div>
+                  <div className="grid gap-1.5 mt-2.5 text-[11px] text-ink-2">
+                    <div><strong className="text-ink font-semibold">Role:</strong> <span style={{ color: roleColor(role) }}>{role}</span>{mb.type === 'internal' && mb.projectRole ? ` · Access: ${PROJECT_ROLE_LABEL[mb.projectRole]}` : ''}</div>
+                    <div><strong className="text-ink font-semibold">Position:</strong> {mb.position || '—'}</div>
+                    <div><strong className="text-ink font-semibold">Tel:</strong> {mb.tel || '—'}</div>
+                    <div><strong className="text-ink font-semibold">Ext:</strong> {mb.ext || '—'}</div>
+                    <div><strong className="text-ink font-semibold">Notes:</strong> {mb.notes || '—'}</div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 }}>
-                    {canEdit && <><button onClick={() => setModal(mb)} style={{ background: C.primaryBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={14} /></button>
-                    <button onClick={() => setDeleting(mb)} style={{ background: C.redBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={14} /></button></>}
+                  <div className="flex gap-2 justify-end mt-2.5">
+                    {canEdit && <><button onClick={() => setModal(mb)} className="bg-brand-light border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-brand cursor-pointer font-semibold"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleting(mb)} className="bg-red-100 border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold"><Trash2 size={14} /></button></>}
                   </div>
                 </Card>
               );
             })}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+          <table className="w-full" style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
-              <col style={{ width: '24%' }} /><col style={{ width: '18%' }} /><col style={{ width: '16%' }} /><col style={{ width: '22%' }} />
-              <col style={{ width: 86 }} /><col /><col style={{ width: canEdit ? 84 : 0 }} />
+              <col className="w-[24%]" /><col className="w-[18%]" /><col className="w-[16%]" /><col className="w-[22%]" />
+              <col className="w-[86px]" /><col /><col style={{ width: canEdit ? 84 : 0 }} />
             </colgroup>
             <thead>
-              <tr style={{ background: C.bg }}>
+              <tr className="bg-page">
                 {['Member', 'Role', 'Access', 'Contact', 'Type', 'Notes', ''].map((h, k) => (
                   <th key={k} style={TH}>{h}</th>
                 ))}
@@ -293,18 +293,18 @@ export default function MembersTab({ projectId, extraActions }: Props) {
                   onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? C.white : C.bg}>
                   {/* Member: name / Thai name · nickname */}
                   <td style={TD}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <Avatar name={mb.name} size={30} />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ ...line1, fontWeight: 600 }} title={mb.name}>{mb.name}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold" style={{ ...line1 }} title={mb.name}>{mb.name}</div>
                         <div style={line2} title={sub}>{sub || '\u00a0'}</div>
                       </div>
                     </div>
                   </td>
                   {/* Role: position in the project / job title */}
                   <td style={TD}>
-                    <div style={{ ...line1, fontWeight: 600, color: roleColor(mb.role || '') }} title={mb.role}>
-                      <span aria-hidden="true" style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: roleColor(mb.role || ''), marginRight: 6, verticalAlign: 'middle' }} />
+                    <div className="font-semibold" style={{ ...line1, color: roleColor(mb.role || '') }} title={mb.role}>
+                      <span aria-hidden="true" className="inline-block w-[7px] h-[7px] rounded-full mr-1.5 align-middle" style={{ background: roleColor(mb.role || '') }} />
                       {mb.role || '—'}
                     </div>
                     <div style={line2} title={mb.position}>{mb.position || '\u00a0'}</div>
@@ -313,18 +313,18 @@ export default function MembersTab({ projectId, extraActions }: Props) {
                   <td style={TD}>
                     {mb.type === 'internal' && mb.projectRole ? (
                       <>
-                        <div style={{ ...line1, fontWeight: 600, color: C.primary }}>{PROJECT_ROLE_LABEL[mb.projectRole]}</div>
+                        <div className="font-semibold text-brand" style={{ ...line1 }}>{PROJECT_ROLE_LABEL[mb.projectRole]}</div>
                         {noAccount ? (
-                          <div style={{ ...line2, color: '#B45309' }}>
-                            No account{canInvite && <> · <button type="button" onClick={() => void invite(mb)} style={{ border: 0, background: 'transparent', color: C.primary, fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}>Invite</button></>}
+                          <div className="text-[#B45309]" style={{ ...line2 }}>
+                            No account{canInvite && <> · <button type="button" onClick={() => void invite(mb)} className="border-0 bg-transparent text-brand text-[11px] font-bold cursor-pointer p-0 [font-family:inherit]">Invite</button></>}
                           </div>
                         ) : <div style={line2}>{accessExtras(mb) || '\u00a0'}</div>}
                       </>
-                    ) : <span style={{ fontSize: 12, color: C.text3 }}>—</span>}
+                    ) : <span className="text-[12px] text-ink-3">—</span>}
                   </td>
                   {/* Contact: email / tel · ext */}
                   <td style={TD}>
-                    <div style={{ ...line1, color: C.blue }} title={mb.email}>{mb.email || '—'}</div>
+                    <div className="text-blue-500" style={{ ...line1 }} title={mb.email}>{mb.email || '—'}</div>
                     <div style={line2}>{contact2 || '\u00a0'}</div>
                   </td>
                   <td style={TD}>
@@ -333,13 +333,13 @@ export default function MembersTab({ projectId, extraActions }: Props) {
                     </Badge>
                   </td>
                   <td style={TD}>
-                    <div title={mb.notes} style={{ fontSize: 12, color: mb.notes ? C.text2 : C.text3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 }}>{mb.notes || '—'}</div>
+                    <div title={mb.notes} className="text-[12px] overflow-hidden leading-[1.4]" style={{ color: mb.notes ? C.text2 : C.text3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{mb.notes || '—'}</div>
                   </td>
                   <td style={{ ...TD, padding: canEdit ? TD.padding : 0 }}>
                     {canEdit && (
-                      <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
-                        <button onClick={() => setModal(mb)} title="Edit" aria-label={`Edit ${mb.name}`} style={{ display: 'inline-grid', placeItems: 'center', background: C.primaryBg, border: 'none', borderRadius: 8, width: 30, height: 30, color: C.primary, cursor: 'pointer' }}><Pencil size={14} /></button>
-                        <button onClick={() => setDeleting(mb)} title="Remove" aria-label={`Remove ${mb.name}`} style={{ display: 'inline-grid', placeItems: 'center', background: C.redBg, border: 'none', borderRadius: 8, width: 30, height: 30, color: C.red, cursor: 'pointer' }}><Trash2 size={14} /></button>
+                      <div className="flex gap-1 justify-end">
+                        <button onClick={() => setModal(mb)} title="Edit" aria-label={`Edit ${mb.name}`} className="inline-grid place-items-center bg-brand-light border-0 rounded-lg w-[30px] h-[30px] text-brand cursor-pointer"><Pencil size={14} /></button>
+                        <button onClick={() => setDeleting(mb)} title="Remove" aria-label={`Remove ${mb.name}`} className="inline-grid place-items-center bg-red-100 border-0 rounded-lg w-[30px] h-[30px] text-red-500 cursor-pointer"><Trash2 size={14} /></button>
                       </div>
                     )}
                   </td>
@@ -349,7 +349,7 @@ export default function MembersTab({ projectId, extraActions }: Props) {
             </tbody>
           </table>
         )}
-        {shown.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: C.text3 }}>No members yet.</div>}
+        {shown.length === 0 && <div className="p-10 text-center text-ink-3">No members yet.</div>}
       </Card>
 
       {modal !== null && <MemberModal data={modal} people={people} onClose={() => setModal(null)} onSave={handleSave} />}
@@ -370,8 +370,8 @@ const ACCESS_FROM_POSITION: Record<string, ProjectRole> = { 'Project Manager': '
 /** A labelled field of the member dialog (module level so inputs keep focus while typing). */
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-      <span style={{ fontSize: 11, fontWeight: 600, color: C.text2, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}{required && <span style={{ color: C.red, marginLeft: 2 }}>*</span>}</span>
+    <label className="flex flex-col gap-1 min-w-0">
+      <span className="text-[11px] font-semibold text-ink-2 uppercase tracking-[0.05em]">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
       {children}
     </label>
   );
@@ -391,16 +391,15 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
   const row2: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 };
   return (
     <Modal title={form.id ? 'Edit Member' : 'Add Member'} onClose={onClose} width={960}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16, alignItems: 'start' }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(360px,_1fr))] gap-4 items-start">
         {/* Left: who */}
         <div style={section}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <div className="flex justify-between items-center gap-2.5">
             <span style={head}>Person</span>
-            <span role="radiogroup" aria-label="Type" style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden' }}>
+            <span role="radiogroup" aria-label="Type" className="inline-flex border border-line rounded-lg overflow-hidden">
               {([['internal', 'Internal team'], ['client', 'Client']] as const).map(([v, l]) => (
                 <button key={v} type="button" role="radio" aria-checked={form.type === v} onClick={() => up('type', v)}
-                  style={{ height: 28, padding: '0 12px', border: 0, cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'Poppins, sans-serif',
-                    background: form.type === v ? C.primary : C.white, color: form.type === v ? '#fff' : C.text2 }}>{l}</button>
+                  className="h-7 py-0 px-3 border-0 cursor-pointer text-[12px] font-semibold font-sans" style={{ background: form.type === v ? C.primary : C.white, color: form.type === v ? '#fff' : C.text2 }}>{l}</button>
               ))}
             </span>
           </div>
@@ -419,7 +418,7 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
             <Field label="Nickname"><Input value={form.nickname ?? ''} onChange={v => up('nickname', v)} placeholder="e.g. John" /></Field>
             <Field label="Email"><Input type="email" value={form.email ?? ''} onChange={v => up('email', v)} placeholder="email@example.com" /></Field>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
+          <div className="grid grid-cols-[2fr_1fr] gap-2.5">
             <Field label="Tel"><Input type="tel" value={form.tel ?? ''} onChange={v => up('tel', formatPhoneNumber(v))} placeholder="+66-81-234-5678" /></Field>
             <Field label="Ext"><Input value={form.ext ?? ''} onChange={v => up('ext', v.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="123" /></Field>
           </div>
@@ -437,52 +436,52 @@ function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>;
             <Field label="Position"><Input value={form.position ?? ''} onChange={v => up('position', v)} placeholder="e.g. Senior Consultant" /></Field>
           </div>
           {internal ? (
-            <div style={{ background: C.bg, borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="bg-page rounded-[10px] py-2.5 px-3 flex flex-col gap-2">
               <Field label="Access in this project">
                 <Select value={form.projectRole || 'member'} onChange={v => setForm(p => ({ ...p, projectRole: v as ProjectRole, ...(v === 'pm' ? { canViewBudget: true, canEditEffort: true } : v === 'advisor' ? { canViewBudget: true } : {}) }))}
                   options={(['pm', 'advisor', 'lead', 'member'] as ProjectRole[]).map((r) => ({ value: r, label: PROJECT_ROLE_LABEL[r] }))} />
               </Field>
-              <div style={{ fontSize: 11, color: C.text2, lineHeight: 1.5 }}>
+              <div className="text-[11px] text-ink-2 leading-normal">
                 {form.projectRole === 'pm' ? 'Everything in the project; adds members; prepares Budget Control.'
                   : form.projectRole === 'advisor' ? 'Reviews and approves Budget Control; works on tasks, issues, risks, CR.'
                   : form.projectRole === 'lead' ? 'Tasks, issues, risks, CR, activities, checklist, program URL.'
                   : 'Tasks, issues, activities, checklist.'}
               </div>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+              <div className="flex gap-4 flex-wrap">
+                <label className="flex gap-1.5 items-center text-[13px]">
                   <input type="checkbox" checked={!!form.canViewBudget || form.projectRole === 'pm' || form.projectRole === 'advisor'} disabled={form.projectRole === 'pm' || form.projectRole === 'advisor'}
-                    onChange={e => setForm(p => ({ ...p, canViewBudget: e.target.checked }))} style={{ accentColor: C.primary }} />
+                    onChange={e => setForm(p => ({ ...p, canViewBudget: e.target.checked }))} className="accent-brand" />
                   Can view budget
                 </label>
-                <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+                <label className="flex gap-1.5 items-center text-[13px]">
                   <input type="checkbox" checked={!!form.canEditEffort || form.projectRole === 'pm'} disabled={form.projectRole === 'pm'}
-                    onChange={e => setForm(p => ({ ...p, canEditEffort: e.target.checked }))} style={{ accentColor: C.primary }} />
+                    onChange={e => setForm(p => ({ ...p, canEditEffort: e.target.checked }))} className="accent-brand" />
                   Can edit effort
                 </label>
               </div>
             </div>
           ) : (
-            <div style={{ fontSize: 12, color: C.text2, background: C.bg, borderRadius: 10, padding: '10px 12px' }}>Customer contact: shown in the project and reports; no access to this system.</div>
+            <div className="text-[12px] text-ink-2 bg-page rounded-[10px] py-2.5 px-3">Customer contact: shown in the project and reports; no access to this system.</div>
           )}
           {isPm && (
             <Field label="Signature (Budget Control · Prepared By)">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 170, height: 54, border: `1px dashed ${C.border2}`, borderRadius: 8, background: '#fff', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+              <div className="flex items-center gap-3">
+                <div className="w-[170px] h-[54px] border border-line-strong border-dashed rounded-lg bg-[#fff] grid place-items-center overflow-hidden">
                   {form.signature
-                    ? <img src={form.signature} alt="Signature" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-                    : <span style={{ fontSize: 11, color: C.text3 }}>No signature</span>}
+                    ? <img src={form.signature} alt="Signature" className="max-w-full max-h-full" style={{ objectFit: 'contain' }} />
+                    : <span className="text-[11px] text-ink-3">No signature</span>}
                 </div>
-                <span style={{ fontSize: 13, color: C.primary, fontWeight: 600, cursor: 'pointer', position: 'relative' }}>
+                <span className="text-[13px] text-brand font-semibold cursor-pointer relative">
                   {form.signature ? 'Change' : 'Upload'}
-                  <input type="file" accept="image/png,image/jpeg,image/webp" style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} onChange={(e) => { void pickSignature(e.target.files?.[0]); e.target.value = ''; }} />
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="absolute inset-0 opacity-[0] cursor-pointer" onChange={(e) => { void pickSignature(e.target.files?.[0]); e.target.value = ''; }} />
                 </span>
-                {form.signature && <button type="button" onClick={() => up('signature', '')} style={{ border: 0, background: 'transparent', color: C.text2, fontSize: 13, cursor: 'pointer', padding: 0 }}>Remove</button>}
+                {form.signature && <button type="button" onClick={() => up('signature', '')} className="border-0 bg-transparent text-ink-2 text-[13px] cursor-pointer p-0">Remove</button>}
               </div>
             </Field>
           )}
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+      <div className="flex gap-2.5 justify-end mt-4">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => { if (!form.name?.trim()) { toast.error('Enter the name'); return; } onSave(form); }}>Save</Btn>
       </div>

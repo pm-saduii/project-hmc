@@ -177,11 +177,11 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   };
   const copySelect = (e: Effort) => (
     copied[e.id]
-      ? <span title={`Copied into ${copied[e.id]}`} style={{ fontSize: 11, fontWeight: 700, color: '#047857', whiteSpace: 'nowrap' }}>Copied ✓</span>
+      ? <span title={`Copied into ${copied[e.id]}`} className="text-[11px] font-bold text-[#047857] whitespace-nowrap">Copied ✓</span>
       : (
         <select value="" disabled={!standardEfforts.length} onChange={(ev) => { if (ev.target.value) void copyInto(e, ev.target.value); }}
           aria-label={`Copy ${e.module} into a Budget Control line`} title={standardEfforts.length ? 'Copy into a Budget Control line' : 'Set up the Budget Control lines first'}
-          style={{ height: 26, maxWidth: 130, border: `1px solid ${C.border}`, borderRadius: 6, fontFamily: 'Poppins, sans-serif', fontSize: 11, color: C.primary, background: C.white }}>
+          className="h-[26px] max-w-[130px] border border-line rounded-md font-sans text-[11px] text-brand bg-white">
           <option value="">Copy to…</option>
           {standardEfforts.map((t) => <option key={t.id} value={t.id}>{t.module}</option>)}
         </select>
@@ -219,7 +219,7 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   }, [updateEffortMonthly]);
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="p-6">
       {/* Summary */}
       <StatStrip items={[
         { label: 'Budget Amount', value: `฿${fmtMoney(displayBudgetAmt)}`, color: C.primary, icon: '💼' },
@@ -229,17 +229,17 @@ export default function EffortTab({ projectId, extraActions }: Props) {
       ]} />
 
       {/* Utilization bar — one compact line */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, fontSize: 11 }}>
-        <span style={{ fontWeight: 600, color: C.text2, whiteSpace: 'nowrap' }}>Manday Utilization</span>
-        <div style={{ flex: 1, minWidth: 80 }}>
+      <div className="flex items-center gap-2.5 mb-3.5 text-[11px]">
+        <span className="font-semibold text-ink-2 whitespace-nowrap">Manday Utilization</span>
+        <div className="flex-1 min-w-20">
           <ProgressBar value={pct} color={pct > 90 ? C.red : pct > 70 ? C.amber : C.primary} height={6} />
         </div>
-        <span style={{ fontWeight: 700, whiteSpace: 'nowrap', color: pct > 90 ? C.red : pct > 70 ? C.amber : C.primary }}>
+        <span className="font-bold whitespace-nowrap" style={{ color: pct > 90 ? C.red : pct > 70 ? C.amber : C.primary }}>
           {pct}% — {tUsedMD} / {tBudMD} MD
         </span>
       </div>
 
-      <div style={{ marginBottom: 24 }}>
+      <div className="mb-6">
         <BudgetLinesSection
           lines={standardEfforts}
           months={budgetMonths}
@@ -253,10 +253,10 @@ export default function EffortTab({ projectId, extraActions }: Props) {
         />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-        <div style={{ flex: '1 1 320px' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>Previous effort lines</h3>
-          <div style={{ fontSize: 13, color: C.text2 }}>
+      <div className="flex items-end justify-between gap-3 flex-wrap mb-3">
+        <div className="flex-[1_1_320px]">
+          <h3 className="m-0 text-[16px] font-bold text-ink">Previous effort lines</h3>
+          <div className="text-[13px] text-ink-2">
             {efforts.length
               ? 'Your existing data, unchanged. Use "Copy to…" on each line to move its budget and man-days into a Budget Control line above, then delete the old lines.'
               : 'No previous lines — everything is in the Budget Control lines above.'}
@@ -267,8 +267,8 @@ export default function EffortTab({ projectId, extraActions }: Props) {
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12, flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 10 : 0 }}>
-        <div style={{ display: 'flex', gap: 8, width: isMobile ? '100%' : 'auto' }}>
+      <div className="flex justify-end mb-3" style={{ flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 10 : 0 }}>
+        <div className="flex gap-2" style={{ width: isMobile ? '100%' : 'auto' }}>
           {extraActions}
           <Btn variant="ghost" onClick={() => setPhaseSummaryOpen(true)} small style={{ width: isMobile ? '100%' : 'auto' }}>Phase Summary</Btn>
           <Btn onClick={() => setModal({})} small style={{ width: isMobile ? '100%' : 'auto' }}><Plus size={14} /> Add Task</Btn>
@@ -287,60 +287,60 @@ export default function EffortTab({ projectId, extraActions }: Props) {
           const displayPhaseBudgetAmount = permissions.getMaskedAmount(totals.budgetAmount);
           return (
             <div key={phase} style={{ marginBottom: isMobile ? 18 : 24 }}>
-              <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', gap: 10, marginBottom: 12 }}>
+              <div className="flex justify-between gap-2.5 mb-3" style={{ flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center' }}>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 4 }}>{phase}</div>
-                  <div style={{ fontSize: 13, color: C.text2 }}>
+                  <div className="text-[13px] font-bold text-ink mb-1">{phase}</div>
+                  <div className="text-[13px] text-ink-2">
                     Budget {totals.budgetManday} MD • Used {totals.usedManday} MD • Remaining {totals.remaining} MD
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <div style={{ fontSize: 13, color: C.text2 }}>฿{fmtMoney(displayPhaseBudgetAmount)}</div>
-                  <div style={{ fontSize: 13, color: C.text2 }}>{phaseEfforts.length} tasks</div>
+                <div className="flex gap-2.5 flex-wrap">
+                  <div className="text-[13px] text-ink-2">฿{fmtMoney(displayPhaseBudgetAmount)}</div>
+                  <div className="text-[13px] text-ink-2">{phaseEfforts.length} tasks</div>
                 </div>
               </div>
               {isMobile ? (
-                <div style={{ display: 'grid', gap: 12 }}>
+                <div className="grid gap-3">
                   {phaseEfforts.map((e) => {
                     const used = Object.values(e.monthly || {}).reduce((s, v) => s + v, 0);
                     const rem  = e.budgetManday - used;
                     return (
                       <Card key={e.id} style={{ padding: 14 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 4 }}>{e.module || <span style={{ color: C.red, fontStyle: 'italic' }} title="This line lost its name in an earlier save. Copy it into the right Budget Control line, then delete it.">(no name)</span>}</div>
-                            <div style={{ fontSize: 13, color: C.text2 }}>{e.budgetManday} MD • ฿{fmtMoney(permissions.getMaskedAmount(e.budgetAmount))}</div>
+                        <div className="flex justify-between gap-2.5 items-start mb-3">
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-bold text-ink mb-1">{e.module || <span className="text-red-500 italic" title="This line lost its name in an earlier save. Copy it into the right Budget Control line, then delete it.">(no name)</span>}</div>
+                            <div className="text-[13px] text-ink-2">{e.budgetManday} MD • ฿{fmtMoney(permissions.getMaskedAmount(e.budgetAmount))}</div>
                           </div>
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                          <div className="flex gap-1.5 items-center">
                             {canEdit && copySelect(e)}
-                            <button onClick={() => setModal(e)} style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.primaryBg, border: 'none', borderRadius: 8, color: C.primary, cursor: 'pointer' }}>
+                            <button onClick={() => setModal(e)} className="w-[34px] h-[34px] inline-flex items-center justify-center bg-brand-light border-0 rounded-lg text-brand cursor-pointer">
                               <Pencil size={16} />
                             </button>
-                            <button onClick={() => setDeleting(e)} style={{ width: 34, height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.redBg, border: 'none', borderRadius: 8, color: C.red, cursor: 'pointer' }}>
+                            <button onClick={() => setDeleting(e)} className="w-[34px] h-[34px] inline-flex items-center justify-center bg-red-100 border-0 rounded-lg text-red-500 cursor-pointer">
                               <Trash2 size={16} />
                             </button>
                           </div>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-                          <div style={{ background: C.bg2, borderRadius: 10, padding: 10 }}>
-                            <div style={{ fontSize: 11, color: C.text2, marginBottom: 4 }}>Used MD</div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: C.amber }}>{used}</div>
+                        <div className="grid grid-cols-[1fr_1fr] gap-2.5 mb-3">
+                          <div className="bg-page-2 rounded-[10px] p-2.5">
+                            <div className="text-[11px] text-ink-2 mb-1">Used MD</div>
+                            <div className="text-[13px] font-bold text-amber-500">{used}</div>
                           </div>
-                          <div style={{ background: C.bg2, borderRadius: 10, padding: 10 }}>
-                            <div style={{ fontSize: 11, color: C.text2, marginBottom: 4 }}>Remaining</div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: rem < 0 ? C.red : C.green }}>{rem}</div>
+                          <div className="bg-page-2 rounded-[10px] p-2.5">
+                            <div className="text-[11px] text-ink-2 mb-1">Remaining</div>
+                            <div className="text-[13px] font-bold" style={{ color: rem < 0 ? C.red : C.green }}>{rem}</div>
                           </div>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 8 }}>
+                        <div className="grid grid-cols-[repeat(auto-fit,_minmax(100px,_1fr))] gap-2">
                           {months.map(mo => (
-                            <div key={mo} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 10, padding: 10, minHeight: 72 }}>
-                              <div style={{ fontSize: 11, fontWeight: 700, color: C.text2, marginBottom: 6 }}>{fmtMonth(mo)}</div>
+                            <div key={mo} className="bg-white border border-line rounded-[10px] p-2.5 min-h-[72px]">
+                              <div className="text-[11px] font-bold text-ink-2 mb-1.5">{fmtMonth(mo)}</div>
                               <input
                                 type="number" min={0}
                                 value={(e.monthly || {})[mo] || ''}
                                 onChange={ev => handleMonthly(e.id, mo, ev.target.value)}
                                 placeholder="—"
-                                style={{ width: '100%', textAlign: 'center', border: `1px solid ${C.border}`, borderRadius: 8, padding: '6px 6px', fontFamily: 'Poppins, sans-serif', fontSize: 13, color: C.text, background: ((e.monthly || {})[mo] > 0) ? C.amberBg : C.white, outline: 'none' }}
+                                className="w-full text-center border border-line rounded-lg py-1.5 px-1.5 font-sans text-[13px] text-ink outline-none" style={{ background: ((e.monthly || {})[mo] > 0) ? C.amberBg : C.white }}
                                 onFocus={ev => ev.target.style.borderColor = C.primary}
                                 onBlur={ev  => ev.target.style.borderColor = C.border}
                               />
@@ -353,28 +353,28 @@ export default function EffortTab({ projectId, extraActions }: Props) {
                 </div>
               ) : (
                 <Card style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', minWidth: 800 }}>
+                  <table className="w-full min-w-[800px]" style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                     <colgroup>
-                      <col style={{ width: 160 }} />
-                      <col style={{ width: 110 }} />
-                      <col style={{ width: 80 }} />
-                      {months.map(mo => <col key={mo} style={{ width: 72 }} />)}
-                      <col style={{ width: 80 }} />
-                      <col style={{ width: 90 }} />
-                      <col style={{ width: 210 }} />
+                      <col className="w-[160px]" />
+                      <col className="w-[110px]" />
+                      <col className="w-20" />
+                      {months.map(mo => <col key={mo} className="w-[72px]" />)}
+                      <col className="w-20" />
+                      <col className="w-[90px]" />
+                      <col className="w-[210px]" />
                     </colgroup>
                     <thead>
-                      <tr style={{ background: C.bg }}>
+                      <tr className="bg-page">
                         <th style={{ ...TH }}>Task</th>
                         <th style={{ ...TH }}>Budget (฿)</th>
-                        <th style={{ ...TH, textAlign: 'center' }}>Budget MD</th>
+                        <th className="text-center" style={{ ...TH }}>Budget MD</th>
                         {months.map(mo => (
-                          <th key={mo} style={{ ...TH, background: C.primaryBg, color: C.primary, textAlign: 'center' }}>
+                          <th key={mo} className="bg-brand-light text-brand text-center" style={{ ...TH }}>
                             {fmtMonth(mo)}
                           </th>
                         ))}
-                        <th style={{ ...TH, background: '#FFFBEB', color: C.amber, textAlign: 'center' }}>Used MD</th>
-                        <th style={{ ...TH, background: '#F0FDF4', color: C.green, textAlign: 'center' }}>Remaining</th>
+                        <th className="bg-[#FFFBEB] text-amber-500 text-center" style={{ ...TH }}>Used MD</th>
+                        <th className="bg-[#F0FDF4] text-emerald-500 text-center" style={{ ...TH }}>Remaining</th>
                         <th style={{ ...TH }}></th>
                       </tr>
                     </thead>
@@ -384,35 +384,31 @@ export default function EffortTab({ projectId, extraActions }: Props) {
                         const rem  = e.budgetManday - used;
                         return (
                           <tr key={e.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}>
-                            <td style={{ ...TD, fontWeight: 600 }}>{e.module || <span style={{ color: C.red, fontStyle: 'italic' }} title="This line lost its name in an earlier save. Copy it into the right Budget Control line, then delete it.">(no name)</span>}</td>
-                            <td style={{ ...TD, fontFamily: 'Poppins, sans-serif', color: C.primary, fontWeight: 600 }}>฿{fmtMoney(permissions.getMaskedAmount(e.budgetAmount))}</td>
-                            <td style={{ ...TD, textAlign: 'center', fontWeight: 700, color: C.blue }}>{e.budgetManday}</td>
+                            <td className="font-semibold" style={{ ...TD }}>{e.module || <span className="text-red-500 italic" title="This line lost its name in an earlier save. Copy it into the right Budget Control line, then delete it.">(no name)</span>}</td>
+                            <td className="font-sans text-brand font-semibold" style={{ ...TD }}>฿{fmtMoney(permissions.getMaskedAmount(e.budgetAmount))}</td>
+                            <td className="text-center font-bold text-blue-500" style={{ ...TD }}>{e.budgetManday}</td>
                             {months.map(mo => (
-                              <td key={mo} style={{ ...TD, textAlign: 'center', padding: '6px 6px' }}>
+                              <td key={mo} className="text-center py-1.5 px-1.5" style={{ ...TD }}>
                                 <input
                                   type="number" min={0}
                                   value={(e.monthly || {})[mo] || ''}
                                   onChange={ev => handleMonthly(e.id, mo, ev.target.value)}
                                   placeholder="—"
-                                  style={{
-                                    width: 54, textAlign: 'center', border: `1px solid ${C.border}`, borderRadius: 6,
-                                    padding: '4px 4px', fontFamily: 'Poppins, sans-serif', fontSize: 13, color: C.text,
-                                    background: ((e.monthly || {})[mo] > 0) ? C.amberBg : C.white, outline: 'none',
-                                  }}
+                                  className="w-[54px] text-center border border-line rounded-md py-1 px-1 font-sans text-[13px] text-ink outline-none" style={{ background: ((e.monthly || {})[mo] > 0) ? C.amberBg : C.white }}
                                   onFocus={ev => ev.target.style.borderColor = C.primary}
                                   onBlur={ev  => ev.target.style.borderColor = C.border}
                                 />
                               </td>
                             ))}
-                            <td style={{ ...TD, textAlign: 'center', fontWeight: 700, color: C.amber, background: '#FFFBEB' }}>{used}</td>
-                            <td style={{ ...TD, textAlign: 'center', fontWeight: 700, color: rem < 0 ? C.red : C.green, background: rem < 0 ? '#FFF1F2' : '#F0FDF4' }}>{rem}</td>
+                            <td className="text-center font-bold text-amber-500 bg-[#FFFBEB]" style={{ ...TD }}>{used}</td>
+                            <td className="text-center font-bold" style={{ ...TD, color: rem < 0 ? C.red : C.green, background: rem < 0 ? '#FFF1F2' : '#F0FDF4' }}>{rem}</td>
                             <td style={TD}>
-                              <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                              <div className="flex gap-[5px] items-center">
                                 {canEdit && copySelect(e)}
-                                <button onClick={() => setModal(e)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}>
+                                <button onClick={() => setModal(e)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-[11px] text-brand cursor-pointer font-semibold">
                                   <Pencil size={11} />
                                 </button>
-                                <button onClick={() => setDeleting(e)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}>
+                                <button onClick={() => setDeleting(e)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold">
                                   <Trash2 size={11} />
                                 </button>
                               </div>
@@ -422,20 +418,20 @@ export default function EffortTab({ projectId, extraActions }: Props) {
                       })}
 
                       {phaseEfforts.length > 0 && (
-                        <tr style={{ background: C.bg2, borderTop: `2px solid ${C.border2}` }}>
-                          <td style={{ ...TD, fontWeight: 800 }}>TOTAL</td>
-                          <td style={{ ...TD, fontFamily: 'Poppins, sans-serif', fontWeight: 700, color: C.primary }}>฿{fmtMoney(permissions.getMaskedAmount(totals.budgetAmount))}</td>
-                          <td style={{ ...TD, textAlign: 'center', fontWeight: 700, color: C.blue }}>{totals.budgetManday}</td>
+                        <tr className="bg-page-2 border-t-2 border-t-line-strong">
+                          <td className="font-extrabold" style={{ ...TD }}>TOTAL</td>
+                          <td className="font-sans font-bold text-brand" style={{ ...TD }}>฿{fmtMoney(permissions.getMaskedAmount(totals.budgetAmount))}</td>
+                          <td className="text-center font-bold text-blue-500" style={{ ...TD }}>{totals.budgetManday}</td>
                           {months.map(mo => {
                             const sum = phaseEfforts.reduce((s, e) => s + ((e.monthly || {})[mo] || 0), 0);
                             return (
-                              <td key={mo} style={{ ...TD, textAlign: 'center', fontWeight: 700, color: sum > 0 ? C.amber : C.text3 }}>
+                              <td key={mo} className="text-center font-bold" style={{ ...TD, color: sum > 0 ? C.amber : C.text3 }}>
                                 {sum || '—'}
                               </td>
                             );
                           })}
-                          <td style={{ ...TD, textAlign: 'center', fontWeight: 800, color: C.amber }}>{totals.usedManday}</td>
-                          <td style={{ ...TD, textAlign: 'center', fontWeight: 800, color: totals.remaining < 0 ? C.red : C.green }}>{totals.remaining}</td>
+                          <td className="text-center font-extrabold text-amber-500" style={{ ...TD }}>{totals.usedManday}</td>
+                          <td className="text-center font-extrabold" style={{ ...TD, color: totals.remaining < 0 ? C.red : C.green }}>{totals.remaining}</td>
                           <td style={TD} />
                         </tr>
                       )}
@@ -452,17 +448,17 @@ export default function EffortTab({ projectId, extraActions }: Props) {
       {phaseSummaryOpen && (
         <Modal title="Planned Manday by Phase" onClose={() => setPhaseSummaryOpen(false)} width={420}>
           {phaseSummaryRows.map(([phase, md]) => (
-              <div key={phase} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: `1px solid ${C.border}` }}>
-                <span style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>{phase}</span>
-                <span style={{ fontSize: 13, color: C.primary, fontWeight: 700 }}>{md} MD</span>
+              <div key={phase} className="flex justify-between items-center py-2.5 px-0 border-b border-b-line">
+                <span className="text-[13px] text-ink font-semibold">{phase}</span>
+                <span className="text-[13px] text-brand font-bold">{md} MD</span>
               </div>
             ))}
           {phaseSummaryRows.length === 0 && (
-            <div style={{ padding: '16px 0', textAlign: 'center', color: C.text3, fontSize: 13 }}>No effort manday data in tasks</div>
+            <div className="py-4 px-0 text-center text-ink-3 text-[13px]">No effort manday data in tasks</div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, marginTop: 8, borderTop: `2px solid ${C.border2}` }}>
-            <span style={{ fontSize: 13, color: C.text, fontWeight: 700 }}>TOTAL</span>
-            <span style={{ fontSize: 13, color: C.primary, fontWeight: 800 }}>{Object.values(taskPhaseGroups).reduce((s, v) => s + v, 0)} MD</span>
+          <div className="flex justify-between items-center pt-3 mt-2 border-t-2 border-t-line-strong">
+            <span className="text-[13px] text-ink font-bold">TOTAL</span>
+            <span className="text-[13px] text-brand font-extrabold">{Object.values(taskPhaseGroups).reduce((s, v) => s + v, 0)} MD</span>
           </div>
         </Modal>
       )}
@@ -489,7 +485,7 @@ function EffortModal({ data, phaseOptions, isMobile, onClose, onSave }: { data: 
           options={phaseOptions}
         />
       </FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+      <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr' }}>
         <FormRow label="Budget Manday">
           <Input type="number" value={form.budgetManday ?? 0} onChange={v => {
               const md = Number(v) || 0;
@@ -500,7 +496,7 @@ function EffortModal({ data, phaseOptions, isMobile, onClose, onSave }: { data: 
           <Input type="number" value={form.budgetAmount ?? 0} onChange={v => up('budgetAmount', Number(v))} />
         </FormRow>
       </div>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => {
           if (!form.module?.trim()) return toast.error('Please enter task name');

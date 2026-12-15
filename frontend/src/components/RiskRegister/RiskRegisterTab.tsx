@@ -59,52 +59,52 @@ export default function RiskRegisterTab({ projectId, extraActions }: Props) {
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="p-6">
       <StatStrip items={[
         { label: 'Total Risks', value: risks.length, color: C.primary, icon: '🎯' },
         { label: 'Open',        value: openRisks,    color: openRisks > 0 ? C.red : C.green, icon: '🔓' },
         { label: 'High Impact', value: highRisks,    color: highRisks > 0 ? C.red : C.green, icon: '⚡' },
       ]} />
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14, gap: 8 }}>
+      <div className="flex justify-end mb-3.5 gap-2">
         {extraActions}
         <Btn onClick={() => setModal({})} small><Plus size={14} /> Add Risk</Btn>
       </div>
 
       <Card>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-2.5">
             {risks.map((risk) => {
               const score = riskScore(risk);
               return (
                 <Card key={risk.id} style={{ padding: 10, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: 'rgba(0,0,0,0.06) 0px 1px 3px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                    <div style={{ minWidth: 0, flex: '1 1 140px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{risk.title}</div>
-                      <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{fmtDate(risk.riskDate)} · {risk.owner || 'No owner'}</div>
+                  <div className="flex justify-between gap-2.5 flex-wrap items-start">
+                    <div className="min-w-0 flex-[1_1_140px]">
+                      <div className="text-[13px] font-bold text-ink">{risk.title}</div>
+                      <div className="text-[11px] text-ink-2 mt-1">{fmtDate(risk.riskDate)} · {risk.owner || 'No owner'}</div>
                     </div>
-                    <div style={{ textAlign: 'right', minWidth: 90 }}>
+                    <div className="text-right min-w-[90px]">
                       <Badge bg={RISK_LEVEL_COLOR[score] + '18'} color={RISK_LEVEL_COLOR[score]}>{score}</Badge>
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gap: 6, marginTop: 10, fontSize: 11, color: C.text2 }}>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Probability:</strong> <span style={{ color: RISK_LEVEL_COLOR[risk.probability] || C.text2 }}>{risk.probability}</span></div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Impact:</strong> <span style={{ color: RISK_LEVEL_COLOR[risk.impact] || C.text2 }}>{risk.impact}</span></div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Status:</strong> {risk.status}</div>
-                    <div><strong style={{ color: C.text, fontWeight: 600 }}>Mitigation:</strong> {risk.mitigation || '—'}</div>
+                  <div className="grid gap-1.5 mt-2.5 text-[11px] text-ink-2">
+                    <div><strong className="text-ink font-semibold">Probability:</strong> <span style={{ color: RISK_LEVEL_COLOR[risk.probability] || C.text2 }}>{risk.probability}</span></div>
+                    <div><strong className="text-ink font-semibold">Impact:</strong> <span style={{ color: RISK_LEVEL_COLOR[risk.impact] || C.text2 }}>{risk.impact}</span></div>
+                    <div><strong className="text-ink font-semibold">Status:</strong> {risk.status}</div>
+                    <div><strong className="text-ink font-semibold">Mitigation:</strong> {risk.mitigation || '—'}</div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 }}>
-                    <button onClick={() => setModal(risk)} style={{ background: C.primaryBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={14} /></button>
-                    <button onClick={() => setDeleting(risk)} style={{ background: C.redBg, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={14} /></button>
+                  <div className="flex gap-2 justify-end mt-2.5">
+                    <button onClick={() => setModal(risk)} className="bg-brand-light border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-brand cursor-pointer font-semibold"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleting(risk)} className="bg-red-100 border-0 rounded-lg py-1.5 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold"><Trash2 size={14} /></button>
                   </div>
                 </Card>
               );
             })}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="w-full" style={{ borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: C.bg }}>
+              <tr className="bg-page">
                 {['Date', 'Title', 'Probability', 'Impact', 'Score', 'Owner', 'Status', 'Mitigation', ''].map(h => (
                   <th key={h} style={TH}>{h}</th>
                 ))}
@@ -115,28 +115,28 @@ export default function RiskRegisterTab({ projectId, extraActions }: Props) {
                 const score = riskScore(risk);
                 return (
                   <tr key={risk.id} style={{ background: i % 2 === 0 ? C.white : C.bg }}>
-                    <td style={{ ...TD, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDate(risk.riskDate)}</td>
-                    <td style={{ ...TD, fontWeight: 600, minWidth: 120 }}>{risk.title}</td>
+                    <td className="text-[11px] whitespace-nowrap" style={{ ...TD }}>{fmtDate(risk.riskDate)}</td>
+                    <td className="font-semibold min-w-[120px]" style={{ ...TD }}>{risk.title}</td>
                     <td style={{ ...TD }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: RISK_LEVEL_COLOR[risk.probability] || C.text2 }}>{risk.probability}</span>
+                      <span className="text-[11px] font-semibold" style={{ color: RISK_LEVEL_COLOR[risk.probability] || C.text2 }}>{risk.probability}</span>
                     </td>
                     <td style={{ ...TD }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: RISK_LEVEL_COLOR[risk.impact] || C.text2 }}>{risk.impact}</span>
+                      <span className="text-[11px] font-semibold" style={{ color: RISK_LEVEL_COLOR[risk.impact] || C.text2 }}>{risk.impact}</span>
                     </td>
                     <td style={{ ...TD }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: RISK_LEVEL_COLOR[score], background: RISK_LEVEL_COLOR[score] + '18', padding: '2px 8px', borderRadius: 12 }}>{score}</span>
+                      <span className="text-[11px] font-bold py-0.5 px-2 rounded-xl" style={{ color: RISK_LEVEL_COLOR[score], background: RISK_LEVEL_COLOR[score] + '18' }}>{score}</span>
                     </td>
-                    <td style={{ ...TD, fontSize: 11 }}>{risk.owner || '—'}</td>
+                    <td className="text-[11px]" style={{ ...TD }}>{risk.owner || '—'}</td>
                     <td style={{ ...TD }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: risk.status === 'Monitoring' ? C.red : risk.status === 'Mitigating' ? C.amber : C.green, background: (risk.status === 'Monitoring' ? C.red : risk.status === 'Mitigating' ? C.amber : C.green) + '18', padding: '2px 8px', borderRadius: 12 }}>
+                      <span className="text-[11px] font-semibold py-0.5 px-2 rounded-xl" style={{ color: risk.status === 'Monitoring' ? C.red : risk.status === 'Mitigating' ? C.amber : C.green, background: (risk.status === 'Monitoring' ? C.red : risk.status === 'Mitigating' ? C.amber : C.green) + '18' }}>
                         {risk.status}
                       </span>
                     </td>
-                    <td style={{ ...TD, color: C.text2, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{risk.mitigation || '—'}</td>
+                    <td className="text-ink-2 max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" style={{ ...TD }}>{risk.mitigation || '—'}</td>
                     <td style={TD}>
-                      <div style={{ display: 'flex', gap: 5 }}>
-                        <button onClick={() => setModal(risk)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.primary, cursor: 'pointer', fontWeight: 600 }}><Pencil size={11} /></button>
-                        <button onClick={() => setDeleting(risk)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, color: C.red, cursor: 'pointer', fontWeight: 600 }}><Trash2 size={11} /></button>
+                      <div className="flex gap-[5px]">
+                        <button onClick={() => setModal(risk)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-[11px] text-brand cursor-pointer font-semibold"><Pencil size={11} /></button>
+                        <button onClick={() => setDeleting(risk)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-[11px] text-red-500 cursor-pointer font-semibold"><Trash2 size={11} /></button>
                       </div>
                     </td>
                   </tr>
@@ -145,7 +145,7 @@ export default function RiskRegisterTab({ projectId, extraActions }: Props) {
             </tbody>
           </table>
         )}
-        {risks.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: C.text3 }}>No risks registered.</div>}
+        {risks.length === 0 && <div className="p-10 text-center text-ink-3">No risks registered.</div>}
       </Card>
 
       {modal !== null && (
@@ -167,13 +167,13 @@ function RiskForm({ data, memberOptions, onClose, onSave }: { data: Partial<Risk
   const up = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
         <FormRow label="Date"><Input autoFocus type="date" value={form.riskDate ?? ''} onChange={v => up('riskDate', v)} /></FormRow>
         <FormRow label="Status"><Select value={form.status ?? 'Monitoring'} onChange={v => up('status', v)} options={RISK_STATUSES.map(s => ({ value: s, label: s }))} /></FormRow>
       </div>
       <FormRow label="Title" required><Input value={form.title ?? ''} onChange={v => up('title', v)} placeholder="Risk description" /></FormRow>
       <FormRow label="Description"><Textarea value={form.description ?? ''} onChange={v => up('description', v)} rows={2} /></FormRow>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Probability"><Select value={form.probability ?? 'Medium'} onChange={v => up('probability', v)} options={LEVELS.map(l => ({ value: l, label: l }))} /></FormRow>
         <FormRow label="Impact"><Select value={form.impact ?? 'Medium'} onChange={v => up('impact', v)} options={LEVELS.map(l => ({ value: l, label: l }))} /></FormRow>
         <FormRow label="Owner"><>
@@ -185,7 +185,7 @@ function RiskForm({ data, memberOptions, onClose, onSave }: { data: Partial<Risk
       </div>
       <FormRow label="Mitigation Plan"><Textarea value={form.mitigation ?? ''} onChange={v => up('mitigation', v)} rows={4} placeholder="How to mitigate this risk…" /></FormRow>
       <ExternalFields value={form} onChange={(k, v) => setForm(p => ({ ...p, [k]: v }))} />
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={() => { if (!form.title?.trim()) return; onSave(form); }}>Save</Btn>
       </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Copy, Download, Home, Plus, Save, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Badge, Tabs, C, PROJECT_STATUS, ProgressBar, Btn, Modal, FormRow, Select, Input } from '../Common';
+import { Badge, Tabs, C, Btn, Modal, FormRow, Select, Input } from '../Common';
 import { fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, projectHealth } from '../../utils/projectHealth';
 import { ensureThaiFont } from '../../utils/pdfFont';
@@ -386,9 +386,9 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
     };
     return (
       <tr key={topic.id}>
-        <td style={{ ...cellStyle, color: C.text3, fontVariantNumeric: 'tabular-nums' }}>{String(rowNumber).padStart(2, '0')}</td>
-        <td style={{ ...cellStyle, fontWeight: 600 }}>{topic.title}</td>
-        <td style={{ ...cellStyle, textAlign: 'center' }}>
+        <td className="text-ink-3" style={{ ...cellStyle, fontVariantNumeric: 'tabular-nums' }}>{String(rowNumber).padStart(2, '0')}</td>
+        <td className="font-semibold" style={{ ...cellStyle }}>{topic.title}</td>
+        <td className="text-center" style={{ ...cellStyle }}>
           <input
             type="checkbox"
             aria-label={`Mark ${topic.title} not required`}
@@ -400,10 +400,10 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
                 ...(notRequired ? { done: false, completionDate: '', completedBy: '' } : {}),
               });
             }}
-            style={{ width: 16, height: 16, accentColor: C.text2, cursor: 'pointer' }}
+            className="w-4 h-4 accent-ink-2 cursor-pointer"
           />
         </td>
-        <td style={{ ...cellStyle, textAlign: 'center' }}>
+        <td className="text-center" style={{ ...cellStyle }}>
           <input
             type="checkbox"
             aria-label={`Mark ${topic.title} done`}
@@ -417,18 +417,18 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
                 completedBy: done ? (profile?.fullName?.trim() || profile?.email || '') : '',
               });
             }}
-            style={{ width: 17, height: 17, accentColor: C.green, cursor: isNotRequired ? 'not-allowed' : 'pointer' }}
+            className="w-[17px] h-[17px] accent-emerald-500" style={{ cursor: isNotRequired ? 'not-allowed' : 'pointer' }}
           />
         </td>
         <td style={cellStyle}><Input aria-label={`${topic.title} completion date`} type="date" value={itemProgress.completionDate} placeholder="dd/mm/yyyy" disabled={isNotRequired} onChange={(value) => updateProgress(topic.id, { completionDate: value })} style={{ width: 142, maxWidth: '100%' }} /></td>
         <td style={cellStyle}><input aria-label={`${topic.title} completed by`} value={itemProgress.completedBy} placeholder="Name" disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { completedBy: event.target.value })} style={progressFieldStyle} /></td>
         {category === 'migrate-data' && <>
-          <td style={cellStyle}><input aria-label={`${topic.title} UAT Customer`} type="number" step="any" value={itemProgress.uatCustomer || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { uatCustomer: event.target.value })} style={{ ...progressFieldStyle, textAlign: 'right' }} /></td>
-          <td style={cellStyle}><input aria-label={`${topic.title} UAT HMC`} type="number" step="any" value={itemProgress.uatHmc || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { uatHmc: event.target.value })} style={{ ...progressFieldStyle, textAlign: 'right' }} /></td>
-          <td style={{ ...cellStyle, textAlign: 'right', fontWeight: 700, color: Number(itemProgress.uatHmc || 0) - Number(itemProgress.uatCustomer || 0) < 0 ? C.red : C.text }}>{diffValue(itemProgress.uatCustomer, itemProgress.uatHmc)}</td>
-          <td style={cellStyle}><input aria-label={`${topic.title} Production Customer`} type="number" step="any" value={itemProgress.productionCustomer || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { productionCustomer: event.target.value })} style={{ ...progressFieldStyle, textAlign: 'right' }} /></td>
-          <td style={cellStyle}><input aria-label={`${topic.title} Production HMC`} type="number" step="any" value={itemProgress.productionHmc || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { productionHmc: event.target.value })} style={{ ...progressFieldStyle, textAlign: 'right' }} /></td>
-          <td style={{ ...cellStyle, textAlign: 'right', fontWeight: 700, color: Number(itemProgress.productionHmc || 0) - Number(itemProgress.productionCustomer || 0) < 0 ? C.red : C.text }}>{diffValue(itemProgress.productionCustomer, itemProgress.productionHmc)}</td>
+          <td style={cellStyle}><input aria-label={`${topic.title} UAT Customer`} type="number" step="any" value={itemProgress.uatCustomer || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { uatCustomer: event.target.value })} className="text-right" style={{ ...progressFieldStyle }} /></td>
+          <td style={cellStyle}><input aria-label={`${topic.title} UAT HMC`} type="number" step="any" value={itemProgress.uatHmc || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { uatHmc: event.target.value })} className="text-right" style={{ ...progressFieldStyle }} /></td>
+          <td className="text-right font-bold" style={{ ...cellStyle, color: Number(itemProgress.uatHmc || 0) - Number(itemProgress.uatCustomer || 0) < 0 ? C.red : C.text }}>{diffValue(itemProgress.uatCustomer, itemProgress.uatHmc)}</td>
+          <td style={cellStyle}><input aria-label={`${topic.title} Production Customer`} type="number" step="any" value={itemProgress.productionCustomer || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { productionCustomer: event.target.value })} className="text-right" style={{ ...progressFieldStyle }} /></td>
+          <td style={cellStyle}><input aria-label={`${topic.title} Production HMC`} type="number" step="any" value={itemProgress.productionHmc || ''} disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { productionHmc: event.target.value })} className="text-right" style={{ ...progressFieldStyle }} /></td>
+          <td className="text-right font-bold" style={{ ...cellStyle, color: Number(itemProgress.productionHmc || 0) - Number(itemProgress.productionCustomer || 0) < 0 ? C.red : C.text }}>{diffValue(itemProgress.productionCustomer, itemProgress.productionHmc)}</td>
         </>}
         {!requiresWorkSystem && <td style={cellStyle}><input aria-label={`${topic.title} JIRA ID`} value={itemProgress.jiraId} placeholder="HMC-123" disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { jiraId: event.target.value })} style={progressFieldStyle} /></td>}
         <td style={cellStyle}><input aria-label={`${topic.title} notes`} value={itemProgress.notes} placeholder="Notes" disabled={isNotRequired} onChange={(event) => updateProgress(topic.id, { notes: event.target.value })} style={progressFieldStyle} /></td>
@@ -437,17 +437,17 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
   };
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: 24, boxSizing: 'border-box' }}>
-      <div style={{ maxWidth: 1400, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+    <div className="h-full overflow-y-auto p-6 box-border">
+      <div className="max-w-[1400px] my-0 mx-auto">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3.5">
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>{categoryLabel} Checklist</h3>
-            <span style={{ display: 'block', marginTop: 4, color: C.text3, fontSize: 11 }}>
+            <h3 className="m-0 text-[16px] font-bold text-ink">{categoryLabel} Checklist</h3>
+            <span className="block mt-1 text-ink-3 text-[11px]">
               Topics are managed in Setup. Progress is stored in the project database.
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {hasUnsavedChanges && <span style={{ color: C.amber, fontSize: 13, fontWeight: 600 }}>Unsaved changes</span>}
+          <div className="flex items-center gap-2.5">
+            {hasUnsavedChanges && <span className="text-amber-500 text-[13px] font-semibold">Unsaved changes</span>}
             <Btn onClick={exportChecklistPdf} disabled={!isLoaded || !currentTopics.length} small><Download size={14} /> Export PDF</Btn>
             <Btn onClick={saveItems} disabled={!isLoaded || !hasUnsavedChanges || !currentTopics.length} small>
               <Save size={14} /> Save Progress
@@ -455,28 +455,28 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
           </div>
         </div>
         {loadError && (
-          <div style={{ marginBottom: 12, padding: '9px 12px', border: `1px solid ${C.red}`, background: C.redBg, color: C.red, fontSize: 13 }}>
+          <div className="mb-3 py-[9px] px-3 border border-red-500 bg-red-100 text-red-500 text-[13px]">
             Unable to load checklist data. Apply the project checklist database migration and verify project access. {loadError}
           </div>
         )}
-        <div style={{ overflowX: 'hidden', border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, width: '100%', minWidth: 0 }}>
-          <table style={{ width: '100%', minWidth: 0, borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: 11 }}>
+        <div className="overflow-x-hidden border border-line rounded-xl bg-white w-full min-w-0">
+          <table className="w-full min-w-0 text-[11px]" style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               {category === 'migrate-data' ? <>
-                <col style={{ width: '4%' }} /><col style={{ width: '13%' }} />
-                <col style={{ width: '7%' }} /><col style={{ width: '4%' }} />
-                <col style={{ width: '11%' }} /><col style={{ width: '11%' }} />
-                <col style={{ width: '7%' }} /><col style={{ width: '6%' }} /><col style={{ width: '8%' }} />
-                <col style={{ width: '7%' }} /><col style={{ width: '6%' }} /><col style={{ width: '8%' }} />
-                <col style={{ width: '8%' }} />
+                <col className="w-[4%]" /><col className="w-[13%]" />
+                <col className="w-[7%]" /><col className="w-[4%]" />
+                <col className="w-[11%]" /><col className="w-[11%]" />
+                <col className="w-[7%]" /><col className="w-[6%]" /><col className="w-[8%]" />
+                <col className="w-[7%]" /><col className="w-[6%]" /><col className="w-[8%]" />
+                <col className="w-[8%]" />
               </> : <>
-                <col style={{ width: 64 }} />
-                <col style={{ width: 400 }} />
-                <col style={{ width: 88 }} />
-                <col style={{ width: 72 }} />
-                <col style={{ width: 160 }} />
-                <col style={{ width: 160 }} />
-                {!requiresWorkSystem && <col style={{ width: 130 }} />}
+                <col className="w-16" />
+                <col className="w-[400px]" />
+                <col className="w-[88px]" />
+                <col className="w-[72px]" />
+                <col className="w-[160px]" />
+                <col className="w-[160px]" />
+                {!requiresWorkSystem && <col className="w-[130px]" />}
                 <col />
               </>}
             </colgroup>
@@ -485,12 +485,12 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
                 <tr>
                   <th rowSpan={2} style={headerStyle}>No.</th>
                   <th rowSpan={2} style={headerStyle}>Checklist Topic</th>
-                  <th rowSpan={2} style={{ ...headerStyle, textAlign: 'center' }}>Not Required</th>
-                  <th rowSpan={2} style={{ ...headerStyle, textAlign: 'center' }}>Done</th>
+                  <th rowSpan={2} className="text-center" style={{ ...headerStyle }}>Not Required</th>
+                  <th rowSpan={2} className="text-center" style={{ ...headerStyle }}>Done</th>
                   <th rowSpan={2} style={headerStyle}>Completion Date</th>
                   <th rowSpan={2} style={headerStyle}>Completed By</th>
-                  <th colSpan={3} style={{ ...headerStyle, textAlign: 'center' }}>UAT Stage</th>
-                  <th colSpan={3} style={{ ...headerStyle, textAlign: 'center' }}>Production Stage</th>
+                  <th colSpan={3} className="text-center" style={{ ...headerStyle }}>UAT Stage</th>
+                  <th colSpan={3} className="text-center" style={{ ...headerStyle }}>Production Stage</th>
                   <th rowSpan={2} style={headerStyle}>Notes</th>
                 </tr>
                 <tr>
@@ -499,8 +499,8 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
               </> : <tr>
                 <th style={headerStyle}>No.</th>
                 <th style={headerStyle}>Checklist Topic</th>
-                <th style={{ ...headerStyle, textAlign: 'center' }}>Not Required</th>
-                <th style={{ ...headerStyle, textAlign: 'center' }}>Done</th>
+                <th className="text-center" style={{ ...headerStyle }}>Not Required</th>
+                <th className="text-center" style={{ ...headerStyle }}>Done</th>
                 <th style={headerStyle}>Completion Date</th>
                 <th style={headerStyle}>Completed By</th>
                 {!requiresWorkSystem && <th style={headerStyle}>JIRA ID</th>}
@@ -512,13 +512,13 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
               return (
                 <tbody key={stage.id}>
                   <tr>
-                    <td colSpan={checklistColumnCount} style={{ padding: '10px 12px', background: C.bg2, borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: 11, fontWeight: 700, textAlign: 'left' }}>
+                    <td colSpan={checklistColumnCount} className="py-2.5 px-3 bg-page-2 border-b border-b-line text-ink text-[11px] font-bold text-left">
                       Stage: {stage.label}
                     </td>
                   </tr>
                   {stageTopics.map((topic, index) => renderTopicRow(topic, index))}
                   {stageTopics.length === 0 && (
-                    <tr><td colSpan={checklistColumnCount} style={{ padding: '10px 12px', color: C.text3, fontSize: 11 }}>No topics configured for this stage.</td></tr>
+                    <tr><td colSpan={checklistColumnCount} className="py-2.5 px-3 text-ink-3 text-[11px]">No topics configured for this stage.</td></tr>
                   )}
                 </tbody>
               );
@@ -529,7 +529,7 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
                   return (
                     <tbody key={moduleName}>
                       <tr>
-                        <td colSpan={checklistColumnCount} style={{ padding: '10px 12px', background: C.bg2, borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: 11, fontWeight: 700, textAlign: 'left' }}>
+                        <td colSpan={checklistColumnCount} className="py-2.5 px-3 bg-page-2 border-b border-b-line text-ink text-[11px] font-bold text-left">
                           Module: {moduleName || '—'}
                         </td>
                       </tr>
@@ -538,7 +538,7 @@ function ProjectChecklistTable({ project, category, workSystemOrder }: { project
                   );
                 })}
                 {currentTopics.length === 0 && (
-                  <tbody><tr><td colSpan={checklistColumnCount} style={{ padding: '10px 12px', color: C.text3, fontSize: 11 }}>{`No ${categoryLabel.toLowerCase()} topics configured in Setup.`}</td></tr></tbody>
+                  <tbody><tr><td colSpan={checklistColumnCount} className="py-2.5 px-3 text-ink-3 text-[11px]">{`No ${categoryLabel.toLowerCase()} topics configured in Setup.`}</td></tr></tbody>
                 )}
               </>
             )}
@@ -660,18 +660,7 @@ export default function ProjectDetail({ project }: Props) {
         openCopyModal();
       }}
       title={`Copy ${copyTabLabel[scope]} from another project`}
-      style={{
-        width: 34,
-        height: 34,
-        borderRadius: 8,
-        border: `1px solid ${C.border}`,
-        background: C.white,
-        color: C.primary,
-        cursor: 'pointer',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      className="w-[34px] h-[34px] rounded-lg border border-line bg-white text-brand cursor-pointer inline-flex items-center justify-center"
     >
       <Copy size={16} />
     </button>
@@ -769,26 +758,26 @@ export default function ProjectDetail({ project }: Props) {
   ]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div style={{ background: C.white, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+    <div className="flex flex-col h-full overflow-hidden">
+      <div className="bg-white border-b border-b-line shrink-0">
         <div style={{ padding: isMobile ? '8px 16px 0' : '8px 24px 0' }}>
           {/* Compact one-line header: Projects › name · status · code/client/dates · health · progress */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: isMobile ? 'wrap' : 'nowrap', minWidth: 0, marginBottom: 6 }}>
+          <div className="flex items-center gap-2 min-w-0 mb-1.5" style={{ flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
             <Link to="/projects" style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 12, color: C.text2, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
               Projects <ChevronRight size={12} color={C.text3} aria-hidden="true" />
             </Link>
-            <span style={{ width: 4, height: 18, borderRadius: 2, background: project.color || C.primary, flexShrink: 0 }} />
-            <h2 title={project.name} style={{ fontSize: 14, fontWeight: 800, color: C.text, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 1 }}>{project.name}</h2>
+            <span className="w-1 h-[18px] rounded-sm shrink-0" style={{ background: project.color || C.primary }} />
+            <h2 title={project.name} className="text-[14px] font-extrabold text-ink m-0 whitespace-nowrap overflow-hidden text-ellipsis min-w-0 shrink">{project.name}</h2>
             <Badge bg={s.bg} color={s.color}>{s.label}</Badge>
             <span
               title={`${project.code} · ${project.client} · ${fmtDate(project.startDate)} – ${fmtDate(project.endDate)}`}
-              style={{ fontSize: 12, color: C.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 2 }}
+              className="text-[12px] text-ink-3 whitespace-nowrap overflow-hidden text-ellipsis min-w-0" style={{ flexShrink: 2 }}
             >
               {project.code} · {project.client} · {fmtDate(project.startDate)} – {fmtDate(project.endDate)}
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
+            <div className="flex items-center gap-2 ml-auto shrink-0">
               <Badge bg={scheduleBg} color={scheduleColor}>{scheduleLabel}</Badge>
-              <span style={{ fontSize: 12, color: C.text3, whiteSpace: 'nowrap' }}>
+              <span className="text-[12px] text-ink-3 whitespace-nowrap">
                 Progress {overallProgress}% / Target {plannedPercent}%
               </span>
             </div>
@@ -806,46 +795,46 @@ export default function ProjectDetail({ project }: Props) {
         </div>
       </div>
 
-      <div ref={readOnlyContentRef} aria-readonly={activeScreenAccess === 'read'} style={{ flex: 1, overflow: 'hidden', background: activeTab === 'tasks' ? C.white : C.bg }}>
+      <div ref={readOnlyContentRef} aria-readonly={activeScreenAccess === 'read'} className="flex-1 overflow-hidden" style={{ background: activeTab === 'tasks' ? C.white : C.bg }}>
         {visibleGroups.length === 0 ? (
-          <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: 24, color: C.text2, fontSize: 13, textAlign: 'center' }}>
+          <div className="grid place-items-center h-full p-6 text-ink-2 text-[13px] text-center">
             No project screens are enabled for your account. Contact an administrator.
           </div>
-        ) : <React.Suspense fallback={<div style={{ padding: 24, color: C.text2, fontSize: 13 }}>Loading…</div>}>
-        {activeTab === 'tasks'   && <div style={{ height: '100%' }}><TasksTab         projectId={project.id} extraActions={<>
+        ) : <React.Suspense fallback={<div className="p-6 text-ink-2 text-[13px]">Loading…</div>}>
+        {activeTab === 'tasks'   && <div className="h-full"><TasksTab         projectId={project.id} extraActions={<>
           {copyButton('tasks')}
           <Btn small variant="ghost" onClick={() => setReplaceTasksOpen(true)} title="Replace all tasks from another project or a template">Replace tasks</Btn>
         </>} /></div>}
-        {activeTab === 'summary' && <div style={{ height: '100%', overflowY: 'auto' }}><ProjectSummaryTab project={project} /></div>}
-        {activeTab === 'members' && <div style={{ height: '100%', overflowY: 'auto' }}><MembersTab        projectId={project.id} extraActions={copyButton('members')} /></div>}
-        {activeTab === 'ms'      && <div style={{ height: '100%', overflowY: 'auto' }}><MilestonesTab     projectId={project.id} extraActions={copyButton('ms')} /></div>}
-        {activeTab === 'effort'  && <div style={{ height: '100%', overflowY: 'auto' }}><EffortTab         projectId={project.id} extraActions={copyButton('effort')} /></div>}
+        {activeTab === 'summary' && <div className="h-full overflow-y-auto"><ProjectSummaryTab project={project} /></div>}
+        {activeTab === 'members' && <div className="h-full overflow-y-auto"><MembersTab        projectId={project.id} extraActions={copyButton('members')} /></div>}
+        {activeTab === 'ms'      && <div className="h-full overflow-y-auto"><MilestonesTab     projectId={project.id} extraActions={copyButton('ms')} /></div>}
+        {activeTab === 'effort'  && <div className="h-full overflow-y-auto"><EffortTab         projectId={project.id} extraActions={copyButton('effort')} /></div>}
         {activeTab === 'checklists' && (
-          <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div className="h-full flex flex-col overflow-hidden">
             <div style={{ padding: isMobile ? '0 16px' : '0 24px' }}>
               <Tabs tabs={CHECKLIST_TABS} active={activeChecklistTab} onChange={(category) => setActiveChecklistTab(category as ProjectChecklistCategoryId)} />
             </div>
-            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            <div className="flex-1 min-h-0 overflow-hidden">
               <ProjectChecklistTable project={project} category={activeChecklistTab} workSystemOrder={workSystemOrder} />
             </div>
           </div>
         )}
-        {activeTab === 'golive' && <div style={{ height: '100%', overflowY: 'auto' }}><GoLiveChecklistTab key={project.id} project={project} /></div>}
-        {activeTab === 'deliverables' && <div style={{ height: '100%', overflowY: 'auto' }}><DeliverablesTab key={project.id} projectId={project.id} /></div>}
-        {activeTab === 'lessons' && <div style={{ height: '100%', overflow: 'hidden' }}><LessonsLearnedTab key={project.id} project={project} /></div>}
-        {activeTab === 'cr'      && <div style={{ height: '100%', overflowY: 'auto' }}><ChangeRequestTab  projectId={project.id} /></div>}
-        {activeTab === 'issues'  && <div style={{ height: '100%', overflowY: 'auto' }}><IssuesTab         projectId={project.id} /></div>}
-        {activeTab === 'risks'   && <div style={{ height: '100%', overflowY: 'auto' }}><RiskRegisterTab   projectId={project.id} extraActions={copyButton('risks')} /></div>}
-        {activeTab === 'activities' && <div style={{ height: '100%', overflowY: 'auto' }}><ActivitiesTab projectId={project.id} /></div>}
-        {activeTab === 'env'     && <div style={{ height: '100%', overflowY: 'auto' }}><ProjectEnvironmentTab project={project} /></div>}
-        {activeTab === 'settings' && <div style={{ height: '100%', overflowY: 'auto', padding: 24 }}><ProjectModal key={project.id} project={project} inline onClose={() => undefined} /></div>}
+        {activeTab === 'golive' && <div className="h-full overflow-y-auto"><GoLiveChecklistTab key={project.id} project={project} /></div>}
+        {activeTab === 'deliverables' && <div className="h-full overflow-y-auto"><DeliverablesTab key={project.id} projectId={project.id} /></div>}
+        {activeTab === 'lessons' && <div className="h-full overflow-hidden"><LessonsLearnedTab key={project.id} project={project} /></div>}
+        {activeTab === 'cr'      && <div className="h-full overflow-y-auto"><ChangeRequestTab  projectId={project.id} /></div>}
+        {activeTab === 'issues'  && <div className="h-full overflow-y-auto"><IssuesTab         projectId={project.id} /></div>}
+        {activeTab === 'risks'   && <div className="h-full overflow-y-auto"><RiskRegisterTab   projectId={project.id} extraActions={copyButton('risks')} /></div>}
+        {activeTab === 'activities' && <div className="h-full overflow-y-auto"><ActivitiesTab projectId={project.id} /></div>}
+        {activeTab === 'env'     && <div className="h-full overflow-y-auto"><ProjectEnvironmentTab project={project} /></div>}
+        {activeTab === 'settings' && <div className="h-full overflow-y-auto p-6"><ProjectModal key={project.id} project={project} inline onClose={() => undefined} /></div>}
         </React.Suspense>}
       </div>
 
       {replaceTasksOpen && <TaskTemplateModal only="copy" onClose={() => setReplaceTasksOpen(false)} />}
       {copyModalOpen && copyScope && (
         <Modal title={`Copy ${copyTabLabel[copyScope]} From Another Project`} onClose={() => setCopyModalOpen(false)} width={560}>
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-2.5">
             <FormRow label="Source Project" required>
               <Select
                 value={copySourceProjectId}
@@ -859,11 +848,11 @@ export default function ProjectDetail({ project }: Props) {
               <Input value={copyPassword} onChange={setCopyPassword} placeholder="*********" />
             </FormRow>
 
-            <div style={{ padding: '10px 12px', borderRadius: 10, background: C.amberBg, fontSize: 13, color: C.text2 }}>
+            <div className="py-2.5 px-3 rounded-[10px] bg-amber-100 text-[13px] text-ink-2">
               Copy will append data from source project into this tab of current project.
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={() => setCopyModalOpen(false)} disabled={copying}>Cancel</Btn>
               <Btn onClick={handleConfirmCopy} disabled={copying || !copySourceProjectId || !copyPassword.trim()}>
                 {copying ? 'Copying…' : 'Confirm Copy'}

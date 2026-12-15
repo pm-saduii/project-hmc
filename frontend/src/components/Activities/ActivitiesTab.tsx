@@ -172,11 +172,11 @@ export default function ActivitiesTab({ projectId }: Props) {
 
   return (
     <div style={{ padding: isMobile ? 16 : 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 13, color: C.text2 }}>
+      <div className="flex justify-between items-center gap-2.5 mb-3.5 flex-wrap">
+        <div className="text-[13px] text-ink-2">
           Sorted by latest date first. PDF report exports oldest to latest.
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="flex gap-2">
           <Btn variant="ghost" small onClick={exportPDF}><Download size={13} /> Export PDF</Btn>
           {canEdit && (
             <Btn small onClick={() => setModal({})}><Plus size={14} /> Add Activity</Btn>
@@ -186,48 +186,48 @@ export default function ActivitiesTab({ projectId }: Props) {
 
       <Card>
         {isMobile ? (
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-2.5">
             {shown.map((row) => (
               <Card key={row.id} style={{ padding: 12, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: 'rgba(0,0,0,0.06) 0px 1px 3px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <div className="flex justify-between gap-2 flex-wrap">
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{row.title}</div>
-                    <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{fmtDate(row.activityDate)} · {row.activityType}</div>
+                    <div className="text-[13px] font-bold text-ink">{row.title}</div>
+                    <div className="text-[11px] text-ink-2 mt-1">{fmtDate(row.activityDate)} · {row.activityType}</div>
                   </div>
-                  <span style={{ fontSize: 11, padding: '3px 8px', borderRadius: 999, background: C.primaryBg, color: C.primary, fontWeight: 700 }}>{row.channel}</span>
+                  <span className="text-[11px] py-[3px] px-2 rounded-full bg-brand-light text-brand font-bold">{row.channel}</span>
                 </div>
-                <div style={{ marginTop: 8, fontSize: 11, color: C.text2 }}>{row.description || '-'}</div>
+                <div className="mt-2 text-[11px] text-ink-2">{row.description || '-'}</div>
                 {canEdit && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
-                    <button onClick={() => setModal(row)} style={{ background: C.primaryBg, border: 'none', borderRadius: 8, padding: '6px 10px', color: C.primary, cursor: 'pointer' }}><Pencil size={14} /></button>
-                    <button onClick={() => setDeleting(row)} style={{ background: C.redBg, border: 'none', borderRadius: 8, padding: '6px 10px', color: C.red, cursor: 'pointer' }}><Trash2 size={14} /></button>
+                  <div className="flex justify-end gap-2 mt-2.5">
+                    <button onClick={() => setModal(row)} className="bg-brand-light border-0 rounded-lg py-1.5 px-2.5 text-brand cursor-pointer"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleting(row)} className="bg-red-100 border-0 rounded-lg py-1.5 px-2.5 text-red-500 cursor-pointer"><Trash2 size={14} /></button>
                   </div>
                 )}
               </Card>
             ))}
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="w-full" style={{ borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: C.bg }}>
+              <tr className="bg-page">
                 {['Date', 'Type', 'Channel', 'Title', 'Description', ''].map((h) => <th key={h} style={TH}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
               {shown.map((row, index) => (
                 <tr key={row.id} style={{ background: index % 2 === 0 ? C.white : C.bg }}>
-                  <td style={{ ...TD, whiteSpace: 'nowrap', fontSize: 11 }}>{fmtDate(row.activityDate)}</td>
-                  <td style={{ ...TD, fontSize: 11 }}>{row.activityType}</td>
-                  <td style={{ ...TD, fontSize: 11 }}>
-                    <span style={{ fontSize: 11, padding: '3px 8px', borderRadius: 999, background: C.primaryBg, color: C.primary, fontWeight: 700 }}>{row.channel}</span>
+                  <td className="whitespace-nowrap text-[11px]" style={{ ...TD }}>{fmtDate(row.activityDate)}</td>
+                  <td className="text-[11px]" style={{ ...TD }}>{row.activityType}</td>
+                  <td className="text-[11px]" style={{ ...TD }}>
+                    <span className="text-[11px] py-[3px] px-2 rounded-full bg-brand-light text-brand font-bold">{row.channel}</span>
                   </td>
-                  <td style={{ ...TD, fontSize: 11, fontWeight: 600 }}>{row.title}</td>
-                  <td style={{ ...TD, fontSize: 11, color: C.text2 }}>{row.description || '-'}</td>
+                  <td className="text-[11px] font-semibold" style={{ ...TD }}>{row.title}</td>
+                  <td className="text-[11px] text-ink-2" style={{ ...TD }}>{row.description || '-'}</td>
                   <td style={TD}>
                     {canEdit && (
-                      <div style={{ display: 'flex', gap: 5, justifyContent: 'center' }}>
-                        <button onClick={() => setModal(row)} style={{ background: C.primaryBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.primary, cursor: 'pointer' }}><Pencil size={11} /></button>
-                        <button onClick={() => setDeleting(row)} style={{ background: C.redBg, border: 'none', borderRadius: 6, padding: '4px 10px', color: C.red, cursor: 'pointer' }}><Trash2 size={11} /></button>
+                      <div className="flex gap-[5px] justify-center">
+                        <button onClick={() => setModal(row)} className="bg-brand-light border-0 rounded-md py-1 px-2.5 text-brand cursor-pointer"><Pencil size={11} /></button>
+                        <button onClick={() => setDeleting(row)} className="bg-red-100 border-0 rounded-md py-1 px-2.5 text-red-500 cursor-pointer"><Trash2 size={11} /></button>
                       </div>
                     )}
                   </td>
@@ -236,7 +236,7 @@ export default function ActivitiesTab({ projectId }: Props) {
             </tbody>
           </table>
         )}
-        {shown.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: C.text3 }}>No activities.</div>}
+        {shown.length === 0 && <div className="p-10 text-center text-ink-3">No activities.</div>}
       </Card>
 
       {modal !== null && canEdit && (
@@ -278,7 +278,7 @@ function ActivityModal({
 
   return (
     <Modal title={form.id ? 'Edit Activity' : 'Add Activity'} onClose={onClose} width={620}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
         <FormRow label="Date" required>
           <Input autoFocus type="date" value={form.activityDate ?? ''} onChange={(v) => up('activityDate', v)} />
         </FormRow>
@@ -303,7 +303,7 @@ function ActivityModal({
       <FormRow label="Description">
         <Textarea value={form.description ?? ''} onChange={(v) => up('description', v)} rows={3} placeholder="Additional details..." />
       </FormRow>
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn
           onClick={() => {
