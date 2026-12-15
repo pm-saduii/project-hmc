@@ -7,6 +7,7 @@ import { supabase } from '../services/supabase';
 import { Btn, C } from '../components/Common';
 import { useQueryClient } from '@tanstack/react-query';
 import { errorText, qk, useEmailLogs } from '../queries';
+import { cx } from '../utils/cx';
 
 export default function EmailLogsPage() {
   const [sendingAll, setSendingAll] = React.useState(false);
@@ -85,16 +86,8 @@ export default function EmailLogsPage() {
       )
     : logs;
 
-  const statusColor = (s: string) => {
-    if (s === 'sent') return C.green;
-    if (s === 'failed') return C.red;
-    return C.text3;
-  };
-  const statusBg = (s: string) => {
-    if (s === 'sent') return C.greenBg;
-    if (s === 'failed') return '#FEE2E2';
-    return C.bg2;
-  };
+  // Status / type badges: sent = green, failed = red, skipped = grey.
+  const statusClass = (s: string) => (s === 'sent' ? 'bg-emerald-100 text-emerald-500' : s === 'failed' ? 'bg-red-100 text-red-500' : 'bg-page-2 text-ink-3');
 
   const fmtTime = (iso: string | null) => {
     if (!iso) return '-';
@@ -106,38 +99,29 @@ export default function EmailLogsPage() {
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <div style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, width: '100%', display: 'flex', flexDirection: 'column', boxShadow: C.shadow }}>
+    <div className="p-6">
+      <div className="flex w-full flex-col rounded-xl border border-line bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)]">
         {/* Header */}
-        <div style={{ padding: '16px 20px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="flex items-center gap-2">
             <Mail size={16} color={C.primary} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: C.text, fontFamily: 'Poppins, sans-serif' }}>Email Logs</span>
-            <span style={{ fontSize: 13, color: C.text2 }}>({filteredLogs.length} records)</span>
+            <span className="font-sans text-base font-bold text-ink">Email Logs</span>
+            <span className="text-[13px] text-ink-2">({filteredLogs.length} records)</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div className="flex flex-wrap items-center gap-2.5">
             <input
               type="text"
               placeholder="Filter by project..."
               value={filterProject}
               onChange={(e) => setFilterProject(e.target.value)}
-              style={{ padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, color: C.text, outline: 'none', width: 180 }}
+              className="w-[180px] rounded-lg border border-line px-2.5 py-1.5 text-[13px] text-ink outline-none"
             />
             <button
               type="button"
               disabled={!selectedIds.length || deleting}
               onClick={handleDeleteSelected}
-              style={{
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: `1px solid ${selectedIds.length ? C.red : C.border}`,
-                background: selectedIds.length ? C.redBg : C.bg2,
-                color: selectedIds.length ? C.red : C.text2,
-                cursor: selectedIds.length ? 'pointer' : 'not-allowed',
-                fontSize: 13,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-              }}
+              className={cx('whitespace-nowrap rounded-lg border px-3 py-2 text-[13px] font-bold',
+                selectedIds.length ? 'cursor-pointer border-red-500 bg-red-100 text-red-500' : 'cursor-not-allowed border-line bg-page-2 text-ink-2')}
             >
               {deleting ? 'Deleting…' : `Delete ${selectedIds.length ? `(${selectedIds.length})` : ''}`}
             </button>
@@ -146,41 +130,39 @@ export default function EmailLogsPage() {
         </div>
 
         {/* Body */}
-        <div style={{ overflow: 'auto', flex: 1 }}>
+        <div className="flex-1 overflow-auto">
           {loading && (
-            <div style={{ padding: 40, textAlign: 'center', color: C.text2, fontSize: 13 }}>Loading…</div>
+            <div className="p-10 text-center text-[13px] text-ink-2">Loading…</div>
           )}
           {!loading && error && (
-            <div style={{ padding: 40, textAlign: 'center', color: C.red, fontSize: 13 }}>{error}</div>
+            <div className="p-10 text-center text-[13px] text-red-500">{error}</div>
           )}
           {!loading && !error && filteredLogs.length === 0 && (
-            <div style={{ padding: 40, textAlign: 'center', color: C.text2, fontSize: 13 }}>No logs found.</div>
+            <div className="p-10 text-center text-[13px] text-ink-2">No logs found.</div>
           )}
           {!loading && !error && filteredLogs.length > 0 && (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table className="w-full border-collapse text-[13px]">
               <thead>
-                <tr style={{ background: C.bg, position: 'sticky', top: 0, zIndex: 1 }}>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 700, color: C.text2, borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' }}>
-                <input
-                  type="checkbox"
-                  checked={filteredLogs.length > 0 && selectedIds.length === filteredLogs.length}
-                  onChange={(e) => {
-                    if (e.currentTarget.checked) setSelectedIds(filteredLogs.map((log) => log.id));
-                    else setSelectedIds([]);
-                  }}
-                />
-              </th>
-              {['Project ID', 'Project Name', 'Type', 'Scheduled', 'Sent At', 'Recipient', 'Tasks', 'Status', 'Error'].map((h) => (
-                    <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 700, color: C.text2, borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' }}>{h}</th>
+                <tr className="sticky top-0 z-[1] bg-page">
+                  <th className="whitespace-nowrap border-b border-line px-3 py-2.5 text-left font-bold text-ink-2">
+                    <input
+                      type="checkbox"
+                      checked={filteredLogs.length > 0 && selectedIds.length === filteredLogs.length}
+                      onChange={(e) => {
+                        if (e.currentTarget.checked) setSelectedIds(filteredLogs.map((log) => log.id));
+                        else setSelectedIds([]);
+                      }}
+                    />
+                  </th>
+                  {['Project ID', 'Project Name', 'Type', 'Scheduled', 'Sent At', 'Recipient', 'Tasks', 'Status', 'Error'].map((h) => (
+                    <th key={h} className="whitespace-nowrap border-b border-line px-3 py-2.5 text-left font-bold text-ink-2">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredLogs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: `1px solid ${C.border}` }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLTableRowElement).style.background = '#F8FAFF'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLTableRowElement).style.background = 'transparent'; }}>
-                    <td style={{ padding: '10px 12px' }}>
+                  <tr key={log.id} className="border-b border-line hover:bg-[#F8FAFF]">
+                    <td className="px-3 py-2.5">
                       <input
                         type="checkbox"
                         checked={selectedIds.includes(log.id)}
@@ -193,23 +175,23 @@ export default function EmailLogsPage() {
                         }}
                       />
                     </td>
-                    <td style={{ padding: '9px 12px', color: C.primary, fontWeight: 700, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>{log.project_code || '-'}</td>
-                    <td style={{ padding: '9px 12px', color: C.text, maxWidth: 200 }}>{log.project_name || '-'}</td>
-                    <td style={{ padding: '9px 12px' }}>
-                      <span style={{ background: log.type === 'manual' ? C.primaryBg : C.bg2, color: log.type === 'manual' ? C.primary : C.text2, borderRadius: 6, padding: '2px 7px', fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap' }}>
+                    <td className="px-3 py-[9px] whitespace-nowrap font-sans font-bold text-brand">{log.project_code || '-'}</td>
+                    <td className="px-3 py-[9px] max-w-[200px] text-ink">{log.project_name || '-'}</td>
+                    <td className="px-3 py-[9px]">
+                      <span className={cx('whitespace-nowrap rounded-md px-[7px] py-0.5 text-[11px] font-semibold', log.type === 'manual' ? 'bg-brand-light text-brand' : 'bg-page-2 text-ink-2')}>
                         {log.type === 'manual' ? 'Manual' : 'Auto'}
                       </span>
                     </td>
-                    <td style={{ padding: '9px 12px', color: C.text2, whiteSpace: 'nowrap' }}>{log.scheduled_time || '-'}</td>
-                    <td style={{ padding: '9px 12px', color: C.text2, whiteSpace: 'nowrap' }}>{fmtTime(log.sent_at)}</td>
-                    <td style={{ padding: '9px 12px', color: C.text, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{log.recipient || '-'}</td>
-                    <td style={{ padding: '9px 12px', color: C.text, textAlign: 'center' }}>{log.tasks_count}</td>
-                    <td style={{ padding: '9px 12px' }}>
-                      <span style={{ background: statusBg(log.status), color: statusColor(log.status), borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 11, whiteSpace: 'nowrap' }}>
+                    <td className="px-3 py-[9px] whitespace-nowrap text-ink-2">{log.scheduled_time || '-'}</td>
+                    <td className="px-3 py-[9px] whitespace-nowrap text-ink-2">{fmtTime(log.sent_at)}</td>
+                    <td className="px-3 py-[9px] max-w-[180px] truncate text-ink">{log.recipient || '-'}</td>
+                    <td className="px-3 py-[9px] text-center text-ink">{log.tasks_count}</td>
+                    <td className="px-3 py-[9px]">
+                      <span className={cx('whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold', statusClass(log.status))}>
                         {log.status.charAt(0).toUpperCase() + log.status.slice(1)}
                       </span>
                     </td>
-                    <td style={{ padding: '9px 12px', color: C.red, fontSize: 11, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={log.error_message || ''}>{log.error_message || '-'}</td>
+                    <td className="px-3 py-[9px] max-w-[200px] truncate text-[11px] text-red-500" title={log.error_message || ''}>{log.error_message || '-'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -6,8 +6,12 @@ export default {
       fontFamily: { sans: ['Poppins', 'sans-serif'] },
       // KMS Theme (same as project-kms)
       colors: {
-        brand: { DEFAULT: '#0C4C7D', deep: '#093A60', light: '#E8F1F8', accent: '#F5B83D' },
-        page: '#F5F7FA',
+        brand: { DEFAULT: '#0C4C7D', hover: '#0A3F68', deep: '#093A60', light: '#E8F1F8', accent: '#F5B83D' },
+        page: { DEFAULT: '#F5F7FA', 2: '#EEF1F6' },
+        // Same values as C in components/Common (text / text2 / text3, border / border2), as class names:
+        // text-ink, text-ink-2, text-ink-3, border-line, border-line-strong, bg-page, bg-page-2.
+        ink: { DEFAULT: '#0F172A', 2: '#475569', 3: '#94A3B8' },
+        line: { DEFAULT: '#E2E8F0', strong: '#CBD5E1' },
       },
       // Hover / colour changes everywhere: a soft ease-out (quick start, gentle settle)
       transitionTimingFunction: { DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)' },

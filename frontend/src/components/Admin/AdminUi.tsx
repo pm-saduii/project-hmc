@@ -1,22 +1,37 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { C } from '../Common';
+import { cx } from '../../utils/cx';
 
 export const F = 'Poppins, sans-serif';
 
 /** Page title block used by every admin page. */
 export function AdminHeader({ eyebrow, title, description, actions }: { eyebrow?: React.ReactNode; title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-      <div style={{ minWidth: 0 }}>
-        {eyebrow && <div style={{ fontSize: 11, color: C.text2, marginBottom: 2 }}>{eyebrow}</div>}
-        <h1 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 800, color: C.text }}>{title}</h1>
-        {description && <p style={{ margin: 0, fontSize: 13, color: C.text2, maxWidth: 720 }}>{description}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        {eyebrow && <div className="mb-0.5 text-[11px] text-ink-2">{eyebrow}</div>}
+        <h1 className="m-0 mb-1 text-xl font-extrabold text-ink">{title}</h1>
+        {description && <p className="m-0 max-w-[720px] text-[13px] text-ink-2">{description}</p>}
       </div>
-      {actions && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
+
+/**
+ * The same looks as Tailwind classes, for new and converted pages (KMS Theme, step 8).
+ * Prefer these: `className={tw.td}`; a one-off size can still go in `style`. The style objects below stay
+ * for pages not converted yet.
+ */
+export const tw = {
+  panel: 'min-w-0 rounded-xl border border-line bg-white',
+  th: 'whitespace-nowrap border-b border-line bg-slate-50 px-3.5 py-2.5 text-left text-[11px] font-bold text-ink-2',
+  td: 'border-b border-line px-3.5 py-2.5 align-middle text-[13px] text-ink',
+  fieldLabel: 'flex flex-col gap-1.5 text-[13px] font-semibold text-ink',
+  input: 'box-border h-[38px] w-full rounded-lg border-[1.5px] border-line bg-white px-3 font-sans text-[13px] font-normal text-ink outline-none',
+  hint: 'text-[11px] font-normal text-ink-3',
+} as const;
 
 export const panel: React.CSSProperties = { background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, minWidth: 0 };
 export const th: React.CSSProperties = { textAlign: 'left', padding: '10px 14px', fontSize: 11, fontWeight: 700, color: C.text2, borderBottom: `1px solid ${C.border}`, background: '#F8FAFC', whiteSpace: 'nowrap' };
@@ -27,22 +42,22 @@ export const hint: React.CSSProperties = { fontSize: 11, color: C.text3, fontWei
 
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px', border: `1px solid ${C.border}`, borderRadius: 8, background: C.bg }}>
+    <label className="flex h-[34px] flex-[1_1_240px] items-center gap-2 rounded-lg border border-line bg-page px-2.5">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.text3} strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        style={{ border: 0, background: 'transparent', outline: 'none', fontFamily: F, fontSize: 13, width: '100%', color: C.text }} />
+        className="w-full border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
     </label>
   );
 }
 
 export function Pill({ children, bg, fg }: { children: React.ReactNode; bg: string; fg: string }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: bg, color: fg, whiteSpace: 'nowrap' }}>{children}</span>;
+  return <span className="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: bg, color: fg }}>{children}</span>;
 }
 
 export function StatusDot({ active, labels = ['Active', 'Inactive'] }: { active: boolean; labels?: [string, string] }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: active ? '#047857' : C.text2 }}>
-      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: active ? C.green : C.text3 }} />
+    <span className={cx('inline-flex items-center gap-1.5 text-[13px]', active ? 'text-emerald-700' : 'text-ink-2')}>
+      <span aria-hidden="true" className={cx('size-2 rounded-full', active ? 'bg-emerald-500' : 'bg-ink-3')} />
       {active ? labels[0] : labels[1]}
     </span>
   );
@@ -51,9 +66,9 @@ export function StatusDot({ active, labels = ['Active', 'Inactive'] }: { active:
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      style={{ display: 'inline-flex', width: 36, height: 20, borderRadius: 999, padding: 2, border: 0, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
-        background: checked ? C.primary : C.border2, justifyContent: checked ? 'flex-end' : 'flex-start', boxSizing: 'border-box' }}>
-      <span style={{ width: 16, height: 16, borderRadius: '50%', background: C.white }} />
+      className={cx('box-border inline-flex h-5 w-9 rounded-full border-0 p-0.5 transition-colors', checked ? 'justify-end bg-brand' : 'justify-start bg-line-strong',
+        disabled ? 'cursor-default opacity-50' : 'cursor-pointer')}>
+      <span className="size-4 rounded-full bg-white" />
     </button>
   );
 }
@@ -66,25 +81,25 @@ export function FormModal({ title, subtitle, onClose, children, footer, busy, wi
   title: string; subtitle?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; busy?: boolean; width?: number;
 }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 250, fontFamily: F, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(4px)' }} />
+    <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 font-sans">
+      <div aria-hidden="true" className="absolute inset-0 bg-slate-900/45 backdrop-blur-[4px]" />
       <div role="dialog" aria-modal="true" aria-label={title}
-        style={{ position: 'relative', width, maxWidth: '100%', maxHeight: '92vh', background: C.white, borderRadius: 16, boxShadow: '0 20px 50px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ padding: '18px 22px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'flex-start', gap: 12, flexShrink: 0 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>{title}</h2>
-            {subtitle && <div style={{ fontSize: 13, color: C.text2 }}>{subtitle}</div>}
+        className="relative flex max-h-[92vh] max-w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.25)]" style={{ width }}>
+        <div className="flex shrink-0 items-start gap-3 border-b border-line px-[22px] py-[18px]">
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-base font-bold text-ink">{title}</h2>
+            {subtitle && <div className="text-[13px] text-ink-2">{subtitle}</div>}
           </div>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close"
-            style={{ width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: C.text2, cursor: busy ? 'default' : 'pointer' }}>
+            className={cx('grid size-8 place-items-center rounded-lg border border-line bg-white text-ink-2', busy ? 'cursor-default' : 'cursor-pointer')}>
             <X size={16} />
           </button>
         </div>
         {/* Scroll area; the inner column is not height-limited, so tall content scrolls instead of being squashed. */}
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          <div style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="flex flex-col gap-4 px-[22px] py-5">{children}</div>
         </div>
-        <div style={{ padding: '14px 22px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 10, alignItems: 'center', flexShrink: 0, flexWrap: 'wrap' }}>{footer}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 border-t border-line px-[22px] py-3.5">{footer}</div>
       </div>
     </div>
   );
