@@ -1,10 +1,11 @@
+import { cx } from '../../utils/cx';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format, isValid, parseISO } from 'date-fns';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Btn, C, Modal } from '../../components/Common';
-import { F, FormModal, Pill, StatusDot, fieldLabel, hint, input } from '../../components/Admin/AdminUi';
+import { FormModal, Pill, StatusDot, tw } from '../../components/Admin/AdminUi';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStore } from '../../store';
 import {
@@ -95,8 +96,8 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   if (!user || !draft) {
     return (
       <FormModal title={loading ? 'Loading…' : 'User not found'} onClose={onClose} width={440}
-        footer={<><span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={onClose}>Close</Btn></>}>
-        <div style={{ fontSize: 13, color: C.text2 }}>{loading ? 'Loading the user…' : 'This user does not exist or was deleted.'}</div>
+        footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={onClose}>Close</Btn></>}>
+        <div className="text-[13px] text-ink-2">{loading ? 'Loading the user…' : 'This user does not exist or was deleted.'}</div>
       </FormModal>
     );
   }
@@ -151,9 +152,9 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   };
 
   const block = (title: string, children: React.ReactNode, extra?: React.ReactNode) => (
-    <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.text }}>{title}</h3>
+    <section className="border border-line rounded-xl py-4 px-[18px] flex flex-col gap-3 min-w-0">
+      <div className="flex justify-between items-start gap-2.5 flex-wrap">
+        <h3 className="m-0 text-[16px] font-bold text-ink">{title}</h3>
         {extra}
       </div>
       {children}
@@ -167,82 +168,82 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
         footer={<>
           {heldRoles(user).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}
           <StatusDot active={user.isActive} />
-          {dirty && <span style={{ fontSize: 13, color: '#B45309', fontWeight: 600 }}>Unsaved changes</span>}
-          <span style={{ marginLeft: 'auto' }} />
+          {dirty && <span className="text-[13px] text-[#B45309] font-semibold">Unsaved changes</span>}
+          <span className="ml-auto" />
           <Btn variant="ghost" onClick={onClose} disabled={saving}>Close</Btn>
           {!leadView && <Btn onClick={() => void save()} disabled={saving || !dirty}>{saving ? 'Saving…' : 'Save changes'}</Btn>}
         </>}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 16, alignItems: 'start' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+        <div className="grid grid-cols-[repeat(auto-fit,_minmax(380px,_1fr))] gap-4 items-start">
+          <div className="flex flex-col gap-4 min-w-0">
             {block('Profile', <>
-              <label style={fieldLabel}>Full name<input value={draft.fullName} readOnly={leadView} onChange={(e) => set('fullName', e.target.value)} style={input} /></label>
-              <label style={fieldLabel}>Email<input type="email" value={draft.email} readOnly={leadView} onChange={(e) => set('email', e.target.value)} style={input} />
-                {!leadView && <span style={hint}>Changing the email changes how they sign in.</span>}
+              <label className={tw.fieldLabel}>Full name<input value={draft.fullName} readOnly={leadView} onChange={(e) => set('fullName', e.target.value)} className={tw.input} /></label>
+              <label className={tw.fieldLabel}>Email<input type="email" value={draft.email} readOnly={leadView} onChange={(e) => set('email', e.target.value)} className={tw.input} />
+                {!leadView && <span className={tw.hint}>Changing the email changes how they sign in.</span>}
               </label>
-            </>, leadView ? undefined : <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} style={{ marginRight: 6 }} />Set password</Btn>)}
+            </>, leadView ? undefined : <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} className="mr-1.5" />Set password</Btn>)}
 
             {leadView ? block('Roles', (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <div className="flex gap-1.5 flex-wrap">
                 {heldRoles(user).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}
-                <span style={{ ...hint, width: '100%' }}>Only a Super Admin gives the Team Lead, Sponsor or Super Admin role.</span>
+                <span className={cx(tw.hint, '!w-full')}>Only a Super Admin gives the Team Lead, Sponsor or Super Admin role.</span>
               </div>
             )) : block('Roles', <>
               {!draft.leadTeamId && (
-                <label style={fieldLabel}>Team (belongs to)
-                  <select value={draft.teamId} onChange={(e) => set('teamId', e.target.value)} style={input}>
+                <label className={tw.fieldLabel}>Team (belongs to)
+                  <select value={draft.teamId} onChange={(e) => set('teamId', e.target.value)} className={tw.input}>
                     <option value="">No team</option>
                     {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
-                  <span style={hint}>Their Team Lead sees and manages them. They still see only the projects they are assigned to.</span>
+                  <span className={tw.hint}>Their Team Lead sees and manages them. They still see only the projects they are assigned to.</span>
                 </label>
               )}
-              <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>A person can hold several roles and switches between them from their user menu. They start as the lowest one after signing in.</div>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: isSelf ? 'default' : 'pointer' }}>
-                <input type="checkbox" checked={draft.isSuperAdmin} disabled={isSelf} onChange={(e) => set('isSuperAdmin', e.target.checked)} style={{ marginTop: 3, accentColor: C.primary }} />
-                <span><strong>{ROLE_INFO.admin.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.admin.description}</span>{isSelf && <span style={{ fontSize: 11, color: C.text3 }}> · you cannot change your own</span>}</span>
+              <div className="text-[11px] text-ink-2 -mt-1.5">A person can hold several roles and switches between them from their user menu. They start as the lowest one after signing in.</div>
+              <label className="flex gap-2.5 items-start text-[13px]" style={{ cursor: isSelf ? 'default' : 'pointer' }}>
+                <input type="checkbox" checked={draft.isSuperAdmin} disabled={isSelf} onChange={(e) => set('isSuperAdmin', e.target.checked)} className="mt-[3px] accent-brand" />
+                <span><strong>{ROLE_INFO.admin.label}</strong><br /><span className="text-[11px] text-ink-2">{ROLE_INFO.admin.description}</span>{isSelf && <span className="text-[11px] text-ink-3"> · you cannot change your own</span>}</span>
               </label>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13 }}>
-                <ShieldCheck size={16} style={{ marginTop: 2, color: ROLE_INFO.team_lead.fg }} />
-                <span style={{ flex: 1 }}><strong>{ROLE_INFO.team_lead.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.team_lead.description}. One team per person.</span>
-                  <select value={draft.leadTeamId} onChange={(e) => set('leadTeamId', e.target.value)} style={{ ...input, marginTop: 6 }}>
+              <label className="flex gap-2.5 items-start text-[13px]">
+                <ShieldCheck size={16} className="mt-0.5" style={{ color: ROLE_INFO.team_lead.fg }} />
+                <span className="flex-1"><strong>{ROLE_INFO.team_lead.label}</strong><br /><span className="text-[11px] text-ink-2">{ROLE_INFO.team_lead.description}. One team per person.</span>
+                  <select value={draft.leadTeamId} onChange={(e) => set('leadTeamId', e.target.value)} className={cx(tw.input, '!mt-1.5')}>
                     <option value="">Not a Team Lead</option>
                     {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 </span>
               </label>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: 'pointer' }}>
-                <input type="checkbox" checked={draft.isSponsor} onChange={(e) => set('isSponsor', e.target.checked)} style={{ marginTop: 3, accentColor: C.primary }} />
-                <span><strong>{ROLE_INFO.sponsor.label}</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO.sponsor.description}</span></span>
+              <label className="flex gap-2.5 items-start text-[13px] cursor-pointer">
+                <input type="checkbox" checked={draft.isSponsor} onChange={(e) => set('isSponsor', e.target.checked)} className="mt-[3px] accent-brand" />
+                <span><strong>{ROLE_INFO.sponsor.label}</strong><br /><span className="text-[11px] text-ink-2">{ROLE_INFO.sponsor.description}</span></span>
               </label>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: C.text2 }}>
-                <input type="checkbox" checked readOnly disabled style={{ marginTop: 3 }} />
-                <span><strong style={{ color: C.text }}>{ROLE_INFO.member.label}</strong><br /><span style={{ fontSize: 11 }}>{ROLE_INFO.member.description} (always)</span></span>
+              <div className="flex gap-2.5 items-start text-[13px] text-ink-2">
+                <input type="checkbox" checked readOnly disabled className="mt-[3px]" />
+                <span><strong className="text-ink">{ROLE_INFO.member.label}</strong><br /><span className="text-[11px]">{ROLE_INFO.member.description} (always)</span></span>
               </div>
             </>)}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <div className="flex flex-col gap-4 min-w-0">
             {block('Projects', <>
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>MEMBER OF {memberProjects.length} PROJECT{memberProjects.length === 1 ? '' : 'S'}</div>
-              {memberProjects.length === 0 && <div style={{ fontSize: 13, color: C.text3 }}>Not in any project member list.</div>}
+              <div className="text-[11px] font-bold text-ink-2">MEMBER OF {memberProjects.length} PROJECT{memberProjects.length === 1 ? '' : 'S'}</div>
+              {memberProjects.length === 0 && <div className="text-[13px] text-ink-3">Not in any project member list.</div>}
               {memberProjects.map((p) => p && (
                 <Link key={p.id} to={projectPath(p.id, 'members')} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, padding: '5px 0', textDecoration: 'none', color: C.text, borderBottom: `1px solid ${C.bg2}` }}>
-                  <span>{p.code}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''} <span style={{ fontSize: 11, color: C.text2 }}>{p.name}</span></span>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: C.primary, whiteSpace: 'nowrap' }}>{projectRoles[p.id] ? PROJECT_ROLE_LABEL[projectRoles[p.id]!] : '—'}</span>
+                  <span>{p.code}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''} <span className="text-[11px] text-ink-2">{p.name}</span></span>
+                  <span className="text-[11px] font-semibold text-brand whitespace-nowrap">{projectRoles[p.id] ? PROJECT_ROLE_LABEL[projectRoles[p.id]!] : '—'}</span>
                 </Link>
               ))}
-              <div style={hint}>The Team Lead or the PM assigns people and their role in each project's Members page.</div>
+              <div className={tw.hint}>The Team Lead or the PM assigns people and their role in each project's Members page.</div>
             </>)}
 
-            {block('History', history.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No changes recorded yet.</div> : (
-              <div style={{ display: 'flex', flexDirection: 'column', maxHeight: 220, overflowY: 'auto' }}>
+            {block('History', history.length === 0 ? <div className="text-[13px] text-ink-3">No changes recorded yet.</div> : (
+              <div className="flex flex-col max-h-[220px] overflow-y-auto">
                 {history.map((h, i) => {
                   const proj = h.project_id ? projects.find((p) => p.id === h.project_id) : null;
                   return (
-                    <div key={i} style={{ display: 'flex', gap: 10, fontSize: 12, padding: '6px 0', borderBottom: `1px solid ${C.bg2}` }}>
-                      <span style={{ color: C.text3, whiteSpace: 'nowrap' }}>{when(h.at)}</span>
-                      <span style={{ flex: 1 }}>{describeAudit(h.action, h.detail)}{proj ? ` · ${proj.code}` : ''}</span>
-                      <span style={{ color: C.text2, whiteSpace: 'nowrap' }}>{h.actor_name}</span>
+                    <div key={i} className="flex gap-2.5 text-[12px] py-1.5 px-0 border-b border-b-page-2">
+                      <span className="text-ink-3 whitespace-nowrap">{when(h.at)}</span>
+                      <span className="flex-1">{describeAudit(h.action, h.detail)}{proj ? ` · ${proj.code}` : ''}</span>
+                      <span className="text-ink-2 whitespace-nowrap">{h.actor_name}</span>
                     </div>
                   );
                 })}
@@ -250,10 +251,10 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
             ))}
 
             {!user.isSuperAdmin && !isSelf && (!leadView || (!user.leadTeamId && !user.isSponsor && user.teamId === myProfile?.leadTeamId)) && (
-              <section style={{ border: '1px solid #FECACA', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ flex: '1 1 220px' }}>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#B91C1C' }}>{user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>
-                  <div style={{ fontSize: 13, color: C.text2 }}>
+              <section className="border border-[#FECACA] rounded-xl py-3.5 px-[18px] flex items-center gap-3 flex-wrap">
+                <div className="flex-[1_1_220px]">
+                  <h3 className="m-0 text-[16px] font-bold text-[#B91C1C]">{user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>
+                  <div className="text-[13px] text-ink-2">
                     {user.isActive ? 'They can no longer sign in. Their history stays. An inactive account can then be deleted.' : 'This account cannot sign in. Activate it again, or delete it for good.'}
                   </div>
                 </div>
@@ -272,12 +273,12 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       {passwordOpen && <PasswordModal user={user} onClose={() => setPasswordOpen(false)} />}
       {confirm && (
         <Modal title={confirm === 'delete' ? 'Delete user' : confirm === 'activate' ? 'Activate user' : 'Deactivate user'} onClose={() => !saving && setConfirm(null)} width={440} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
             {confirm === 'delete' ? `${user.email} and their sign-in account will be deleted permanently.`
               : confirm === 'activate' ? `${user.email} will be able to sign in again.`
                 : `${user.email} will no longer be able to sign in.`}
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setConfirm(null)} disabled={saving}>Cancel</Btn>
             <Btn variant={confirm === 'activate' ? 'primary' : 'danger'} onClick={() => void runConfirm()} disabled={saving}>
               {saving ? 'Working…' : confirm === 'delete' ? 'Delete user' : confirm === 'activate' ? 'Activate' : 'Deactivate'}
@@ -305,10 +306,10 @@ function PasswordModal({ user, onClose }: { user: AdminUser; onClose: () => void
   };
   return (
     <FormModal title="Set password" subtitle={user.email} onClose={onClose} busy={busy} width={460}
-      footer={<><span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn><Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Set password'}</Btn></>}>
-      <label style={fieldLabel}>New password
-        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} style={input} autoFocus />
-        <span style={hint}>At least 6 characters. Tell the user over a private channel; they can change it after signing in.</span>
+      footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn><Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Set password'}</Btn></>}>
+      <label className={tw.fieldLabel}>New password
+        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={tw.input} autoFocus />
+        <span className={tw.hint}>At least 6 characters. Tell the user over a private channel; they can change it after signing in.</span>
       </label>
     </FormModal>
   );

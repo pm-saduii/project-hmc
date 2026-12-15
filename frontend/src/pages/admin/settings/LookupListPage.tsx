@@ -1,8 +1,9 @@
+import { cx } from '../../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
-import { AdminHeader, F, SearchBox, FormModal, Switch, fieldLabel, hint, input, panel, td, th } from '../../../components/Admin/AdminUi';
+import { AdminHeader, F, SearchBox, FormModal, Switch, tw } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
 import { supabase } from '../../../services/supabase';
 import type { MasterCode } from '../../../types';
@@ -123,27 +124,27 @@ export default function LookupListPage({ section }: { section: LookupSection & {
   return (
     <>
       <AdminHeader eyebrow={`Settings › ${section.group}`} title={section.label} description={section.description}
-        actions={<Btn onClick={() => setEditing({ active: true, textColor: '#0F172A', bgColor: '#E8F1F8' })}><Plus size={14} style={{ marginRight: 6 }} />Add {section.noun}</Btn>} />
+        actions={<Btn onClick={() => setEditing({ active: true, textColor: '#0F172A', bgColor: '#E8F1F8' })}><Plus size={14} className="mr-1.5" />Add {section.noun}</Btn>} />
 
-      <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, alignItems: 'center', flexWrap: 'wrap' }}>
+      <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
+        <div className="flex gap-2.5 py-3 px-3.5 border-b border-b-line items-center flex-wrap">
           <SearchBox value={search} onChange={setSearch} placeholder="Search" />
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2 }}>
-            <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} style={{ accentColor: C.primary }} />Show inactive
+          <label className="flex items-center gap-2 text-[13px] text-ink-2">
+            <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} className="accent-brand" />Show inactive
           </label>
         </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...th, width: 36 }}><span style={{ position: 'absolute', left: -9999 }}>Reorder</span></th>
-                <th style={th}>Label</th><th style={th}>Stored value</th><th style={th}>Used by</th><th style={th}>Active</th>
-                <th style={{ ...th, width: 140 }}><span style={{ position: 'absolute', left: -9999 }}>Actions</span></th>
+                <th className={cx(tw.th, '!w-9')}><span className="absolute -left-[9999px]">Reorder</span></th>
+                <th className={tw.th}>Label</th><th className={tw.th}>Stored value</th><th className={tw.th}>Used by</th><th className={tw.th}>Active</th>
+                <th className={cx(tw.th, '!w-[140px]')}><span className="absolute -left-[9999px]">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
-                <tr><td colSpan={6} style={{ ...td, color: C.text2 }}>{items.length ? 'Nothing matches.' : `No ${section.noun} yet.`}</td></tr>
+                <tr><td colSpan={6} className={cx(tw.td, '!text-ink-2')}>{items.length ? 'Nothing matches.' : `No ${section.noun} yet.`}</td></tr>
               ) : rows.map((code) => {
                 const used = usage?.[code.codeValue] || 0;
                 return (
@@ -154,12 +155,12 @@ export default function LookupListPage({ section }: { section: LookupSection & {
                     onDragEnd={() => { setDragId(''); setOverId(''); }}
                     onDrop={() => void drop(code.id)}
                     style={{ background: overId === code.id && dragId !== code.id ? C.primaryBg : dragId === code.id ? C.bg : undefined, opacity: code.active ? 1 : 0.6 }}>
-                    <td style={{ ...td, color: C.text3, cursor: canReorder ? 'grab' : 'default', paddingRight: 0 }} title={canReorder ? 'Drag to reorder' : 'Clear the search to reorder'}><GripVertical size={14} /></td>
-                    <td style={td}><span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: code.bgColor || C.bg2, color: code.textColor || C.text }}>{code.label}</span></td>
-                    <td style={{ ...td, color: C.text2 }}>{code.codeValue}</td>
-                    <td style={{ ...td, color: C.text2 }}>{usedLabel(code)}</td>
-                    <td style={td}><Switch checked={code.active} onChange={(v) => void toggleActive(code, v)} label={`${code.label} active`} /></td>
-                    <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td className={cx(tw.td, '!text-ink-3 !pr-0')} style={{ cursor: canReorder ? 'grab' : 'default' }} title={canReorder ? 'Drag to reorder' : 'Clear the search to reorder'}><GripVertical size={14} /></td>
+                    <td className={tw.td}><span className="text-[11px] font-bold py-[3px] px-2.5 rounded-full" style={{ background: code.bgColor || C.bg2, color: code.textColor || C.text }}>{code.label}</span></td>
+                    <td className={cx(tw.td, '!text-ink-2')}>{code.codeValue}</td>
+                    <td className={cx(tw.td, '!text-ink-2')}>{usedLabel(code)}</td>
+                    <td className={tw.td}><Switch checked={code.active} onChange={(v) => void toggleActive(code, v)} label={`${code.label} active`} /></td>
+                    <td className={cx(tw.td, '!text-right !whitespace-nowrap')}>
                       <button type="button" onClick={() => setEditing({ ...code })} style={linkBtn(C.primary)}>Edit</button>
                       <button type="button" disabled={used > 0} title={used > 0 ? 'In use — make it inactive instead' : undefined} onClick={() => setDeleting(code)}
                         style={{ ...linkBtn('#B91C1C'), opacity: used > 0 ? 0.35 : 1, cursor: used > 0 ? 'not-allowed' : 'pointer' }}>Delete</button>
@@ -171,7 +172,7 @@ export default function LookupListPage({ section }: { section: LookupSection & {
           </table>
         </div>
       </section>
-      <div style={hint}>Drag rows to change the order. A value in use cannot be deleted — make it inactive instead, so existing records keep it.</div>
+      <div className={tw.hint}>Drag rows to change the order. A value in use cannot be deleted — make it inactive instead, so existing records keep it.</div>
 
       {editing && (
         <FormModal title={editing.id ? `Edit ${section.noun}` : `Add ${section.noun}`} subtitle={section.label} onClose={() => setEditing(null)} busy={busy}
@@ -179,33 +180,33 @@ export default function LookupListPage({ section }: { section: LookupSection & {
             {editing.id && original && <button type="button" disabled={editingUsed > 0} onClick={() => setDeleting(original)}
               title={editingUsed > 0 ? 'In use — make it inactive instead' : undefined}
               style={{ ...linkBtn('#B91C1C'), opacity: editingUsed > 0 ? 0.35 : 1 }}>Delete</button>}
-            <span style={{ marginLeft: 'auto' }} />
+            <span className="ml-auto" />
             <Btn variant="ghost" onClick={() => setEditing(null)} disabled={busy}>Cancel</Btn>
             <Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
           </>}>
-          <label style={fieldLabel}>Label
-            <input value={editing.label || ''} onChange={(e) => setEditing({ ...editing, label: e.target.value })} style={input} autoFocus />
-            <span style={hint}>What people see in lists and forms.</span>
+          <label className={tw.fieldLabel}>Label
+            <input value={editing.label || ''} onChange={(e) => setEditing({ ...editing, label: e.target.value })} className={tw.input} autoFocus />
+            <span className={tw.hint}>What people see in lists and forms.</span>
           </label>
-          <label style={fieldLabel}>Stored value
+          <label className={tw.fieldLabel}>Stored value
             <input value={editing.codeValue || ''} placeholder={editing.label || ''} disabled={editingUsed > 0}
-              onChange={(e) => setEditing({ ...editing, codeValue: e.target.value })} style={{ ...input, background: editingUsed > 0 ? C.bg : C.white }} />
-            <span style={hint}>{editingUsed > 0 ? `Used by ${editingUsed} record(s), so it cannot change. Edit the label instead.` : 'Saved on each record. Leave empty to use the label.'}</span>
+              onChange={(e) => setEditing({ ...editing, codeValue: e.target.value })} className={cx(tw.input)} style={{ background: editingUsed > 0 ? C.bg : C.white }} />
+            <span className={tw.hint}>{editingUsed > 0 ? `Used by ${editingUsed} record(s), so it cannot change. Edit the label instead.` : 'Saved on each record. Leave empty to use the label.'}</span>
           </label>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>Badge colours</span>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2 }}>Text
-                <input type="color" value={editing.textColor || '#0F172A'} onChange={(e) => setEditing({ ...editing, textColor: e.target.value })} style={{ width: 36, height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: 2 }} />
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-semibold text-ink">Badge colours</span>
+            <div className="flex gap-4 items-center flex-wrap">
+              <label className="flex items-center gap-2 text-[13px] text-ink-2">Text
+                <input type="color" value={editing.textColor || '#0F172A'} onChange={(e) => setEditing({ ...editing, textColor: e.target.value })} className="w-9 h-[30px] border border-line rounded-md p-0.5" />
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2 }}>Background
-                <input type="color" value={editing.bgColor || '#E8F1F8'} onChange={(e) => setEditing({ ...editing, bgColor: e.target.value })} style={{ width: 36, height: 30, border: `1px solid ${C.border}`, borderRadius: 6, padding: 2 }} />
+              <label className="flex items-center gap-2 text-[13px] text-ink-2">Background
+                <input type="color" value={editing.bgColor || '#E8F1F8'} onChange={(e) => setEditing({ ...editing, bgColor: e.target.value })} className="w-9 h-[30px] border border-line rounded-md p-0.5" />
               </label>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: editing.bgColor || '#E8F1F8', color: editing.textColor || '#0F172A' }}>{editing.label || 'Preview'}</span>
+              <span className="text-[11px] font-bold py-[3px] px-2.5 rounded-full" style={{ background: editing.bgColor || '#E8F1F8', color: editing.textColor || '#0F172A' }}>{editing.label || 'Preview'}</span>
             </div>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 12, border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 13 }}>
-            <span><strong>Active</strong><br /><span style={{ fontSize: 11, color: C.text2 }}>Inactive values stay on existing records but cannot be picked for new ones.</span></span>
+          <label className="flex items-center justify-between gap-2.5 p-3 border border-line rounded-[10px] text-[13px]">
+            <span><strong>Active</strong><br /><span className="text-[11px] text-ink-2">Inactive values stay on existing records but cannot be picked for new ones.</span></span>
             <Switch checked={editing.active ?? true} onChange={(v) => setEditing({ ...editing, active: v })} label="Active" />
           </label>
         </FormModal>
@@ -213,8 +214,8 @@ export default function LookupListPage({ section }: { section: LookupSection & {
 
       {deleting && (
         <Modal title={`Delete ${section.noun}`} onClose={() => !busy && setDeleting(null)} width={420} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px' }}>Delete "{deleting.label}"? This cannot be undone.</p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5">Delete "{deleting.label}"? This cannot be undone.</p>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setDeleting(null)} disabled={busy}>Cancel</Btn>
             <Btn variant="danger" onClick={() => void remove()} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</Btn>
           </div>

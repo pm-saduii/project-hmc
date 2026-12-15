@@ -60,7 +60,7 @@ export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) 
       </section>
 
       <section data-card="" className={cx(tw.panel, 'flex flex-col gap-2 p-[18px]')}>
-        <h2 className="m-0 text-base font-bold text-ink">Default Teams channel</h2>
+        <h2 className="m-0 text-[16px] font-bold text-ink">Default Teams channel</h2>
         <div className={tw.hint}>Used for projects that have no channel of their own (set in Notifications › Teams channels). In the Teams channel or group chat: ⋯ › Workflows › "Post to a channel when a webhook request is received" (channel) or "Post to a chat when a webhook request is received" (group chat).</div>
         <div className="flex gap-2">
           <input value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://…" aria-label="Default Teams link" className={cx(tw.input, 'flex-1')} />

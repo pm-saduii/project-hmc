@@ -105,7 +105,7 @@ export default function EmailLogsPage() {
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-center gap-2">
             <Mail size={16} color={C.primary} />
-            <span className="font-sans text-base font-bold text-ink">Email Logs</span>
+            <span className="font-sans text-[16px] font-bold text-ink">Email Logs</span>
             <span className="text-[13px] text-ink-2">({filteredLogs.length} records)</span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

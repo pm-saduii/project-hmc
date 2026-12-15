@@ -67,7 +67,7 @@ export default function TeamsPage({ eyebrow, description }: { eyebrow: string; d
                   {subs.map((s) => {
                     const used = projects.some((p) => p.subTeamId === s.id);
                     return (
-                      <span key={s.id} className="inline-flex items-center gap-1 rounded-full bg-page-2 py-0.5 pl-2.5 pr-1 text-xs font-semibold">
+                      <span key={s.id} className="inline-flex items-center gap-1 rounded-full bg-page-2 py-0.5 pl-2.5 pr-1 text-[12px] font-semibold">
                         {s.code}
                         <button type="button" title={used ? 'Used by a project' : `Remove ${s.code}`} disabled={busy || used}
                           onClick={() => void run(() => teamsApi.removeSubTeam(s.id), 'Sub-team removed')}
@@ -86,12 +86,12 @@ export default function TeamsPage({ eyebrow, description }: { eyebrow: string; d
               <div>
                 <div className="mb-1.5 text-[11px] font-bold text-ink-2">TEAM LEADS</div>
                 <div className="flex flex-col gap-1">
-                  {leads.length === 0 && <span className="text-xs text-ink-3">No Team Lead yet.</span>}
+                  {leads.length === 0 && <span className="text-[12px] text-ink-3">No Team Lead yet.</span>}
                   {leads.map((l) => (
                     <span key={l.userId} className="flex items-center justify-between gap-2 text-[13px]">
                       <Pill bg="#E0F2FE" fg="#0369A1">{nameOf(l.userId)}</Pill>
                       <button type="button" disabled={busy} onClick={() => void run(() => teamsApi.setLead(l.userId, null), 'Team Lead removed')}
-                        className="cursor-pointer border-0 bg-transparent text-xs text-red-500">Remove</button>
+                        className="cursor-pointer border-0 bg-transparent text-[12px] text-red-500">Remove</button>
                     </span>
                   ))}
                   <span className="mt-1 flex gap-1.5">

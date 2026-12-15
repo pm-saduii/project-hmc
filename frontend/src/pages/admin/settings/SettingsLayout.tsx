@@ -2,7 +2,6 @@ import React from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Bell, Building2, FolderKanban, LayoutTemplate, ListChecks, Workflow } from 'lucide-react';
 import { C } from '../../../components/Common';
-import { F } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
 import { projectChecklistApi } from '../../../services/api';
 import type { ProjectChecklistTopic } from '../../../utils/projectChecklist';
@@ -67,19 +66,19 @@ export default function SettingsLayout() {
       {section.kind === 'teams' && <TeamsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
       {section.kind === 'effort-items' && <EffortItemsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
       {section.kind === 'templates' && <>
-        <div style={{ fontSize: 11, color: C.text2, marginBottom: -8 }}>Settings › {section.group} · {section.description}</div>
+        <div className="text-[11px] text-ink-2 -mb-2">Settings › {section.group} · {section.description}</div>
         <TaskTemplateModal inline only="templates" onClose={noop} />
       </>}
     </>
   );
 
   const menu = (
-    <nav aria-label="Settings" style={{ padding: '24px 12px 24px 24px', display: 'flex', flexDirection: 'column', gap: 18, boxSizing: 'border-box' }}>
-      <h1 style={{ margin: '0 0 2px 10px', fontSize: 20, fontWeight: 800, color: C.text }}>Settings</h1>
+    <nav aria-label="Settings" className="pt-6 pr-3 pb-6 pl-6 flex flex-col gap-[18px] box-border">
+      <h1 className="mt-0 mr-0 mb-0.5 ml-2.5 text-[20px] font-extrabold text-ink">Settings</h1>
       {SETTINGS_GROUPS.map((group) => (
-        <div key={group.title} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px 6px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: C.text2, textTransform: 'uppercase' }}>
-            <span aria-hidden="true" style={{ width: 24, height: 24, borderRadius: 7, display: 'grid', placeItems: 'center', background: C.primaryBg, color: C.primary, flexShrink: 0 }}>{GROUP_ICON[group.title]}</span>
+        <div key={group.title} className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2 pt-0 px-2.5 pb-1.5 text-[11px] font-bold tracking-[0.06em] text-ink-2 uppercase">
+            <span aria-hidden="true" className="w-6 h-6 rounded-[7px] grid place-items-center bg-brand-light text-brand shrink-0">{GROUP_ICON[group.title]}</span>
             {group.title}
           </div>
           {group.sections.map((s) => (
@@ -91,7 +90,7 @@ export default function SettingsLayout() {
                 borderLeft: `3px solid ${isActive ? C.primary : 'transparent'}`,
               })}>
               <span>{s.label}</span>
-              <span style={{ fontSize: 11, color: C.text3 }}>{countFor(s)}</span>
+              <span className="text-[11px] text-ink-3">{countFor(s)}</span>
             </NavLink>
           ))}
         </div>
@@ -102,11 +101,11 @@ export default function SettingsLayout() {
   // Phone / small tablet: the menu becomes a picker on top; the page scrolls as one.
   if (narrow) {
     return (
-      <div style={{ height: '100%', overflowY: 'auto', fontFamily: F }}>
-        <div style={{ position: 'sticky', top: 0, zIndex: 5, background: C.bg, padding: '14px 16px', borderBottom: `1px solid ${C.border}` }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontWeight: 700, color: C.text3, letterSpacing: '0.06em' }}>SETTINGS
+      <div className="h-full overflow-y-auto font-sans">
+        <div className="sticky top-0 z-[5] bg-page py-3.5 px-4 border-b border-b-line">
+          <label className="flex flex-col gap-1 text-[11px] font-bold text-ink-3 tracking-[0.06em]">SETTINGS
             <select value={section.path} onChange={(e) => navigate(`/admin/settings/${e.target.value}`)}
-              style={{ height: 38, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 10px', fontFamily: F, fontSize: 14, fontWeight: 600, color: C.text, background: C.white }}>
+              className="h-[38px] border border-line rounded-lg py-0 px-2.5 font-sans text-[14px] font-semibold text-ink bg-white">
               {SETTINGS_GROUPS.map((g) => (
                 <optgroup key={g.title} label={g.title}>
                   {g.sections.map((s) => <option key={s.path} value={s.path}>{s.label}</option>)}
@@ -115,16 +114,16 @@ export default function SettingsLayout() {
             </select>
           </label>
         </div>
-        <main style={{ padding: 16 }}><div className="settings-content">{content}</div></main>
+        <main className="p-4"><div className="settings-content">{content}</div></main>
       </div>
     );
   }
 
   // PC: the menu stays put (its own scroll if very long); only the setting on the right scrolls.
   return (
-    <div style={{ display: 'flex', height: '100%', overflow: 'hidden', fontFamily: F }}>
-      <aside style={{ flex: '0 0 248px', height: '100%', overflowY: 'auto', borderRight: `1px solid ${C.border}` }}>{menu}</aside>
-      <main ref={mainRef} style={{ flex: 1, minWidth: 0, height: '100%', overflowY: 'auto', padding: '24px 32px 48px 24px', boxSizing: 'border-box' }}>
+    <div className="flex h-full overflow-hidden font-sans">
+      <aside className="flex-[0_0_248px] h-full overflow-y-auto border-r border-r-line">{menu}</aside>
+      <main ref={mainRef} className="flex-1 min-w-0 h-full overflow-y-auto pt-6 pr-8 pb-12 pl-6 box-border">
         <div className="settings-content">{content}</div>
       </main>
     </div>

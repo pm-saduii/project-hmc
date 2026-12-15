@@ -1,8 +1,9 @@
+import { cx } from '../../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
-import { AdminHeader, SearchBox, FormModal, fieldLabel, hint, input, panel } from '../../../components/Admin/AdminUi';
+import { AdminHeader, SearchBox, FormModal, tw } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
 import { projectChecklistApi } from '../../../services/api';
 import { supabase } from '../../../services/supabase';
@@ -104,36 +105,36 @@ export default function ChecklistTopicsPage({ section, topics, onChanged }: {
   };
 
   const groupSelect = editing && (
-    <label style={fieldLabel}>{byStage ? 'Stage' : 'Work system'}
+    <label className={tw.fieldLabel}>{byStage ? 'Stage' : 'Work system'}
       <select value={byStage ? editing.stage || '' : editing.workSystem || ''}
         onChange={(e) => setEditing(byStage ? { ...editing, stage: e.target.value as ProjectChecklistStageId } : { ...editing, workSystem: e.target.value })}
-        style={{ ...input, padding: '0 10px' }}>
+        className={cx(tw.input, '!py-0 !px-2.5')}>
         {!byStage && !workSystems.length && <option value="">Add work systems first</option>}
         {(byStage ? PROJECT_CHECKLIST_STAGES.map((s) => ({ value: s.id, label: s.label })) : workSystems.filter((w) => w.active || w.codeValue === editing.workSystem).map((w) => ({ value: w.codeValue, label: w.label })))
           .map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      {!byStage && <span style={hint}>Manage this list in Settings › Work Systems.</span>}
+      {!byStage && <span className={tw.hint}>Manage this list in Settings › Work Systems.</span>}
     </label>
   );
 
   return (
     <>
       <AdminHeader eyebrow={`Settings › ${section.group}`} title={section.label} description={section.description}
-        actions={<Btn onClick={() => openNew()} disabled={!byStage && !workSystems.length}><Plus size={14} style={{ marginRight: 6 }} />Add topic</Btn>} />
-      <div style={{ display: 'flex' }}><SearchBox value={search} onChange={setSearch} placeholder="Search topics" /></div>
+        actions={<Btn onClick={() => openNew()} disabled={!byStage && !workSystems.length}><Plus size={14} className="mr-1.5" />Add topic</Btn>} />
+      <div className="flex"><SearchBox value={search} onChange={setSearch} placeholder="Search topics" /></div>
 
-      {topics === null ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : (
-        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
+      {topics === null ? <div className="text-[13px] text-ink-2">Loading…</div> : (
+        <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
           {groups.map((g) => {
             const list = inGroup(g.key).filter((t) => !q || t.title.toLowerCase().includes(q));
             if (q && !list.length) return null;
             return (
               <div key={g.key}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 14px', background: '#F8FAFC', borderBottom: `1px solid ${C.border}`, borderTop: `1px solid ${C.border}`, marginTop: -1 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>{g.label.toUpperCase()} · {inGroup(g.key).length} topic{inGroup(g.key).length === 1 ? '' : 's'}</span>
-                  <button type="button" onClick={() => openNew(g.key)} style={{ ...linkBtn(C.primary), fontSize: 11 }}>+ Add here</button>
+                <div className="flex items-center justify-between gap-2 py-2 px-3.5 bg-[#F8FAFC] border-b border-b-line border-t border-t-line -mt-px">
+                  <span className="text-[11px] font-bold text-ink-2">{g.label.toUpperCase()} · {inGroup(g.key).length} topic{inGroup(g.key).length === 1 ? '' : 's'}</span>
+                  <button type="button" onClick={() => openNew(g.key)} className="text-[11px]" style={{ ...linkBtn(C.primary) }}>+ Add here</button>
                 </div>
-                {list.length === 0 && <div style={{ padding: '10px 14px', fontSize: 13, color: C.text3, borderBottom: `1px solid ${C.border}` }}>No topics.</div>}
+                {list.length === 0 && <div className="py-2.5 px-3.5 text-[13px] text-ink-3 border-b border-b-line">No topics.</div>}
                 {list.map((t, i) => (
                   <div key={t.id}
                     draggable={!q}
@@ -141,12 +142,11 @@ export default function ChecklistTopicsPage({ section, topics, onChanged }: {
                     onDragOver={(e) => { if (drag?.group === g.key) { e.preventDefault(); setOverId(t.id); } }}
                     onDragEnd={() => { setDrag(null); setOverId(''); }}
                     onDrop={() => void drop(t)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 14px', borderBottom: `1px solid ${C.border}`,
-                      background: overId === t.id && drag?.id !== t.id ? C.primaryBg : drag?.id === t.id ? C.bg : C.white }}>
-                    <span style={{ color: C.text3, cursor: q ? 'default' : 'grab', display: 'inline-flex' }} title={q ? 'Clear the search to reorder' : 'Drag to reorder'}><GripVertical size={14} /></span>
-                    <span style={{ width: 24, fontSize: 11, color: C.text3 }}>{String(i + 1).padStart(2, '0')}</span>
-                    <span style={{ flex: 1, fontSize: 13, color: C.text, minWidth: 0 }}>{t.title}</span>
-                    <span style={{ fontSize: 11, color: C.text3, whiteSpace: 'nowrap' }}>{usage[t.id] ? `${usage[t.id]} project${usage[t.id] > 1 ? 's' : ''}` : ''}</span>
+                    className="flex items-center gap-2.5 py-[9px] px-3.5 border-b border-b-line" style={{ background: overId === t.id && drag?.id !== t.id ? C.primaryBg : drag?.id === t.id ? C.bg : C.white }}>
+                    <span className="text-ink-3 inline-flex" style={{ cursor: q ? 'default' : 'grab' }} title={q ? 'Clear the search to reorder' : 'Drag to reorder'}><GripVertical size={14} /></span>
+                    <span className="w-6 text-[11px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="flex-1 text-[13px] text-ink min-w-0">{t.title}</span>
+                    <span className="text-[11px] text-ink-3 whitespace-nowrap">{usage[t.id] ? `${usage[t.id]} project${usage[t.id] > 1 ? 's' : ''}` : ''}</span>
                     <button type="button" onClick={() => { setIsNew(false); setEditing({ ...t }); }} style={linkBtn(C.primary)}>Edit</button>
                   </div>
                 ))}
@@ -155,31 +155,31 @@ export default function ChecklistTopicsPage({ section, topics, onChanged }: {
           })}
         </section>
       )}
-      <div style={hint}>Drag topics to change their order within a group.</div>
+      <div className={tw.hint}>Drag topics to change their order within a group.</div>
 
       {editing && (
         <FormModal title={isNew ? 'Add topic' : 'Edit topic'} subtitle={section.label} onClose={() => setEditing(null)} busy={busy}
           footer={<>
             {!isNew && <button type="button" onClick={() => setDeleting(editing)} style={linkBtn('#B91C1C')}>Delete topic</button>}
-            <span style={{ marginLeft: 'auto' }} />
+            <span className="ml-auto" />
             <Btn variant="ghost" onClick={() => setEditing(null)} disabled={busy}>Cancel</Btn>
             <Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
           </>}>
-          <label style={fieldLabel}>Topic
+          <label className={tw.fieldLabel}>Topic
             <textarea rows={3} value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} autoFocus
-              style={{ ...input, height: 'auto', padding: '10px 12px', lineHeight: 1.5, resize: 'vertical' }} />
+              className={cx(tw.input, '!h-auto !py-2.5 !px-3 !leading-normal !resize-y')} />
           </label>
           {groupSelect}
-          {!isNew && usage[editing.id] ? <div style={hint}>{usage[editing.id]} project(s) have recorded progress on this topic.</div> : null}
+          {!isNew && usage[editing.id] ? <div className={tw.hint}>{usage[editing.id]} project(s) have recorded progress on this topic.</div> : null}
         </FormModal>
       )}
 
       {deleting && (
         <Modal title="Delete topic" onClose={() => !busy && setDeleting(null)} width={440} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
             Delete "{deleting.title}"?{usage[deleting.id] ? ` The progress recorded on ${usage[deleting.id]} project(s) for this topic will also be removed.` : ''} This cannot be undone.
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setDeleting(null)} disabled={busy}>Cancel</Btn>
             <Btn variant="danger" onClick={() => void remove()} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</Btn>
           </div>

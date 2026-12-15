@@ -1,8 +1,9 @@
+import { cx } from '../../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { GripVertical, Plus } from 'lucide-react';
 import { Btn, C, Modal } from '../../../components/Common';
-import { AdminHeader, FormModal, fieldLabel, hint, input, panel } from '../../../components/Admin/AdminUi';
+import { AdminHeader, FormModal, tw } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
 import { supabase } from '../../../services/supabase';
 import {
@@ -110,17 +111,17 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
   return (
     <>
       <AdminHeader eyebrow={eyebrow} title="Effort Items" description={description}
-        actions={<Btn onClick={newGroup} disabled={!!loadError}><Plus size={14} style={{ marginRight: 6 }} />Add main heading</Btn>} />
+        actions={<Btn onClick={newGroup} disabled={!!loadError}><Plus size={14} className="mr-1.5" />Add main heading</Btn>} />
 
       {loadError && (
-        <div style={{ padding: '10px 12px', border: `1px solid ${C.red}`, background: C.redBg, color: C.red, fontSize: 13, borderRadius: 8 }}>
+        <div className="py-2.5 px-3 border border-red-500 bg-red-100 text-red-500 text-[13px] rounded-lg">
           Effort items could not be loaded — run the database migration <code>2026-12-10-effort-items-setup.sql</code> (npm run db:migrate). Until then the Effort tab uses the built-in list. ({loadError})
         </div>
       )}
 
-      {data === null ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : !loadError && (
-        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
-          {groups.length === 0 && <div style={{ padding: 14, fontSize: 13, color: C.text3 }}>No main headings yet.</div>}
+      {data === null ? <div className="text-[13px] text-ink-2">Loading…</div> : !loadError && (
+        <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
+          {groups.length === 0 && <div className="p-3.5 text-[13px] text-ink-3">No main headings yet.</div>}
           {groups.map((g) => {
             const list = itemsOf(g.id);
             return (
@@ -130,29 +131,28 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
                   onDragOver={(e) => { if (drag?.kind === 'group') { e.preventDefault(); setOverId(g.id); } }}
                   onDragEnd={() => { setDrag(null); setOverId(''); }}
                   onDrop={() => void drop('group', g.id)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', background: overId === g.id && drag?.id !== g.id ? C.primaryBg : '#F1F5F9', borderBottom: `1px solid ${C.border}`, borderTop: `1px solid ${C.border}`, marginTop: -1 }}>
-                  <span style={{ color: C.text3, cursor: 'grab', display: 'inline-flex' }} title="Drag to reorder main headings"><GripVertical size={14} /></span>
-                  <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: g.active ? C.text : C.text3 }}>
+                  className="flex items-center gap-2 py-2 px-3.5 border-b border-b-line border-t border-t-line -mt-px" style={{ background: overId === g.id && drag?.id !== g.id ? C.primaryBg : '#F1F5F9' }}>
+                  <span className="text-ink-3 cursor-grab inline-flex" title="Drag to reorder main headings"><GripVertical size={14} /></span>
+                  <span className="flex-1 text-[13px] font-bold" style={{ color: g.active ? C.text : C.text3 }}>
                     {groupLabel(g)}{!g.active && ' (inactive)'}
                   </span>
-                  <span style={{ fontSize: 11, color: C.text3 }}>{list.length} item{list.length === 1 ? '' : 's'}</span>
-                  <button type="button" onClick={() => newItem(g)} style={{ ...linkBtn(C.primary), fontSize: 11 }}>+ Add item</button>
+                  <span className="text-[11px] text-ink-3">{list.length} item{list.length === 1 ? '' : 's'}</span>
+                  <button type="button" onClick={() => newItem(g)} className="text-[11px]" style={{ ...linkBtn(C.primary) }}>+ Add item</button>
                   <button type="button" onClick={() => setEditing({ kind: 'group', isNew: false, value: { ...g } })} style={linkBtn(C.primary)}>Edit</button>
                 </div>
-                {list.length === 0 && <div style={{ padding: '10px 14px 10px 46px', fontSize: 13, color: C.text3, borderBottom: `1px solid ${C.border}` }}>No items.</div>}
+                {list.length === 0 && <div className="pt-2.5 pr-3.5 pb-2.5 pl-[46px] text-[13px] text-ink-3 border-b border-b-line">No items.</div>}
                 {list.map((i) => (
                   <div key={i.id} draggable
                     onDragStart={(e) => { e.stopPropagation(); setDrag({ kind: 'item', id: i.id, groupId: g.id }); }}
                     onDragOver={(e) => { if (drag?.kind === 'item' && drag.groupId === g.id) { e.preventDefault(); setOverId(i.id); } }}
                     onDragEnd={() => { setDrag(null); setOverId(''); }}
                     onDrop={() => void drop('item', i.id, g.id)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px 8px 30px', borderBottom: `1px solid ${C.border}`,
-                      background: overId === i.id && drag?.id !== i.id ? C.primaryBg : drag?.id === i.id ? C.bg : C.white }}>
-                    <span style={{ color: C.text3, cursor: 'grab', display: 'inline-flex' }} title="Drag to reorder within this heading"><GripVertical size={14} /></span>
-                    <span style={{ width: 36, fontSize: 12, fontWeight: 600, color: C.text2 }}>{i.code}</span>
-                    <span style={{ flex: 1, fontSize: 13, color: i.active && g.active ? C.text : C.text3, minWidth: 0 }}>{i.name}{!i.active && ' (inactive)'}</span>
-                    {i.templateRow == null && <span style={{ fontSize: 11, color: '#B45309', whiteSpace: 'nowrap' }} title="Not written to the Excel Budget Control template">not in Excel</span>}
-                    <span style={{ fontSize: 11, color: C.text3, whiteSpace: 'nowrap' }}>{usage[i.code] ? `${usage[i.code]} effort line${usage[i.code] > 1 ? 's' : ''}` : ''}</span>
+                    className="flex items-center gap-2.5 pt-2 pr-3.5 pb-2 pl-[30px] border-b border-b-line" style={{ background: overId === i.id && drag?.id !== i.id ? C.primaryBg : drag?.id === i.id ? C.bg : C.white }}>
+                    <span className="text-ink-3 cursor-grab inline-flex" title="Drag to reorder within this heading"><GripVertical size={14} /></span>
+                    <span className="w-9 text-[12px] font-semibold text-ink-2">{i.code}</span>
+                    <span className="flex-1 text-[13px] min-w-0" style={{ color: i.active && g.active ? C.text : C.text3 }}>{i.name}{!i.active && ' (inactive)'}</span>
+                    {i.templateRow == null && <span className="text-[11px] text-[#B45309] whitespace-nowrap" title="Not written to the Excel Budget Control template">not in Excel</span>}
+                    <span className="text-[11px] text-ink-3 whitespace-nowrap">{usage[i.code] ? `${usage[i.code]} effort line${usage[i.code] > 1 ? 's' : ''}` : ''}</span>
                     <button type="button" onClick={() => setEditing({ kind: 'item', isNew: false, value: { ...i } })} style={linkBtn(C.primary)}>Edit</button>
                   </div>
                 ))}
@@ -161,7 +161,7 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
           })}
         </section>
       )}
-      <div style={hint}>
+      <div className={tw.hint}>
         Drag to reorder. Projects add the items on Effort › "Set up missing lines". An Effort line is matched to its item by the code, so keep a code unchanged once projects use it.
       </div>
 
@@ -170,40 +170,40 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
           onClose={() => setEditing(null)} busy={busy}
           footer={<>
             {!editing.isNew && <button type="button" onClick={() => setDeleting(editing)} style={linkBtn('#B91C1C')}>Delete</button>}
-            <span style={{ marginLeft: 'auto' }} />
+            <span className="ml-auto" />
             <Btn variant="ghost" onClick={() => setEditing(null)} disabled={busy}>Cancel</Btn>
             <Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
           </>}>
           {editing.kind === 'group' ? <>
-            <label style={fieldLabel}>Code
-              <input value={editing.value.code} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, code: e.target.value } })} style={{ ...input, width: 100 }} placeholder="5" />
+            <label className={tw.fieldLabel}>Code
+              <input value={editing.value.code} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, code: e.target.value } })} className={cx(tw.input, '!w-[100px]')} placeholder="5" />
             </label>
-            <label style={fieldLabel}>Main heading
-              <input value={editing.value.name} autoFocus onChange={(e) => setEditing({ ...editing, value: { ...editing.value, name: e.target.value } })} style={input} placeholder="e.g. Go-live Support" />
+            <label className={tw.fieldLabel}>Main heading
+              <input value={editing.value.name} autoFocus onChange={(e) => setEditing({ ...editing, value: { ...editing.value, name: e.target.value } })} className={tw.input} placeholder="e.g. Go-live Support" />
             </label>
           </> : <>
-            <label style={fieldLabel}>Main heading
-              <select value={editing.value.groupId} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, groupId: e.target.value } })} style={{ ...input, padding: '0 10px' }}>
+            <label className={tw.fieldLabel}>Main heading
+              <select value={editing.value.groupId} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, groupId: e.target.value } })} className={cx(tw.input, '!py-0 !px-2.5')}>
                 {groups.map((g) => <option key={g.id} value={g.id}>{groupLabel(g)}</option>)}
               </select>
             </label>
-            <label style={fieldLabel}>Code
-              <input value={editing.value.code} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, code: e.target.value } })} style={{ ...input, width: 100 }} placeholder="2.7" />
-              {inUse > 0 && <span style={{ ...hint, color: '#B45309' }}>{inUse} effort line(s) use code {data?.items.find((i) => i.id === editing.value.id)?.code}; changing it leaves them under "Previous effort lines".</span>}
+            <label className={tw.fieldLabel}>Code
+              <input value={editing.value.code} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, code: e.target.value } })} className={cx(tw.input, '!w-[100px]')} placeholder="2.7" />
+              {inUse > 0 && <span className={cx(tw.hint, '!text-[#B45309]')}>{inUse} effort line(s) use code {data?.items.find((i) => i.id === editing.value.id)?.code}; changing it leaves them under "Previous effort lines".</span>}
             </label>
-            <label style={fieldLabel}>Item
-              <input value={editing.value.name} autoFocus onChange={(e) => setEditing({ ...editing, value: { ...editing.value, name: e.target.value } })} style={input} placeholder="e.g. Report Customization" />
-              <span style={hint}>Shown on the Effort tab as "{itemLabel({ code: editing.value.code || '?', name: editing.value.name || '…' })}".</span>
+            <label className={tw.fieldLabel}>Item
+              <input value={editing.value.name} autoFocus onChange={(e) => setEditing({ ...editing, value: { ...editing.value, name: e.target.value } })} className={tw.input} placeholder="e.g. Report Customization" />
+              <span className={tw.hint}>Shown on the Effort tab as "{itemLabel({ code: editing.value.code || '?', name: editing.value.name || '…' })}".</span>
             </label>
-            <label style={fieldLabel}>Row in the Excel template
-              <select value={editing.value.templateRow ?? ''} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, templateRow: e.target.value ? Number(e.target.value) : null } })} style={{ ...input, padding: '0 10px' }}>
+            <label className={tw.fieldLabel}>Row in the Excel template
+              <select value={editing.value.templateRow ?? ''} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, templateRow: e.target.value ? Number(e.target.value) : null } })} className={cx(tw.input, '!py-0 !px-2.5')}>
                 <option value="">Not in the Excel template</option>
                 {TEMPLATE_ROWS.map((r) => <option key={r.row} value={r.row}>Row {r.row} · {r.label}</option>)}
               </select>
-              <span style={hint}>The Excel export fills this row of the company template. PDF reports show every item.</span>
+              <span className={tw.hint}>The Excel export fills this row of the company template. PDF reports show every item.</span>
             </label>
           </>}
-          <label style={{ ...fieldLabel, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <label className={cx(tw.fieldLabel, '!flex-row !items-center !gap-2')}>
             <input type="checkbox" checked={editing.value.active} onChange={(e) => setEditing({ ...editing, value: { ...editing.value, active: e.target.checked } } as Editing)} />
             Active (inactive ones are hidden from projects)
           </label>
@@ -212,13 +212,13 @@ export default function EffortItemsPage({ eyebrow, description }: { eyebrow: str
 
       {deleting && (
         <Modal title={`Delete ${deleting.kind === 'group' ? 'main heading' : 'item'}`} onClose={() => !busy && setDeleting(null)} width={460} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
             {deleting.kind === 'group'
               ? <>Delete "{groupLabel(deleting.value)}" and its {itemsOf(deleting.value.id).length} item(s)?{groupUsage(deleting.value) ? ` ${groupUsage(deleting.value)} effort line(s) in projects use them; their man-days are kept and move to "Previous effort lines".` : ''}</>
               : <>Delete "{itemLabel(deleting.value)}"?{usage[deleting.value.code] ? ` ${usage[deleting.value.code]} effort line(s) in projects use it; their man-days are kept and move to "Previous effort lines".` : ''}</>}
             {' '}To hide it without deleting, untick Active instead.
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setDeleting(null)} disabled={busy}>Cancel</Btn>
             <Btn variant="danger" onClick={() => void remove()} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</Btn>
           </div>

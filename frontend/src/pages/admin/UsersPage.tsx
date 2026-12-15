@@ -1,10 +1,11 @@
+import { cx } from '../../utils/cx';
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format, isValid, parseISO } from 'date-fns';
 import { ChevronRight, RefreshCw, UserPlus } from 'lucide-react';
 import { Btn, C } from '../../components/Common';
-import { AdminHeader, F, Pill, SearchBox, FormModal, StatusDot, fieldLabel, hint, input, panel, td, th } from '../../components/Admin/AdminUi';
+import { AdminHeader, Pill, SearchBox, FormModal, StatusDot, tw } from '../../components/Admin/AdminUi';
 import {
   ROLE_INFO, ROLE_ORDER, adminUsersApi, heldRoles, projectIdsFor,
   type AdminUser, type HeldRole, type SignInInfo,
@@ -70,10 +71,9 @@ export default function UsersPage() {
     const active = role === key;
     return (
       <button key={key} type="button" aria-pressed={active} onClick={() => setRole(key)}
-        style={{ height: 32, padding: '0 12px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: F, fontSize: 13, cursor: 'pointer',
-          border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? '#0A3F68' : C.text2, fontWeight: active ? 600 : 500 }}>
+        className="h-8 py-0 px-3 rounded-full inline-flex items-center gap-1.5 font-sans text-[13px] cursor-pointer" style={{ border: `1px solid ${active ? '#B8D3EA' : C.border}`, background: active ? C.primaryBg : C.white, color: active ? '#0A3F68' : C.text2, fontWeight: active ? 600 : 500 }}>
         {label}
-        <span style={{ fontSize: 11, fontWeight: 700, padding: '0 6px', borderRadius: 999, background: active ? '#B8D3EA' : C.bg2 }}>{count}</span>
+        <span className="text-[11px] font-bold py-0 px-1.5 rounded-full" style={{ background: active ? '#B8D3EA' : C.bg2 }}>{count}</span>
       </button>
     );
   };
@@ -91,45 +91,45 @@ export default function UsersPage() {
   };
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans">
       <AdminHeader
         title={isLead ? `Team members · ${myTeamName}` : 'Users'}
         description="People who can sign in and the roles they hold. What they do in a project comes from their role in it (Members page)."
         actions={<>
           <Btn variant="ghost" onClick={() => void load()} disabled={loading} title="Refresh"><RefreshCw size={14} /></Btn>
-          <Btn onClick={() => setInviting(true)}><UserPlus size={14} style={{ marginRight: 6 }} />Invite user</Btn>
+          <Btn onClick={() => setInviting(true)}><UserPlus size={14} className="mr-1.5" />Invite user</Btn>
         </>}
       />
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="flex gap-2 flex-wrap">
         {!isLead && chip('all', 'All', byStatus.length)}
         {!isLead && ROLE_ORDER.map((r) => chip(r, ROLE_INFO[r].label, counts[r]))}
       </div>
 
-      <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, alignItems: 'center' }}>
+      <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
+        <div className="flex flex-wrap gap-2.5 py-3 px-3.5 border-b border-b-line items-center">
           <SearchBox value={search} onChange={setSearch} placeholder="Search name or email" />
-          <label style={{ fontSize: 13, color: C.text2, display: 'flex', alignItems: 'center', gap: 6 }}>Status
+          <label className="text-[13px] text-ink-2 flex items-center gap-1.5">Status
             <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}
-              style={{ height: 34, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0 8px', fontFamily: F, fontSize: 13, background: C.white, color: C.text }}>
+              className="h-[34px] border border-line rounded-lg py-0 px-2 font-sans text-[13px] bg-white text-ink">
               <option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option>
             </select>
           </label>
         </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 840 }}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[840px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={th}>User</th><th style={th}>Role</th><th style={th}>Projects</th><th style={th}>Team</th>
-                <th style={th}>Status</th><th style={th}>{signInKnown ? 'Last sign-in' : 'Added'}</th>
-                <th style={{ ...th, width: 48 }}><span style={{ position: 'absolute', left: -9999 }}>Open</span></th>
+                <th className={tw.th}>User</th><th className={tw.th}>Role</th><th className={tw.th}>Projects</th><th className={tw.th}>Team</th>
+                <th className={tw.th}>Status</th><th className={tw.th}>{signInKnown ? 'Last sign-in' : 'Added'}</th>
+                <th className={cx(tw.th, '!w-12')}><span className="absolute -left-[9999px]">Open</span></th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} style={{ ...td, color: C.text2 }}>Loading users…</td></tr>
+                <tr><td colSpan={7} className={cx(tw.td, '!text-ink-2')}>Loading users…</td></tr>
               ) : pageRows.length === 0 ? (
-                <tr><td colSpan={7} style={{ ...td, color: C.text2 }}>No users match.</td></tr>
+                <tr><td colSpan={7} className={cx(tw.td, '!text-ink-2')}>No users match.</td></tr>
               ) : pageRows.map((u) => {
                 const sign = signIns[u.id];
                 const lastText = signInKnown
@@ -137,33 +137,33 @@ export default function UsersPage() {
                   : when(u.createdAt);
                 const to = `/admin/users/${encodeURIComponent(u.id)}`;
                 return (
-                  <tr key={u.id} onClick={() => navigate(to)} style={{ cursor: 'pointer' }}
+                  <tr key={u.id} onClick={() => navigate(to)} className="cursor-pointer"
                     onMouseEnter={(e) => { e.currentTarget.style.background = C.bg; }} onMouseLeave={(e) => { e.currentTarget.style.background = ''; }}>
-                    <td style={td}>
+                    <td className={tw.td}>
                       <Link to={to} onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-                        <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: '50%', background: u.isActive ? avatarColor(u.email) : C.text3, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{initials(u)}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{u.fullName || '(no name)'}</span>
-                          <span style={{ fontSize: 11, color: C.text2 }}>{u.email}</span>
+                        <span aria-hidden="true" className="w-8 h-8 rounded-full text-[#fff] grid place-items-center text-[11px] font-bold shrink-0" style={{ background: u.isActive ? avatarColor(u.email) : C.text3 }}>{initials(u)}</span>
+                        <span className="flex flex-col min-w-0">
+                          <span className="text-[13px] font-semibold text-ink">{u.fullName || '(no name)'}</span>
+                          <span className="text-[11px] text-ink-2">{u.email}</span>
                         </span>
                       </Link>
                     </td>
-                    <td style={td}><span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{heldRoles(u).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}</span></td>
-                    <td style={td}>{projectsLabel(u)}</td>
-                    <td style={{ ...td, color: C.text2 }}>{teamLabel(u)}</td>
-                    <td style={td}><StatusDot active={u.isActive} /></td>
-                    <td style={{ ...td, color: C.text2, whiteSpace: 'nowrap' }}>{lastText}</td>
-                    <td style={{ ...td, textAlign: 'right', color: C.text3 }}><ChevronRight size={16} /></td>
+                    <td className={tw.td}><span className="flex gap-1 flex-wrap">{heldRoles(u).map((r) => <Pill key={r} bg={ROLE_INFO[r].bg} fg={ROLE_INFO[r].fg}>{ROLE_INFO[r].label}</Pill>)}</span></td>
+                    <td className={tw.td}>{projectsLabel(u)}</td>
+                    <td className={cx(tw.td, '!text-ink-2')}>{teamLabel(u)}</td>
+                    <td className={tw.td}><StatusDot active={u.isActive} /></td>
+                    <td className={cx(tw.td, '!text-ink-2 !whitespace-nowrap')}>{lastText}</td>
+                    <td className={cx(tw.td, '!text-right !text-ink-3')}><ChevronRight size={16} /></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '10px 14px', fontSize: 11, color: C.text2 }}>
+        <div className="flex justify-between items-center gap-2 py-2.5 px-3.5 text-[11px] text-ink-2">
           <span>{rows.length ? `Showing ${page * PAGE_SIZE + 1}–${Math.min(rows.length, (page + 1) * PAGE_SIZE)} of ${rows.length}` : ''}</span>
           {pages > 1 && (
-            <span style={{ display: 'flex', gap: 6 }}>
+            <span className="flex gap-1.5">
               <Btn small variant="outline" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>Previous</Btn>
               <Btn small variant="outline" onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>Next</Btn>
             </span>
@@ -203,25 +203,24 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
   return (
     <FormModal title={leadTeam ? 'Add a team member' : 'Invite user'} subtitle="They get an email with a link to set their password." onClose={onClose} busy={busy}
       footer={<>
-        <span style={{ marginLeft: 'auto' }} />
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => void send()} disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</Btn>
       </>}>
-      <label style={fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} style={input} autoFocus /></label>
-      <label style={fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
-        <span style={hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>
+      <label className={tw.fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} className={tw.input} autoFocus /></label>
+      <label className={tw.fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={tw.input} />
+        <span className={tw.hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>
       </label>
-      <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <legend style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>Role</legend>
+      <fieldset className="border-0 p-0 m-0 flex flex-col gap-2">
+        <legend className="text-[13px] font-semibold text-ink mb-1.5">Role</legend>
         {roles.map((r) => (
-          <label key={r} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
-            border: role === r ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: role === r ? C.primaryBg : C.white }}>
-            <input type="radio" name="invite-role" checked={role === r} onChange={() => setRole(r)} style={{ marginTop: 3, accentColor: C.primary }} />
-            <span><span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{ROLE_INFO[r].label}</span><br /><span style={{ fontSize: 11, color: C.text2 }}>{ROLE_INFO[r].description}</span></span>
+          <label key={r} className="flex gap-2.5 items-start py-2.5 px-3 rounded-[10px] cursor-pointer" style={{ border: role === r ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: role === r ? C.primaryBg : C.white }}>
+            <input type="radio" name="invite-role" checked={role === r} onChange={() => setRole(r)} className="mt-[3px] accent-brand" />
+            <span><span className="text-[13px] font-bold text-ink">{ROLE_INFO[r].label}</span><br /><span className="text-[11px] text-ink-2">{ROLE_INFO[r].description}</span></span>
           </label>
         ))}
         {!leadTeam && role !== 'admin' && role !== 'sponsor' && (
-          <select value={teamId} onChange={(e) => setTeamId(e.target.value)} style={input} aria-label="Team">
+          <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={tw.input} aria-label="Team">
             <option value="">{role === 'team_lead' ? 'Pick the team they lead' : 'Pick their team'}</option>
             {(teams?.teams || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>

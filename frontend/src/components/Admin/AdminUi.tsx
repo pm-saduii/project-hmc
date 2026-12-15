@@ -11,7 +11,7 @@ export function AdminHeader({ eyebrow, title, description, actions }: { eyebrow?
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {eyebrow && <div className="mb-0.5 text-[11px] text-ink-2">{eyebrow}</div>}
-        <h1 className="m-0 mb-1 text-xl font-extrabold text-ink">{title}</h1>
+        <h1 className="m-0 mb-1 text-[20px] font-extrabold text-ink">{title}</h1>
         {description && <p className="m-0 max-w-[720px] text-[13px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -87,7 +87,7 @@ export function FormModal({ title, subtitle, onClose, children, footer, busy, wi
         className="relative flex max-h-[92vh] max-w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.25)]" style={{ width }}>
         <div className="flex shrink-0 items-start gap-3 border-b border-line px-[22px] py-[18px]">
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-base font-bold text-ink">{title}</h2>
+            <h2 className="m-0 text-[16px] font-bold text-ink">{title}</h2>
             {subtitle && <div className="text-[13px] text-ink-2">{subtitle}</div>}
           </div>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close"
