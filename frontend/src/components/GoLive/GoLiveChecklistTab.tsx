@@ -202,8 +202,8 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
                       </span>
                     </div>
                     {expanded && (
-                      <div className="pt-1 pr-3.5 pb-3.5 pl-[46px] grid grid-cols-[repeat(auto-fit,_minmax(200px,_1fr))] gap-2.5">
-                        {i.howToCheck && <div className="col-[1/-1] text-[12px] text-ink-2"><b>How to check:</b> {i.howToCheck}</div>}
+                      <div className="pt-1 pr-3.5 pb-3.5 pl-[46px] grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5 items-start">
+                        {i.howToCheck && <div className="sm:col-span-2 text-[12px] text-ink-2"><b>How to check:</b> {i.howToCheck}</div>}
                         <label className="flex flex-col gap-1"><span style={label}>Checked by (HMC)</span>
                           <input defaultValue={i.checkedBy} disabled={!canWrite} onBlur={(e) => e.target.value !== i.checkedBy && void patch(i, { checkedBy: e.target.value })} className={tw.input} /></label>
                         <label className="flex flex-col gap-1"><span style={label}>Checked on</span>
@@ -214,14 +214,14 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
                           <label className="flex flex-col gap-1"><span style={label}>Confirmed on</span>
                             <input type="date" defaultValue={i.customerOn || ''} disabled={!canWrite} onBlur={(e) => (e.target.value || null) !== i.customerOn && void patch(i, { customerOn: e.target.value || null })} className={tw.input} /></label>
                         </>}
-                        <label className="flex flex-col gap-1 col-[span2]"><span style={label}>Evidence (link)</span>
-                          <span className="flex gap-1.5">
+                        <label className="flex flex-col gap-1 sm:col-span-2"><span style={label}>Evidence (link)</span>
+                          <span className="flex gap-1.5 items-center">
                             <input defaultValue={i.evidence} disabled={!canWrite} placeholder="https://… (document, screenshot, file)" onBlur={(e) => e.target.value !== i.evidence && void patch(i, { evidence: e.target.value })} className={tw.input} />
-                            {/^https?:\/\//.test(i.evidence) && <a href={i.evidence} target="_blank" rel="noreferrer" title="Open" className="grid place-items-center w-8 text-brand"><ExternalLink size={15} /></a>}
+                            {/^https?:\/\//.test(i.evidence) && <a href={i.evidence} target="_blank" rel="noreferrer" title="Open" className="grid place-items-center w-8 h-[38px] shrink-0 text-brand"><ExternalLink size={15} /></a>}
                           </span></label>
-                        <label className="flex flex-col gap-1 col-[1/-1]"><span style={label}>Remark / finding</span>
+                        <label className="flex flex-col gap-1 sm:col-span-2"><span style={label}>Remark / finding</span>
                           <textarea defaultValue={i.remark} disabled={!canWrite} rows={2} onBlur={(e) => e.target.value !== i.remark && void patch(i, { remark: e.target.value })} className={cx(tw.input, '!h-auto !py-1.5 !px-[9px] !resize-y')} /></label>
-                        <div className="col-[1/-1] flex gap-2 justify-end">
+                        <div className="sm:col-span-2 flex gap-2 justify-end">
                           {canWrite && i.result === 'fail' && !i.issueId && (
                             <Btn small variant="outline" disabled={busy} onClick={() => void run(async () => { await goLiveApi.raiseIssue(i, me); await issuesData.fetch(project.id, true); }, 'Issue created')}>
                               <AlertTriangle size={13} className="mr-1" />Create issue
