@@ -1,4 +1,4 @@
-import { activities, changeRequests, efforts, environments, issues, members, milestones, risks } from '../../queries/projectData';
+import { activities, changeRequests, efforts, environments, issues, members, milestones, progressSnapshots, risks } from '../../queries/projectData';
 import { fetchChecklistTopics } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -599,7 +599,6 @@ export default function ProjectDetail({ project }: Props) {
     tasks,
     fetchProjects,
     fetchTasks,
-    fetchProjectProgressSnapshots,
   } = useStore();
 
   const { masterCodes } = useStore();
@@ -719,7 +718,7 @@ export default function ProjectDetail({ project }: Props) {
     // Preload all project datasets so Executive Report and all tabs are complete immediately.
     Promise.allSettled([
       fetchTasks(project.id),
-      fetchProjectProgressSnapshots(project.id),
+      progressSnapshots.prefetch(project.id),
       members.prefetch(project.id),
       milestones.prefetch(project.id),
       efforts.prefetch(project.id),
@@ -732,7 +731,6 @@ export default function ProjectDetail({ project }: Props) {
   }, [
     project?.id,
     fetchTasks,
-    fetchProjectProgressSnapshots,
   ]);
 
   return (

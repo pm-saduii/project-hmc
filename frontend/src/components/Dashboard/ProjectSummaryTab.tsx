@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, risks as risksData } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData } from '../../queries/projectData';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -9,6 +9,8 @@ import { StatStrip, Btn, Card, C, TH, TD } from '../Common';
 import { fmtDate, getHalfMonthSnapshotDates, computeBaselineProgress } from '../../utils';
 import { ensureThaiFont } from '../../utils/pdfFont';
 import type { Project, ProjectProgressSnapshot } from '../../types';
+
+const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
 import { useStore } from '../../store';
 
 interface Props { project: Project; }
@@ -21,12 +23,10 @@ interface DraftRow {
 export default function ProjectSummaryTab({ project }: Props) {
   const {
     tasks,
-    projectProgressSnapshots,
     fetchTasks,
-    fetchProjectProgressSnapshots,
-    saveProjectProgressSnapshot,
-    deleteProjectProgressSnapshot,
   } = useStore();
+  const projectProgressSnapshots = snapshotsData.useList(project.id).data ?? NO_SNAPSHOTS;
+  const { save: saveProjectProgressSnapshot, remove: deleteProjectProgressSnapshot } = snapshotsData.useMutations(project.id);
 
   const [drafts, setDrafts] = useState<Record<string, DraftRow>>({});
   const [savingSnapshot, setSavingSnapshot] = useState<string | null>(null);
@@ -57,10 +57,6 @@ export default function ProjectSummaryTab({ project }: Props) {
     return () => observer.disconnect();
   }, [windowWidth]);
 
-  useEffect(() => {
-    if (!project?.id) return;
-    fetchProjectProgressSnapshots(project.id);
-  }, [project?.id, fetchProjectProgressSnapshots]);
 
   const projectTasks = useMemo(
     () => tasks.filter((t) => t.projectId === project.id),
@@ -144,7 +140,7 @@ export default function ProjectSummaryTab({ project }: Props) {
         delete next[date];
         return next;
       });
-      await fetchProjectProgressSnapshots(project.id);
+      await snapshotsData.fetch(project.id, true);
     } finally {
       setSavingSnapshot(null);
     }
@@ -199,7 +195,7 @@ export default function ProjectSummaryTab({ project }: Props) {
       }
 
       setDrafts({});
-      await fetchProjectProgressSnapshots(project.id);
+      await snapshotsData.fetch(project.id, true);
     } finally {
       setRefreshing(false);
     }

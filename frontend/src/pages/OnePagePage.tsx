@@ -1,5 +1,6 @@
-import { changeRequests as crData, efforts as effortsData, issues as issuesData, milestones as msData, risks as risksData, type CRWithItems } from '../queries/projectData';
-import type { Effort, Issue, Milestone, Risk } from '../types';
+import { changeRequests as crData, efforts as effortsData, issues as issuesData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, type CRWithItems } from '../queries/projectData';
+import type { Effort, Issue, Milestone, ProjectProgressSnapshot, Risk } from '../types';
+const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
 const NO_EFFORTS: Effort[] = [];
 const NO_MILESTONES: Milestone[] = [];
 const NO_RISKS: Risk[] = [];
@@ -79,7 +80,6 @@ export default function OnePagePage() {
   const masterCodes = useStore((s) => s.masterCodes);
   const activeProject = useStore((s) => s.activeProject);
   const tasks = useStore((s) => s.tasks);
-  const progressSnapshots = useStore((s) => s.projectProgressSnapshots);
 
   const [query, setQuery] = React.useState('');
   const [states, setStates] = React.useState<Record<string, { state: string; overall: ReportStatus | null }>>({});
@@ -107,6 +107,7 @@ export default function OnePagePage() {
   const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
   const milestones = msData.useList(selected?.id ?? '').data ?? NO_MILESTONES;
   const efforts = effortsData.useList(selected?.id ?? '').data ?? NO_EFFORTS;
+  const progressSnapshots = snapshotsData.useList(selected?.id ?? '').data ?? NO_SNAPSHOTS;
   const changeRequests = crData.useList(selected?.id ?? '').data ?? NO_CRS;
 
   // Report state of every project for the month (list badges).
@@ -132,7 +133,7 @@ export default function OnePagePage() {
     void Promise.allSettled([
       s.fetchTasks(selected.id), msData.fetch(selected.id), effortsData.fetch(selected.id),
       crData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id),
-      s.fetchProjectProgressSnapshots(selected.id),
+      snapshotsData.fetch(selected.id),
     ]).then(() => { if (alive) setLoadedKey(selected.id); });
     return () => { alive = false; };
   }, [selected?.id]); // eslint-disable-line react-hooks/exhaustive-deps

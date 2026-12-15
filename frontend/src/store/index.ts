@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Project, Task, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, MasterCode, Note } from '../types';
+import { projectApi, taskApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -13,7 +13,6 @@ interface Store {
   activeProject: Project | null;
   tasks: Task[];
   notes: Note[];
-  projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
   /** Effort items (Budget Control lines) from Settings › Effort Items. */
   effortLines: StandardLine[];
@@ -51,9 +50,6 @@ interface Store {
   deleteNote: (id: string) => Promise<void>;
 
 
-  fetchProjectProgressSnapshots: (pid: string) => Promise<void>;
-  saveProjectProgressSnapshot: (snapshot: Partial<ProjectProgressSnapshot>) => Promise<ProjectProgressSnapshot>;
-  deleteProjectProgressSnapshot: (id: string) => Promise<void>;
 }
 
 let projectsRequest: Promise<void> | null = null;
@@ -63,7 +59,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [],
-  projectProgressSnapshots: [], masterCodes: [],
+  masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -150,7 +146,6 @@ export const useStore = create<Store>((set, get) => ({
         projects: s.projects.filter(p => p.id !== id),
         activeProject: s.activeProject?.id === id ? null : s.activeProject,
         tasks: s.tasks.filter(item => item.projectId !== id),
-        projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
       set((s: any) => {
@@ -267,37 +262,4 @@ export const useStore = create<Store>((set, get) => ({
 
 
 
-  fetchProjectProgressSnapshots: async (pid: string) => {
-    try { set({ projectProgressSnapshots: (await projectProgressApi.getByProject(pid)).data }); }
-    catch (e) { set({ error: (e as Error).message }); }
-  },
-  saveProjectProgressSnapshot: async (snapshot) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const res = await projectProgressApi.save(snapshot);
-      set(s => ({
-        projectProgressSnapshots: snapshot.id
-          ? s.projectProgressSnapshots.map(x => x.id === snapshot.id ? res.data : x)
-          : [...s.projectProgressSnapshots, res.data],
-      }));
-      return res.data;
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteProjectProgressSnapshot: async (id) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await projectProgressApi.remove(id);
-      set(s => ({ projectProgressSnapshots: s.projectProgressSnapshots.filter(x => x.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 }));

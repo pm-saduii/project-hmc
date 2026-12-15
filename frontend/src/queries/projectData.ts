@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { activityApi, crApi, effortApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ChangeRequest, CRItem, Effort, Issue, Member, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, crApi, effortApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectProgressApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Effort, Issue, Member, Milestone, ProjectEnvironment, ProjectProgressSnapshot, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -117,5 +117,21 @@ export const efforts = {
         void queryClient.invalidateQueries({ queryKey: effortList.key(projectId) });
       }
     }, 600));
+  },
+};
+
+// ── Progress snapshots (baseline vs actual % per date) ────────
+// The API has one save (insert or update by id), so it is mapped onto create / update.
+const snapshotList = projectList<ProjectProgressSnapshot>('progress-snapshots', {
+  getByProject: projectProgressApi.getByProject,
+  create: projectProgressApi.save,
+  update: (id, row) => projectProgressApi.save({ ...row, id }),
+  remove: projectProgressApi.remove,
+}, 'end');
+export const progressSnapshots = {
+  ...snapshotList,
+  useMutations: (projectId: string) => {
+    const { create, update, remove } = snapshotList.useMutations(projectId);
+    return { save: (s: Partial<ProjectProgressSnapshot>) => (s.id ? update(s.id, s) : create(s)), remove };
   },
 };
