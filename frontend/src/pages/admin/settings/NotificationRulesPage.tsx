@@ -3,29 +3,31 @@ import toast from 'react-hot-toast';
 import { Btn, C } from '../../../components/Common';
 import { AdminHeader, Switch, hint, input, panel, td, th } from '../../../components/Admin/AdminUi';
 import { notificationsApi, teamsHookProblem, type NotifyRule } from '../../../services/notifications';
+import { useQueryClient } from '@tanstack/react-query';
+import { errorText, qk, useNotifyGlobalHook, useNotifyRules } from '../../../queries';
 
 /** Settings › Notifications: switch rules on/off, choose email / Teams, tune days, default Teams channel. */
 export default function NotificationRulesPage({ eyebrow }: { eyebrow: string }) {
-  const [rules, setRules] = React.useState<NotifyRule[] | null>(null);
-  const [error, setError] = React.useState('');
+  const qc = useQueryClient();
+  const rulesQ = useNotifyRules();
+  const hookQ = useNotifyGlobalHook();
+  const rules = rulesQ.data ?? null;
+  const error = rulesQ.error ? errorText(rulesQ.error) : '';
+  const savedHook = hookQ.data ?? '';
   const [hook, setHook] = React.useState('');
-  const [savedHook, setSavedHook] = React.useState('');
+  React.useEffect(() => { setHook(savedHook); }, [savedHook]);
 
-  React.useEffect(() => {
-    notificationsApi.rules().then(setRules).catch((e) => setError(e instanceof Error ? e.message : 'Unable to load'));
-    notificationsApi.globalHook().then((v) => { setHook(v); setSavedHook(v); }).catch(() => undefined);
-  }, []);
-
+  const setRules = (fn: (list: NotifyRule[]) => NotifyRule[]) => qc.setQueryData<NotifyRule[]>(qk.notifyRules, (list) => (list ? fn(list) : list));
   const patch = async (r: NotifyRule, p: Partial<NotifyRule>) => {
-    setRules((list) => list?.map((x) => (x.id === r.id ? { ...x, ...p } : x)) || null);
+    setRules((list) => list.map((x) => (x.id === r.id ? { ...x, ...p } : x))); // show the change at once
     try { await notificationsApi.saveRule(r.id, p); }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); setRules((list) => list?.map((x) => (x.id === r.id ? r : x)) || null); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); setRules((list) => list.map((x) => (x.id === r.id ? r : x))); }
   };
   const saveHook = async () => {
     const url = hook.trim();
     const problem = teamsHookProblem(url);
     if (problem) { toast.error(problem, { duration: 8000 }); return; }
-    try { await notificationsApi.saveGlobalHook(url); setSavedHook(url); toast.success('Saved'); }
+    try { await notificationsApi.saveGlobalHook(url); qc.setQueryData(qk.notifyGlobalHook, url); toast.success('Saved'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }
   };
 

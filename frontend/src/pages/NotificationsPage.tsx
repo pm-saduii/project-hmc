@@ -6,7 +6,9 @@ import { Btn, C } from '../components/Common';
 import { AdminHeader, F, Pill, input, panel, td, th } from '../components/Admin/AdminUi';
 import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
-import { notificationsApi, teamsHookProblem, type LogRow, type QueueMessage } from '../services/notifications';
+import { notificationsApi, teamsHookProblem } from '../services/notifications';
+import { useQueryClient } from '@tanstack/react-query';
+import { errorText, qk, useNotifyHooks, useNotifyLog, useNotifyPreview } from '../queries';
 import { isClosedStatus, isHyperCareStatus } from '../utils/projectHealth';
 import { useProjectsAccess } from '../services/access';
 
@@ -18,23 +20,19 @@ export default function NotificationsPage() {
   const canSend = role === 'admin' || role === 'team_lead' || [...(accessMap?.values() || [])].some((a) => a.canManage);
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
-  const [queue, setQueue] = React.useState<QueueMessage[] | null>(null);
-  const [date, setDate] = React.useState('');
-  const [log, setLog] = React.useState<LogRow[]>([]);
-  const [error, setError] = React.useState('');
+  const qc = useQueryClient();
+  const previewQ = useNotifyPreview();
+  const log = useNotifyLog().data ?? [];
+  const hooks = useNotifyHooks().data ?? {};
+  const error = previewQ.error ? errorText(previewQ.error, 'Unable to load notifications') : '';
+  const queue = previewQ.data?.messages ?? (previewQ.error ? [] : null);
+  const date = previewQ.data?.date ?? '';
   const [busy, setBusy] = React.useState('');
   const [open, setOpen] = React.useState<Record<string, boolean>>({});
-  const [hooks, setHooks] = React.useState<Record<string, string>>({});
   const [tab, setTab] = React.useState<'queue' | 'history' | 'teams'>('queue');
 
-  const load = React.useCallback(async () => {
-    setError('');
-    try {
-      const [q, l, h] = await Promise.all([notificationsApi.preview(), notificationsApi.log().catch(() => []), notificationsApi.hooks().catch(() => ({}))]);
-      setQueue(q.messages); setDate(q.date); setLog(l); setHooks(h);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load notifications'); setQueue([]); }
-  }, []);
-  React.useEffect(() => { void load(); }, [load]);
+  const load = () => qc.invalidateQueries({ queryKey: ['notifications'] });
+  const setHooks = (fn: (h: Record<string, string>) => Record<string, string>) => qc.setQueryData<Record<string, string>>(qk.notifyHooks, (h) => fn(h ?? {}));
 
   const send = async (keys?: string[]) => {
     setBusy(keys ? keys[0] : 'all');
@@ -44,7 +42,7 @@ export default function NotificationsPage() {
       const failed = results.filter((r) => r.status === 'failed');
       if (failed.length) toast.error(`${sent} sent, ${failed.length} failed: ${failed[0].error}`, { duration: 7000 });
       else toast.success(`${sent} message${sent === 1 ? '' : 's'} sent`);
-      setLog(await notificationsApi.log().catch(() => log));
+      await qc.invalidateQueries({ queryKey: qk.notifyLog });
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not send'); }
     finally { setBusy(''); }
   };

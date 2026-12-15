@@ -4,8 +4,9 @@ import { Plus, X } from 'lucide-react';
 import { Btn, C } from '../../../components/Common';
 import { AdminHeader, Pill, input, panel } from '../../../components/Admin/AdminUi';
 import { useStore } from '../../../store';
-import { teamsApi, type TeamsData } from '../../../services/teams';
-import { adminUsersApi, type AdminUser } from '../../../services/adminUsers';
+import { teamsApi } from '../../../services/teams';
+import { useQueryClient } from '@tanstack/react-query';
+import { qk, useActiveStaff, useTeams } from '../../../queries';
 
 /**
  * Settings › Teams (Super Admin): main teams, their sub-teams and Team Leads.
@@ -13,18 +14,15 @@ import { adminUsersApi, type AdminUser } from '../../../services/adminUsers';
  */
 export default function TeamsPage({ eyebrow, description }: { eyebrow: string; description: string }) {
   const projects = useStore((s) => s.projects);
-  const [data, setData] = React.useState<TeamsData | null>(null);
-  const [users, setUsers] = React.useState<AdminUser[]>([]);
+  const qc = useQueryClient();
+  const data = useTeams().data ?? null;
+  const users = useActiveStaff().data ?? [];
   const [busy, setBusy] = React.useState(false);
   const [newSub, setNewSub] = React.useState<Record<string, string>>({});
   const [newLead, setNewLead] = React.useState<Record<string, string>>({});
   const [newTeam, setNewTeam] = React.useState('');
 
-  const load = React.useCallback(async () => {
-    const [d, u] = await Promise.all([teamsApi.load(true), adminUsersApi.list().catch(() => [])]);
-    setData(d); setUsers(u.filter((x) => x.isActive && !x.isClient));
-  }, []);
-  React.useEffect(() => { void load(); }, [load]);
+  const load = () => qc.invalidateQueries({ queryKey: qk.teams });
 
   const run = async (fn: () => Promise<void>, ok: string) => {
     setBusy(true);

@@ -5,6 +5,7 @@ import { clearAuthCache } from '../services/api';
 import { clearProjectsAccess } from '../services/access';
 import { useStore } from '../store';
 import type { Profile, UserRole } from '../types';
+import { queryClient } from '../queries/client';
 
 interface AuthState {
   user: User | null;
@@ -76,7 +77,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, s) => {
+    } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT') queryClient.clear(); // expired session or sign-out in another tab
       handleSession(s);
     });
 
@@ -159,6 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw new Error(error.message.includes('ROLE_NOT_HELD') ? 'You do not hold that role.' : error.message);
     clearAuthCache();
     clearProjectsAccess();
+    queryClient.clear();
     if (user) await fetchProfile(user.id);
     fetchProjects();
   };
@@ -217,6 +220,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     clearAuthCache();
     clearProjectsAccess();
+    queryClient.clear();
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);

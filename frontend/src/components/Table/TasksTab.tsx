@@ -1,23 +1,23 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Pencil, Trash2, Check, X, SlidersHorizontal } from 'lucide-react';
+import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Sparkles, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Check, SlidersHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
 import { taskApi } from '../../services/api';
 import { methodologyApi, type DeliverableStatus } from '../../services/methodology';
-import { Btn, EditableCell, Card, Modal, FormRow, Input, Select, C, ConfirmModal } from '../Common';
-import { flattenTree, hasChildren, calcDuration, fmtDate, compareWbs, isoToDmy, resourceLabel } from '../../utils';
+import { Btn, Card, Modal, FormRow, Input, Select, C, ConfirmModal } from '../Common';
+import { flattenTree, hasChildren, calcDuration, fmtDate, compareWbs } from '../../utils';
 import SuggestMilestonesModal from './SuggestMilestonesModal';
 import GanttChart, { ZOOM_LEVELS } from '../Gantt/GanttChart';
 import type { Task, ViewMode } from '../../types';
-import { DeliverablesMark, MilestoneMark, PctCell } from './TaskCells';
 import { TaskEditModal, TaskModal } from './TaskModals';
-import { COLS, DEFAULT_COLUMN_VISIBILITY, HDR_H, InsertAction, MANDATORY_COLUMN_IDS, MIN_COLUMN_WIDTHS, NewTaskInsert, PHASE_OPTIONS, PhaseOption, ROW_H, TABLE_BOTTOM_SPACER_ROWS, TASK_STATUS_OPTIONS, TaskColumnId, TaskImportPreview, TaskRow, TaskStatus, calculateDependencyDateRange, calculateEndDateFromWorkingDays, formatPredecessorInput, getColumnPrefsUserKeyFromLocalStorage, getLocalIsoDate, getTaskStatus, getTodayPassword, isNewTaskInsert, makeColumnVisibilityStorageKey, normalizeColumnVisibility, normalizeDateInputToIso, normalizeTaskDateRange, parsePredecessorInput, roundEffortManday, toDependencyType, toDisplayDmy } from './taskUtils';
+import { COLS, DEFAULT_COLUMN_VISIBILITY, HDR_H, InsertAction, MANDATORY_COLUMN_IDS, MIN_COLUMN_WIDTHS, NewTaskInsert, PHASE_OPTIONS, PhaseOption, ROW_H, TABLE_BOTTOM_SPACER_ROWS, TASK_STATUS_OPTIONS, TaskColumnId, TaskImportPreview, TaskRow, TaskStatus, calculateDependencyDateRange, calculateEndDateFromWorkingDays, getColumnPrefsUserKeyFromLocalStorage, getLocalIsoDate, getTaskStatus, getTodayPassword, isNewTaskInsert, makeColumnVisibilityStorageKey, normalizeColumnVisibility, normalizeDateInputToIso, normalizeTaskDateRange, parsePredecessorInput, roundEffortManday, toDependencyType } from './taskUtils';
 import { exportTasksXlsx, exportPlanVsBaselineXlsx, exportTasksPdf, type TaskPdfOptions } from './taskExports';
 import { parseImportRows } from './taskImport';
 import { buildSuggestionPreview } from './taskSuggestions';
 import { TaskCardList, TaskKanban } from './TaskViews';
+import { TaskTableRow, type TaskRowCtx } from './TaskTableRow';
 
 interface Props {
   projectId: string;
@@ -1168,6 +1168,8 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     setColumnVisibility({ ...DEFAULT_COLUMN_VISIBILITY });
   };
 
+  const rowCtx: TaskRowCtx = { cancelNewTask, deliverablesByTask, dragTaskId, dropTarget, expanded, handlePct, handleTableRowDragEnd, handleTableRowDragOver, handleTableRowDragStart, handleTableRowDrop, handleUpdate, handleUpdateDate, handleUpdateDuration, handleUpdatePredecessor, isColumnVisible, openTaskContextMenu, projectMembers, projectTasks, renderedColumnWidths, requestDelete, saveNewTask, selected, setEditModal, setNewTaskInsert, setSelected, tasks, todayIsoDate, toggle, view };
+
   const tableContent = (
     <div style={{ display:'flex', flex:1, flexDirection:'column', height:'100%', overflow:'hidden', minHeight:0 }}>
       {isMobile ? taskCardContent : (
@@ -1193,268 +1195,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
             <div ref={tableBodyRef} onScroll={onTableScroll}
               style={{ height:`calc(100% - ${HDR_H}px)`, minHeight:0, overflowY:'scroll', overflowX:view === 'table' ? 'hidden' : 'auto', width:view === 'table' ? tableContentWidth : undefined, minWidth:view === 'table' ? 0 : 'max-content' }}>
               {loading && <div style={{ padding:40, textAlign:'center', color:C.text3 }}>Loading...</div>}
-              {!loading && visibleWithInsert.map((task, i) => {
-                const isNew = isNewTaskInsert(task);
-                const isPar = !isNew && hasChildren(projectTasks, task.id);
-                const isExp = !isNew && expanded.has(task.id);
-                const isSel = selected === task.id;
-                const rowTask = task as Task;
-                const newRow = task as NewTaskInsert;
-                const canEditEffort = isNew ? !!newRow.parentId : (!isPar && !!rowTask.parentId);
-                const level = isNew ? newRow.level : rowTask.level ?? 0;
-                const durationDays = isNew ? newRow.duration : rowTask.duration;
-                const isDropBefore = !isNew && dropTarget?.id === rowTask.id && dropTarget.position === 'before';
-                const isDropAfter = !isNew && dropTarget?.id === rowTask.id && dropTarget.position === 'after';
-                return (
-                  <div key={task.id}
-                    draggable={!isNew}
-                    onDragStart={!isNew ? handleTableRowDragStart(rowTask) : undefined}
-                    onDragEnd={!isNew ? handleTableRowDragEnd : undefined}
-                    onDragOver={!isNew ? handleTableRowDragOver(rowTask) : undefined}
-                    onDrop={!isNew ? handleTableRowDrop(rowTask) : undefined}
-                    onClick={() => setSelected(task.id)}
-                    onContextMenu={!isNew ? openTaskContextMenu(rowTask) : undefined}
-                    style={{
-                      display:'flex', alignItems:'center', height:ROW_H, width:view === 'table' ? '100%' : undefined, minWidth:view === 'table' ? 0 : undefined,
-                      borderTop: isDropBefore ? `2px solid ${C.primary}` : '1px solid transparent',
-                      borderBottom: isDropAfter ? `2px solid ${C.primary}` : `1px solid ${C.border}`,
-                      background: isNew ? C.primaryBg : isSel ? C.primaryBg : i % 2 === 0 ? C.white : C.bg,
-                      borderLeft: isSel ? `3px solid ${C.primary}` : '3px solid transparent',
-                      cursor: !isNew ? (dragTaskId === rowTask.id ? 'grabbing' : 'grab') : 'pointer',
-                      flexShrink:0,
-                    }}>
-                    {isColumnVisible('wbs') && (
-                      <div style={{ width:renderedColumnWidths[0], minWidth:renderedColumnWidths[0], padding:'0 8px', fontSize:11, color:C.text3, fontFamily:'Poppins, sans-serif', flexShrink:0 }}>{isNew ? '—' : rowTask!.wbs}</div>
-                    )}
-                    {isColumnVisible('taskName') && (
-                      <div style={{
-                        width: renderedColumnWidths[1],
-                        minWidth: renderedColumnWidths[1],
-                        padding:`0 4px 0 ${8 + level * 20}px`,
-                        display:'flex', alignItems:'center', gap:4, flexShrink:0
-                      }}>
-                        {!isNew && (isPar ? (
-                          <button onClick={e => { e.stopPropagation(); toggle(rowTask.id); }}
-                            style={{ width:18, height:18, background:C.primaryBg, border:`1px solid ${C.primary}33`, borderRadius:4, cursor:'pointer', color:C.primary, padding:0, fontSize:11, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                            {isExp ? '▾' : '▸'}
-                          </button>
-                        ) : (
-                          <span style={{ width:18, flexShrink:0, display:'inline-flex', justifyContent:'center' }}>
-                            {!isNew && !!rowTask.parentId && <span style={{ color:C.border2, fontSize:11 }}>└</span>}
-                          </span>
-                        ))}
-                        {!isNew && isPar && <span style={{ color:C.primary, fontSize:11, flexShrink:0 }}>◆</span>}
-                        <EditableCell
-                          value={isNew ? newRow.taskName : rowTask.taskName}
-                          onSave={(v) => {
-                            if (isNew) setNewTaskInsert((prev) => prev ? { ...prev, taskName: v } : prev);
-                            else handleUpdate(rowTask.id, { taskName: v });
-                          }}
-                        />
-                        {!isNew && rowTask.visibility === 'internal' && (
-                          <span title="Internal task: not shown to the customer (External Status, Weekly status, customer PDF)" style={{ flexShrink:0, fontSize:11, fontWeight:700, color:'#475569', background:'#E2E8F0', padding:'0 6px', borderRadius:999 }}>🔒 Internal</span>
-                        )}
-                        {!isNew && rowTask.isMilestone && <MilestoneMark />}
-                        {!isNew && (deliverablesByTask[rowTask.id] || []).length > 0 && <DeliverablesMark list={deliverablesByTask[rowTask.id]} />}
-                      </div>
-                    )}
-                    {isColumnVisible('duration') && (
-                      <div style={{ width:renderedColumnWidths[2], minWidth:renderedColumnWidths[2], padding:'0 6px', flexShrink:0 }}>
-                        <EditableCell
-                          type="number"
-                          value={String(durationDays)}
-                          placeholder="0"
-                          onSave={(value) => {
-                            const duration = Number(value);
-                            if (!Number.isInteger(duration) || duration < 0) {
-                              toast.error('Days must be a whole number greater than or equal to 0');
-                              return;
-                            }
-                            if (isNew) {
-                              const predecessor = newRow.relatedTask ? projectTasks.find((task) => task.id === newRow.relatedTask) : undefined;
-                              const dependencyDates = predecessor && duration > 0
-                                ? calculateDependencyDateRange(predecessor, toDependencyType(newRow.relatedTaskType), Number(newRow.relatedTaskLagDays || 0), duration)
-                                : null;
-                              setNewTaskInsert((prev) => prev ? {
-                                ...prev,
-                                duration,
-                                startDate: dependencyDates?.startDate || prev.startDate,
-                                endDate: dependencyDates?.endDate || calculateEndDateFromWorkingDays(prev.startDate, duration),
-                              } : prev);
-                            } else {
-                              handleUpdateDuration(rowTask.id, value);
-                            }
-                          }}
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('predecessors') && (
-                      <div style={{ width:renderedColumnWidths[3], minWidth:renderedColumnWidths[3], padding:'0 6px', flexShrink:0 }}>
-                        <EditableCell
-                          value={formatPredecessorInput(task, projectTasks)}
-                          placeholder="e.g. 1FS+2d"
-                          onSave={(value) => handleUpdatePredecessor(task, value)}
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('startDate') && (
-                      <div style={{ width:renderedColumnWidths[4], minWidth:renderedColumnWidths[4], padding:'0 6px', flexShrink:0 }}>
-                        <EditableCell
-                          type="date"
-                          value={isNew ? toDisplayDmy(newRow.startDate) : isoToDmy(rowTask.startDate)}
-                          placeholder="—"
-                          onSave={(v) => {
-                            if (isNew) setNewTaskInsert((prev) => {
-                              if (!prev) return prev;
-                              const normalized = normalizeTaskDateRange(v, calculateEndDateFromWorkingDays(normalizeDateInputToIso(v), prev.duration));
-                              if (normalized.adjusted) {
-                                toast.success('End date was moved so it is not before the start date');
-                              }
-                              return { ...prev, startDate: normalized.startDate, endDate: normalized.endDate };
-                            });
-                            else handleUpdateDate(rowTask.id, 'startDate', v);
-                          }}
-                          alwaysSave
-                          style={{ color:isNew ? C.text : isPar ? C.text3 : C.text }}
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('endDate') && (
-                      <div style={{ width:renderedColumnWidths[5], minWidth:renderedColumnWidths[5], padding:'0 6px', flexShrink:0 }}>
-                        <EditableCell
-                          type="date"
-                          value={isNew ? toDisplayDmy(newRow.endDate) : isoToDmy(rowTask.endDate)}
-                          placeholder="—"
-                          onSave={(v) => {
-                            if (isNew) setNewTaskInsert((prev) => {
-                              if (!prev) return prev;
-                              const normalized = normalizeTaskDateRange(prev.startDate, v);
-                              if (normalized.adjusted) {
-                                toast.success('End date was moved so it is not before the start date');
-                              }
-                              return { ...prev, startDate: normalized.startDate, endDate: normalized.endDate, duration: calcDuration(normalized.startDate, normalized.endDate) };
-                            });
-                            else handleUpdateDate(rowTask.id, 'endDate', v);
-                          }}
-                          alwaysSave
-                          style={{ color:isNew ? C.text : isPar ? C.text3 : C.text }}
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('actualFinish') && (
-                      <div style={{ width:renderedColumnWidths[6], minWidth:renderedColumnWidths[6], padding:'0 6px', flexShrink:0 }}>
-                        <EditableCell
-                          type="date"
-                          value={isNew ? toDisplayDmy(newRow.actualFinish) : rowTask.actualFinish ? isoToDmy(rowTask.actualFinish) : ''}
-                          placeholder="—"
-                          onSave={(v) => {
-                            if (isNew) setNewTaskInsert((prev) => prev ? { ...prev, actualFinish: normalizeDateInputToIso(v), percentComplete: v ? 100 : prev.percentComplete } : prev);
-                            else handleUpdateDate(rowTask.id, 'actualFinish', v);
-                          }}
-                          alwaysSave
-                          style={{ color:isNew ? C.text3 : rowTask.actualFinish ? C.green : C.text3 }}
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('percentComplete') && (
-                      <div style={{ width:renderedColumnWidths[7], minWidth:renderedColumnWidths[7], padding:'0 6px', flexShrink:0 }}>
-                        {isNew ? (
-                          <PctCell value={newRow.percentComplete} isParent={false} onSave={(n) => setNewTaskInsert((prev) => prev ? { ...prev, percentComplete: n } : prev)} />
-                        ) : (
-                          <PctCell value={rowTask.percentComplete} isParent={isPar} onSave={(n) => handlePct(rowTask.id, n)} />
-                        )}
-                      </div>
-                    )}
-                    {isColumnVisible('scheduleStatus') && (
-                      <div style={{ width:renderedColumnWidths[8], minWidth:renderedColumnWidths[8], padding:'0 6px', flexShrink:0 }}>
-                        {isNew ? (
-                          <span style={{ color:C.text3 }}>—</span>
-                        ) : (() => {
-                          const isDone = Number(rowTask.percentComplete) >= 100;
-                          const status = isDone ? 'Done' : rowTask.endDate ? rowTask.endDate < todayIsoDate ? 'Delay' : 'Ontrack' : '';
-                          const isDelayed = status === 'Delay';
-                          return (
-                            status
-                              ? <span style={{ display:'inline-flex', alignItems:'center', padding:'3px 7px', borderRadius:5, background:isDelayed ? C.redBg : C.greenBg, color:isDelayed ? C.red : C.green, fontSize:11, fontWeight:700 }}>{status}</span>
-                              : <span style={{ color:C.text3 }}>—</span>
-                          );
-                        })()}
-                      </div>
-                    )}
-                    {isColumnVisible('effortManday') && (
-                      <div style={{ width:renderedColumnWidths[9], minWidth:renderedColumnWidths[9], padding:'0 6px', fontSize:11, color:C.text2, fontFamily:'Poppins, sans-serif', flexShrink:0 }}>
-                        {isNew ? (
-                          <EditableCell
-                            value={String(newRow.effortManday || 0)}
-                            placeholder="0"
-                            onSave={(v) => {
-                              const next = roundEffortManday(Number(v) || 0);
-                              setNewTaskInsert((prev) => prev ? { ...prev, effortManday: next } : prev);
-                            }}
-                            style={{ color: canEditEffort ? C.text : C.text3 }}
-                          />
-                        ) : (
-                          canEditEffort ? (
-                            <EditableCell
-                              value={String(Number(rowTask.effortManday || 0))}
-                              placeholder="0"
-                              onSave={(v) => handleUpdate(rowTask.id, { effortManday: roundEffortManday(Number(v) || 0) })}
-                            />
-                          ) : (
-                            <span title="Auto-calculated from child tasks" style={{ color: C.text3, fontWeight: 600 }}>
-                              {Number(rowTask.effortManday || 0).toFixed(3)}
-                            </span>
-                          )
-                        )}
-                      </div>
-                    )}
-                    {isColumnVisible('resource') && (
-                      <div style={{ width:renderedColumnWidths[10], minWidth:renderedColumnWidths[10], padding:'0 6px', display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
-                        <EditableCell
-                          value={isNew ? newRow.resource : rowTask.resource}
-                          display={isNew ? undefined : resourceLabel(rowTask.resource, projectMembers)}
-                          onSave={(v) => {
-                            if (isNew) setNewTaskInsert((prev) => prev ? { ...prev, resource: v } : prev);
-                            else handleUpdate(rowTask.id, { resource: v });
-                          }}
-                          placeholder="Assign..."
-                        />
-                      </div>
-                    )}
-                    {isColumnVisible('actions') && (
-                      <div style={{ width:renderedColumnWidths[11], minWidth:renderedColumnWidths[11], padding:'0 5px', flexShrink:0, display:'flex', gap:4, justifyContent:'center' }}>
-                        {isNew ? (
-                          <>
-                            <button onClick={e => { e.stopPropagation(); saveNewTask(); }}
-                              title="Save"
-                              style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.primaryBg, border:'none', borderRadius:5, cursor:'pointer', color:C.primary }}>
-                              <Check size={12} />
-                            </button>
-                            <button onClick={e => { e.stopPropagation(); cancelNewTask(); }}
-                              title="Cancel"
-                              style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.border2, border:'none', borderRadius:5, cursor:'pointer', color:C.text2 }}>
-                              <X size={12} />
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button onClick={e => { e.stopPropagation(); setEditModal(rowTask); }}
-                              title="Edit"
-                              style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.primaryBg, border:'none', borderRadius:5, cursor:'pointer', color:C.primary }}>
-                              <Pencil size={12} />
-                            </button>
-                            <button onClick={e => { e.stopPropagation(); requestDelete(rowTask); }}
-                              title="Delete"
-                              style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.redBg, border:'none', borderRadius:5, cursor:'pointer', color:C.red }}>
-                              <Trash2 size={12} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {!loading && visibleWithInsert.map((task, i) => <TaskTableRow key={task.id} task={task} i={i} ctx={rowCtx} />)}
               {!loading && visible.length === 0 && (
                 <div style={{ padding:40, textAlign:'center', color:C.text3 }}>No tasks. Click "+ Add Task".</div>
               )}

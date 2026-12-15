@@ -5,20 +5,8 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 import { Mail } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { Btn, C } from '../components/Common';
-type EmailLog = {
-  id: string;
-  project_id: string | null;
-  project_name: string | null;
-  project_code: string | null;
-  type: 'auto' | 'manual';
-  scheduled_time: string | null;
-  sent_at: string | null;
-  status: 'sent' | 'skipped' | 'failed';
-  recipient: string | null;
-  tasks_count: number;
-  error_message: string | null;
-  created_at: string;
-};
+import { useQueryClient } from '@tanstack/react-query';
+import { errorText, qk, useEmailLogs } from '../queries';
 
 export default function EmailLogsPage() {
   const [sendingAll, setSendingAll] = React.useState(false);
@@ -47,49 +35,20 @@ export default function EmailLogsPage() {
       setSendingAll(false);
     }
   };
-  const [logs, setLogs] = React.useState<EmailLog[]>([]);
+  const qc = useQueryClient();
+  const logsQ = useEmailLogs();
+  const logs = logsQ.data ?? [];
+  const loading = logsQ.isPending || logsQ.isFetching;
+  const [actionError, setError] = React.useState<string | null>(null);
+  const error = actionError ?? (logsQ.error ? errorText(logsQ.error, 'Failed to load') : null);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
   const [filterProject, setFilterProject] = React.useState('');
   const [deleting, setDeleting] = React.useState(false);
 
-  React.useEffect(() => {
-    const loadLogs = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const { data, error } = await supabase
-          .from('email_reminder_logs')
-          .select('id,project_id,project_name,project_code,type,scheduled_time,sent_at,status,recipient,tasks_count,error_message,created_at')
-          .order('created_at', { ascending: false })
-          .limit(200);
-        if (error) throw new Error(error.message);
-        setLogs((data || []) as EmailLog[]);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load');
-      }
-      setLoading(false);
-    };
-    loadLogs();
-  }, []);
-
   const reloadLogs = async () => {
-    setLoading(true);
     setError(null);
-    try {
-      const { data, error } = await supabase
-        .from('email_reminder_logs')
-        .select('id,project_id,project_name,project_code,type,scheduled_time,sent_at,status,recipient,tasks_count,error_message,created_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (error) throw new Error(error.message);
-      setLogs((data || []) as EmailLog[]);
-      setSelectedIds([]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load');
-    }
-    setLoading(false);
+    setSelectedIds([]);
+    await qc.invalidateQueries({ queryKey: qk.emailLogs });
   };
 
   const handleDeleteSelected = async () => {
