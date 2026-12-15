@@ -1,3 +1,4 @@
+import { cx } from '../../utils/cx';
 import toast from 'react-hot-toast';
 import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -182,8 +183,8 @@ export default function AppShell() {
 
   /** Sidebar menu (project-home "Sage" style). `rail` = icons only, labels as tooltips. */
   const renderNav = (rail: boolean, onNavigate?: () => void) => (
-    <nav aria-label="Main menu" className="hmc-side-scroll" onScroll={() => setTip(null)}
-      style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '22px 0 16px' }}>
+    <nav aria-label="Main menu" className="hmc-side-scroll flex-1 overflow-y-auto overflow-x-hidden pt-[22px] px-0 pb-4" onScroll={() => setTip(null)}
+      >
       {groups.map((g, gi) => {
         const foldable = !g.fixed;
         const open = !foldable || openGroup === g.label || rail;
@@ -191,19 +192,18 @@ export default function AppShell() {
         return (
           <div key={g.label} style={{ marginTop: gi > 0 ? 6 : 0 }}>
             {rail ? (
-              gi > 0 && <div aria-hidden="true" style={{ height: 1, margin: '8px 18px', background: 'rgb(255 255 255 / 0.25)' }} />
+              gi > 0 && <div aria-hidden="true" className="h-px my-2 mx-[18px]" style={{ background: 'rgb(255 255 255 / 0.25)' }} />
             ) : (
               <button type="button" disabled={!foldable} aria-expanded={foldable ? open : undefined}
                 onClick={() => foldable && setOpenGroup((x) => (x === g.label ? null : g.label))}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '10px 20px 10px 26px', border: 0, background: 'transparent',
-                  color: '#fff', fontFamily: F, fontSize: 13, fontWeight: 600, textAlign: 'left', cursor: foldable ? 'pointer' : 'default' }}>
-                <span style={{ flex: 1 }}>{g.label}</span>
-                {foldable && !open && here && <span aria-label="Current page is in this group" style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }} />}
+                className="flex items-center gap-2 w-full pt-2.5 pr-5 pb-2.5 pl-[26px] border-0 bg-transparent text-[#fff] font-sans text-[13px] font-semibold text-left" style={{ cursor: foldable ? 'pointer' : 'default' }}>
+                <span className="flex-1">{g.label}</span>
+                {foldable && !open && here && <span aria-label="Current page is in this group" className="w-1.5 h-1.5 rounded-full bg-[#fff]" />}
                 {foldable && <ChevronDown size={14} style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} aria-hidden="true" />}
               </button>
             )}
             {open && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div className="flex flex-col gap-1">
                 {g.items.map((item) => {
                   const on = isActivePath(item);
                   return (
@@ -222,9 +222,9 @@ export default function AppShell() {
                       }}>
                       {/* KMS Theme: the light "tab" slides from the old menu item to the new one */}
                       {on && <motion.span layoutId={onNavigate ? 'side-active-drawer' : 'side-active'} className="hmc-pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                      <span className="press-child" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 13, minWidth: 0, flex: 1 }}>
-                        <span style={{ display: 'inline-flex', flexShrink: 0 }} aria-hidden="true">{item.icon}</span>
-                        {!rail && <span style={{ minWidth: 0, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
+                      <span className="press-child relative z-[1] flex items-center gap-[13px] min-w-0 flex-1" >
+                        <span className="inline-flex shrink-0" aria-hidden="true">{item.icon}</span>
+                        {!rail && <span className="min-w-0 flex-1 whitespace-nowrap overflow-hidden text-ellipsis">{item.label}</span>}
                       </span>
                     </NavLink>
                   );
@@ -239,15 +239,15 @@ export default function AppShell() {
 
   // Brand block at the top of the sidebar (darker, rounded bottom-right corner) with the collapse button.
   const sideHeader = (rail: boolean, extra?: React.ReactNode) => (
-    <div style={{ flexShrink: 0, background: SIDE.deep, borderBottomRightRadius: 36, padding: rail ? '14px 0 16px' : '14px 14px 16px 16px' }}>
-      <div style={{ display: 'flex', flexDirection: rail ? 'column' : 'row', alignItems: 'center', gap: 10 }}>
+    <div className="shrink-0" style={{ background: SIDE.deep, borderBottomRightRadius: 36, padding: rail ? '14px 0 16px' : '14px 14px 16px 16px' }}>
+      <div className="flex items-center gap-2.5" style={{ flexDirection: rail ? 'column' : 'row' }}>
         <button type="button" onClick={() => navigate('/')} title="Dashboard" aria-label="Project Tracking System – Dashboard"
-          style={{ display: 'flex', alignItems: 'center', gap: 10, flex: rail ? undefined : 1, minWidth: 0, border: 0, background: 'transparent', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
-          <span style={{ width: 40, height: 40, borderRadius: 11, background: `linear-gradient(135deg, ${C.primary}, #5E99C9)`, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14, fontFamily: F, flexShrink: 0, boxShadow: '0 0 0 2px rgb(255 255 255 / 0.15)' }}>PT</span>
+          className="flex items-center gap-2.5 min-w-0 border-0 bg-transparent cursor-pointer p-0 text-left" style={{ flex: rail ? undefined : 1 }}>
+          <span className="w-10 h-10 rounded-[11px] text-[#fff] grid place-items-center font-bold text-[14px] font-sans shrink-0 shadow-[0_0_0_2px_rgb(255_255_255_/_0.15)]" style={{ background: `linear-gradient(135deg, ${C.primary}, #5E99C9)` }}>PT</span>
           {!rail && (
-            <span style={{ minWidth: 0, fontFamily: F }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#fff', lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Project Tracking</span>
-              <span style={{ display: 'block', fontSize: 11, color: 'rgb(255 255 255 / 0.6)', whiteSpace: 'nowrap' }}>HMC · Build {commitId}</span>
+            <span className="min-w-0 font-sans">
+              <span className="block text-[13px] font-bold text-[#fff] leading-tight whitespace-nowrap overflow-hidden text-ellipsis">Project Tracking</span>
+              <span className="block text-[11px] whitespace-nowrap" style={{ color: 'rgb(255 255 255 / 0.6)' }}>HMC · Build {commitId}</span>
             </span>
           )}
         </button>
@@ -259,25 +259,21 @@ export default function AppShell() {
   const railToggle = !isTablet && (
     <button type="button" onClick={() => setCollapsed((value) => !value)}
       aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}
-      style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 10, border: 0, cursor: 'pointer',
-        background: 'transparent', color: 'rgb(255 255 255 / 0.85)', boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.18)' }}>
+      className="w-[34px] h-[34px] shrink-0 grid place-items-center rounded-[10px] border-0 cursor-pointer bg-transparent shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.18)]" style={{ color: 'rgb(255 255 255 / 0.85)' }}>
       {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
     </button>
   );
 
   const searchButton = isMobile ? (
-    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" title="Search" style={{ ...iconButton(isDark), background: 'transparent', border: 0, color: '#fff' }}>
+    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" title="Search" className="bg-transparent border-0 text-[#fff]" style={{ ...iconButton(isDark) }}>
       <Search size={17} />
     </button>
   ) : (
     <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search projects and pages" title="Search"
-      style={{
-        display: 'flex', alignItems: 'center', gap: 8, height: 36, width: 260, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontFamily: F,
-        background: surface, border: `1px solid ${border}`, color: textMuted, fontSize: 13, boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-      }}>
+      className="flex items-center gap-2 h-9 w-[260px] py-0 px-3 rounded-full cursor-pointer font-sans text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]" style={{ background: surface, border: `1px solid ${border}`, color: textMuted }}>
       <Search size={15} />
       <span>Search…</span>
-      <kbd style={{ marginLeft: 'auto', fontFamily: F, fontSize: 11, padding: '1px 6px', borderRadius: 5, border: `1px solid ${border}`, color: textMuted }}>
+      <kbd className="ml-auto font-sans text-[11px] py-px px-1.5 rounded-[5px]" style={{ border: `1px solid ${border}`, color: textMuted }}>
         {isMac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </button>
@@ -300,35 +296,35 @@ export default function AppShell() {
       <GlassBackdrop />
       {/* ── Sidebar (tablet = icon rail, PC = full or collapsed) ────────── */}
       {!isMobile && (
-        <aside className="hmc-ease" style={{ width: isRail ? 84 : 256, flexShrink: 0, display: 'flex', flexDirection: 'column', background: SIDE.bg, color: '#fff', position: 'relative', zIndex: 30 }}>
+        <aside className="hmc-ease shrink-0 flex flex-col text-[#fff] relative z-[30]"  style={{ width: isRail ? 84 : 256, background: SIDE.bg }}>
           {sideHeader(isRail, railToggle)}
           {renderNav(isRail)}
         </aside>
       )}
 
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
+      <div className="flex-1 min-w-0 flex flex-col relative z-[1]">
         {/* ── Top bar: phone = coloured bar with menu; tablet / PC = search, notifications, profile on the right ── */}
         {isMobile ? (
-          <header style={{ display: 'flex', alignItems: 'center', gap: 4, height: 56, padding: '0 6px', flexShrink: 0, background: SIDE.bg, color: '#fff', fontFamily: F, zIndex: 100 }}>
-            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" style={{ ...iconButton(isDark), width: 42, height: 42, background: 'transparent', border: 0, color: '#fff' }}>
+          <header className="flex items-center gap-1 h-14 py-0 px-1.5 shrink-0 text-[#fff] font-sans z-[100]" style={{ background: SIDE.bg }}>
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="w-[42px] h-[42px] bg-transparent border-0 text-[#fff]" style={{ ...iconButton(isDark) }}>
               <Menu size={20} />
             </button>
-            <button type="button" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: '#fff', fontFamily: F }}>
-              <span style={{ width: 30, height: 30, borderRadius: 8, background: `linear-gradient(135deg, ${C.primary}, #5E99C9)`, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12 }}>PT</span>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>Project Tracking</span>
+            <button type="button" onClick={() => navigate('/')} className="flex items-center gap-2 border-0 bg-transparent p-0 cursor-pointer text-[#fff] font-sans">
+              <span className="w-[30px] h-[30px] rounded-lg grid place-items-center font-bold text-[12px]" style={{ background: `linear-gradient(135deg, ${C.primary}, #5E99C9)` }}>PT</span>
+              <span className="text-[13px] font-bold">Project Tracking</span>
             </button>
-            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
+            <div className="ml-auto flex items-center gap-0.5">
               {searchButton}
               <NotificationBell isDark={isDark} isMobile onDark />
               {userMenu}
             </div>
           </header>
         ) : (
-          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, height: 60, padding: '0 24px', flexShrink: 0, background: isDark ? page : 'transparent', fontFamily: F, zIndex: 100 }}>
+          <header className="flex items-center justify-end gap-2.5 h-[60px] py-0 px-6 shrink-0 font-sans z-[100]" style={{ background: isDark ? page : 'transparent' }}>
             {searchButton}
             <NotificationBell isDark={isDark} isMobile={false} round />
             <button type="button" onClick={toggle} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}
-              style={{ ...iconButton(isDark), borderRadius: 999, background: surface, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>
+              className="rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.06)]" style={{ ...iconButton(isDark), background: surface }}>
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
             {userMenu}
@@ -337,40 +333,37 @@ export default function AppShell() {
 
         {/* ── Page ───────────────────────────────────────────────────────── */}
         {profile?.role === 'sponsor' && (
-          <div role="status" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 12, fontFamily: F, background: '#F3E8FF', color: '#6B21A8', borderBottom: '1px solid #E9D5FF' }}>
+          <div role="status" className="shrink-0 flex items-center gap-2 py-1.5 px-4 text-[12px] font-sans bg-[#F3E8FF] text-[#6B21A8] border-b border-b-[#E9D5FF]">
             <b>View only</b> · Acting as Project Sponsor: every project and report is visible, nothing can be changed.
-            {(profile.roles || []).length > 1 && <span style={{ color: '#7E22CE' }}>Switch role from your user menu to edit.</span>}
+            {(profile.roles || []).length > 1 && <span className="text-[#7E22CE]">Switch role from your user menu to edit.</span>}
           </div>
         )}
-        <main style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
-          <div ref={pageRef} data-solid={SOLID_PAGES.test(location.pathname) ? '' : undefined} style={{ height: '100%' }}>
+        <main className="flex-1 min-h-0 min-w-0 overflow-hidden">
+          <div ref={pageRef} data-solid={SOLID_PAGES.test(location.pathname) ? '' : undefined} className="h-full">
             <Outlet />
           </div>
         </main>
 
         {/* ── Phone bottom bar (white, rounded top; the current page's icon sits in a coloured pill) ── */}
         {isMobile && (
-          <nav aria-label="Quick menu" style={{
-            display: 'flex', flexShrink: 0, padding: '6px 8px', paddingBottom: 'max(6px, env(safe-area-inset-bottom))', fontFamily: F,
-            background: surface, borderRadius: '22px 22px 0 0', boxShadow: '0 -6px 24px rgba(30, 27, 75, 0.12)',
-          }}>
+          <nav aria-label="Quick menu" className="flex shrink-0 py-1.5 px-2 font-sans shadow-[0_-6px_24px_rgba(30,27,75,0.12)]" style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))', background: surface, borderRadius: '22px 22px 0 0' }}>
             {workspaceItems.filter((item) => !['/one-page', '/external-status', '/budget', '/methodology', '/notifications'].includes(item.to)).map((item) => {
               const on = isActivePath(item);
               return (
                 <NavLink key={item.to} to={item.to} end={item.end}
                   style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 54,
                     textDecoration: 'none', fontSize: 11, fontWeight: on ? 600 : 500, color: on ? SIDE.bg : textMuted }}>
-                  <span aria-hidden="true" className="press-child" style={{ position: 'relative', display: 'grid', placeItems: 'center', width: 46, height: 30, borderRadius: 999, color: on ? '#fff' : textMuted, transformOrigin: 'center' }}>
-                    {on && <motion.span layoutId="tab-active" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: SIDE.bg }} transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                    <span style={{ position: 'relative', display: 'grid' }}>{item.icon}</span>
+                  <span aria-hidden="true" className="press-child relative grid place-items-center w-[46px] h-[30px] rounded-full"  style={{ color: on ? '#fff' : textMuted, transformOrigin: 'center' }}>
+                    {on && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-full" style={{ background: SIDE.bg }} transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                    <span className="relative grid">{item.icon}</span>
                   </span>
-                  <span style={{ maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                  <span className="max-w-full whitespace-nowrap overflow-hidden text-ellipsis">{item.label}</span>
                 </NavLink>
               );
             })}
             <button type="button" onClick={() => setDrawerOpen(true)} aria-label="More menu"
-              style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 54, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 11, fontWeight: 500, color: textMuted, fontFamily: F }}>
-              <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 46, height: 30 }}><MoreHorizontal size={18} /></span>
+              className="flex-1 flex flex-col items-center justify-center gap-0.5 h-[54px] border-0 bg-transparent cursor-pointer text-[11px] font-medium font-sans" style={{ color: textMuted }}>
+              <span aria-hidden="true" className="grid place-items-center w-[46px] h-[30px]"><MoreHorizontal size={18} /></span>
               More
             </button>
           </nav>
@@ -379,8 +372,7 @@ export default function AppShell() {
 
       {/* Menu name next to an icon in the rail (fixed, so the scrolling menu does not cut it off) */}
       {tip && (
-        <div role="tooltip" style={{ position: 'fixed', left: tip.x, top: tip.y, transform: 'translateY(-50%)', zIndex: 600, pointerEvents: 'none',
-          background: '#1E293B', color: '#fff', fontFamily: F, fontSize: 13, fontWeight: 500, padding: '6px 12px', borderRadius: 8, whiteSpace: 'nowrap', boxShadow: C.shadow2 }}>
+        <div role="tooltip" className="fixed z-[600] pointer-events-none bg-[#1E293B] text-[#fff] font-sans text-[13px] font-medium py-1.5 px-3 rounded-lg whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.10)]" style={{ left: tip.x, top: tip.y, transform: 'translateY(-50%)' }}>
           {tip.label}
         </div>
       )}
@@ -389,12 +381,12 @@ export default function AppShell() {
 
       {/* ── Phone drawer ──────────────────────────────────────────────── */}
       {isMobile && drawerOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Menu" style={{ position: 'fixed', inset: 0, zIndex: 400 }}>
-          <div className="animate-fade-in" onClick={() => setDrawerOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
-          <div className="animate-drawer-in" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 290, maxWidth: '88%', background: SIDE.bg, color: '#fff', display: 'flex', flexDirection: 'column', boxShadow: C.shadow2 }}>
+        <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[400]">
+          <div className={cx('animate-fade-in', 'absolute inset-0 bg-[rgba(15,23,42,0.45)]')} onClick={() => setDrawerOpen(false)}  />
+          <div className={cx('animate-drawer-in', 'absolute top-0 bottom-0 left-0 w-[290px] max-w-[88%] text-[#fff] flex flex-col shadow-[0_4px_16px_rgba(0,0,0,0.10)]')}  style={{ background: SIDE.bg }}>
             {sideHeader(false, (
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu"
-                style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', border: 0, borderRadius: 10, background: 'transparent', color: '#fff', cursor: 'pointer' }}>
+                className="w-10 h-10 grid place-items-center border-0 rounded-[10px] bg-transparent text-[#fff] cursor-pointer">
                 <X size={20} />
               </button>
             ))}
@@ -459,37 +451,28 @@ function NotificationBell({ isDark, isMobile, onDark = false, round = false }: {
   const items = [...overdue, ...upcoming, ...dueMilestones];
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((value) => !value)} aria-label={`Notifications, ${items.length}`} title="Notifications"
-        style={{ ...iconButton(isDark), position: 'relative',
-          ...(onDark ? { background: 'transparent', border: 0, color: '#fff' } : {}),
-          ...(round ? { borderRadius: 999, background: isDark ? '#1E293B' : C.white, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' } : {}) }}>
+        className="relative" style={{ ...iconButton(isDark), ...(onDark ? { background: 'transparent', border: 0, color: '#fff' } : {}), ...(round ? { borderRadius: 999, background: isDark ? '#1E293B' : C.white, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' } : {}) }}>
         <Bell size={17} />
         {items.length > 0 && (
-          <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: C.red, color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>
+          <span className="absolute -top-1 -right-1 min-w-4 h-4 py-0 px-1 rounded-full bg-red-500 text-[#fff] text-[11px] font-bold grid place-items-center">
             {items.length > 99 ? '99+' : items.length}
           </span>
         )}
       </button>
       {open && (
-        <div className="glass-pop animate-drop-in" style={{
-          position: isMobile ? 'fixed' : 'absolute', top: isMobile ? 56 : 42, right: isMobile ? 12 : 0, left: isMobile ? 12 : 'auto',
-          width: isMobile ? 'auto' : 320, background: C.white, border: `1px solid ${C.border}`, borderRadius: 14,
-          boxShadow: C.shadow2, zIndex: 300, padding: 12, maxHeight: 360, overflowY: 'auto', fontFamily: F,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Notifications</div>
-            <span style={{ fontSize: 11, color: C.text3 }}>{items.length} items</span>
+        <div className={cx('glass-pop animate-drop-in', 'bg-white border border-line rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.10)] z-[300] p-3 max-h-[360px] overflow-y-auto font-sans')}  style={{ position: isMobile ? 'fixed' : 'absolute', top: isMobile ? 56 : 42, right: isMobile ? 12 : 0, left: isMobile ? 12 : 'auto', width: isMobile ? 'auto' : 320 }}>
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="text-[13px] font-bold text-ink">Notifications</div>
+            <span className="text-[11px] text-ink-3">{items.length} items</span>
           </div>
           {items.length === 0 ? (
-            <div style={{ color: C.text2, fontSize: 13 }}>No new notifications.</div>
+            <div className="text-ink-2 text-[13px]">No new notifications.</div>
           ) : items.map((item) => (
-            <div key={item.id} style={{
-              padding: '10px 12px', borderRadius: 12, marginBottom: 8, display: 'flex', flexDirection: 'column', gap: 4,
-              border: `1px solid ${item.overdue ? C.red : C.green}`, background: item.overdue ? '#FEF2F2' : '#ECFDF5',
-            }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{item.title}</div>
-              <div style={{ fontSize: 11, color: C.text2 }}>{item.subtitle}</div>
+            <div key={item.id} className="py-2.5 px-3 rounded-xl mb-2 flex flex-col gap-1" style={{ border: `1px solid ${item.overdue ? C.red : C.green}`, background: item.overdue ? '#FEF2F2' : '#ECFDF5' }}>
+              <div className="text-[13px] font-bold text-ink">{item.title}</div>
+              <div className="text-[11px] text-ink-2">{item.subtitle}</div>
             </div>
           ))}
         </div>
@@ -517,49 +500,48 @@ function UserMenu({ name, email, role, roles, isDark, isMobile, onDark = false, 
   const menuButton: React.CSSProperties = { display: 'block', width: '100%', textAlign: 'left', padding: '10px 14px', border: 0, background: 'transparent', fontSize: 13, cursor: 'pointer', color: C.text, fontFamily: F };
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="relative">
       {/* Avatar in a ring (as in project-home); on PC a white pill with name and role */}
       <button type="button" onClick={() => setOpen((value) => !value)} aria-label="Account menu" aria-expanded={open}
-        style={{ display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: isMobile ? 4 : '0 12px 0 3px', border: 0, borderRadius: 999, cursor: 'pointer', fontFamily: F,
-          background: isMobile ? 'transparent' : isDark ? '#1E293B' : C.white, boxShadow: isMobile ? 'none' : '0 1px 2px rgba(0,0,0,0.06)' }}>
-        <span className="hmc-ring" style={{ width: 38, height: 38, borderRadius: '50%', padding: 2.5, display: 'grid', flexShrink: 0 }}>
-          <span style={{ borderRadius: '50%', padding: 2, display: 'grid', background: onDark ? SIDE.bg : isDark ? '#1E293B' : C.white }}>
-            <span style={{ borderRadius: '50%', background: C.primaryBg, color: C.primary, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 }}>
+        className="flex items-center gap-2.5 h-11 border-0 rounded-full cursor-pointer font-sans" style={{ padding: isMobile ? 4 : '0 12px 0 3px', background: isMobile ? 'transparent' : isDark ? '#1E293B' : C.white, boxShadow: isMobile ? 'none' : '0 1px 2px rgba(0,0,0,0.06)' }}>
+        <span className="hmc-ring w-[38px] h-[38px] rounded-full p-[2.5px] grid shrink-0" >
+          <span className="rounded-full p-0.5 grid" style={{ background: onDark ? SIDE.bg : isDark ? '#1E293B' : C.white }}>
+            <span className="rounded-full bg-brand-light text-brand grid place-items-center text-[11px] font-bold">
               {name.substring(0, 2).toUpperCase()}
             </span>
           </span>
         </span>
         {!isMobile && (
           <>
-            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.25, minWidth: 0 }}>
-              <span style={{ maxWidth: 180, fontSize: 13, fontWeight: 600, color: isDark ? '#F1F5F9' : C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
-              <span style={{ fontSize: 11, fontWeight: 500, padding: '0 8px', borderRadius: 999, background: C.primaryBg, color: C.primary }}>{roleLabel}</span>
+            <span className="flex flex-col items-start leading-tight min-w-0">
+              <span className="max-w-[180px] text-[13px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: isDark ? '#F1F5F9' : C.text }}>{name}</span>
+              <span className="text-[11px] font-medium py-0 px-2 rounded-full bg-brand-light text-brand">{roleLabel}</span>
             </span>
             <ChevronDown size={14} color={isDark ? '#94A3B8' : C.text3} style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} />
           </>
         )}
       </button>
       {open && (
-        <div className="glass-pop animate-drop-in" style={{ position: 'absolute', right: 0, top: 52, width: 230, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, overflow: 'hidden', zIndex: 300 }}>
-          <div style={{ padding: '10px 14px', borderBottom: `1px solid ${C.border}`, fontFamily: F }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-            <div style={{ fontSize: 11, color: C.text2, overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div>
-            <div style={{ fontSize: 11, color: C.text2 }}>Acting as: <b style={{ color: C.primary }}>{roleLabel}</b></div>
+        <div className={cx('glass-pop animate-drop-in', 'absolute right-0 top-[52px] w-[230px] bg-white border border-line rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden z-[300]')} >
+          <div className="py-2.5 px-3.5 border-b border-b-line font-sans">
+            <div className="text-[13px] font-semibold text-ink overflow-hidden text-ellipsis">{name}</div>
+            <div className="text-[11px] text-ink-2 overflow-hidden text-ellipsis">{email}</div>
+            <div className="text-[11px] text-ink-2">Acting as: <b className="text-brand">{roleLabel}</b></div>
           </div>
           {roles.length > 1 && (
-            <div role="group" aria-label="Switch role" style={{ padding: '6px 0', borderBottom: `1px solid ${C.border}` }}>
-              <div style={{ padding: '2px 14px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: C.text3 }}>SWITCH ROLE</div>
+            <div role="group" aria-label="Switch role" className="py-1.5 px-0 border-b border-b-line">
+              <div className="pt-0.5 px-3.5 pb-1 text-[10px] font-bold tracking-[0.06em] text-ink-3">SWITCH ROLE</div>
               {roles.map((r) => (
                 <button key={r} type="button" disabled={r === role} aria-pressed={r === role}
                   onClick={() => { setOpen(false); onSwitch(r); }}
-                  style={{ ...menuButton, padding: '7px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: r === role ? 'default' : 'pointer', fontWeight: r === role ? 700 : 400, color: r === role ? C.primary : C.text }}>
-                  {ROLE_LABEL[r]}{r === role && <span style={{ fontSize: 11 }}>✓</span>}
+                  className="py-[7px] px-3.5 flex justify-between items-center" style={{ ...menuButton, cursor: r === role ? 'default' : 'pointer', fontWeight: r === role ? 700 : 400, color: r === role ? C.primary : C.text }}>
+                  {ROLE_LABEL[r]}{r === role && <span className="text-[11px]">✓</span>}
                 </button>
               ))}
             </div>
           )}
           <button type="button" onClick={() => { setOpen(false); onTimesheet(); }} style={menuButton}>My Timesheet</button>
-          <button type="button" onClick={() => { setOpen(false); onSignOut(); }} style={{ ...menuButton, borderTop: `1px solid ${C.border}`, color: C.red, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button type="button" onClick={() => { setOpen(false); onSignOut(); }} className="border-t border-t-line text-red-500 flex items-center gap-2" style={{ ...menuButton }}>
             <LogOut size={14} /> Sign out
           </button>
         </div>

@@ -1,8 +1,9 @@
+import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { BookOpen, CheckCircle2, Link2, ListPlus, Wand2, ChevronDown, ChevronRight, Circle, CircleDot, ExternalLink, FileBarChart, FileDown, FileText, LayoutGrid, List, Lock, PenLine, Presentation, Repeat, Timer, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { FormModal } from '../Admin/AdminUi';
+import { FormModal, tw } from '../Admin/AdminUi';
 import { projectPath } from '../../utils/projectRoutes';
 import SignoffFormModal from '../Documents/SignoffFormModal';
 import MethodBoard from '../Methodology/MethodBoard';
@@ -94,9 +95,9 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
-    return <div style={{ padding: 24, fontSize: 13, color: C.red, fontFamily: F }}>{/relation|schema cache/i.test(error) ? 'Deliverables are not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.' : error}</div>;
+    return <div className="p-6 text-[13px] text-red-500 font-sans">{/relation|schema cache/i.test(error) ? 'Deliverables are not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.' : error}</div>;
   }
-  if (!method) return <div style={{ padding: 24, fontSize: 13, color: C.text2, fontFamily: F }}>Loading…</div>;
+  if (!method) return <div className="p-6 text-[13px] text-ink-2 font-sans">Loading…</div>;
 
   const deliverablesOf = (phaseId: string) => method.deliverables
     .filter((d) => d.active && d.phaseId === phaseId && !(isClient && d.internalOnly))
@@ -209,18 +210,18 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                         return (
                           <tr key={d.id}>
                             <td style={cell}>
-                              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <div className="font-semibold flex items-center gap-1.5 flex-wrap">
                                 {d.name}
-                                {d.requiresSignoff && <span title="Needs the customer's signature" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600, color: '#047857', background: C.greenBg, padding: '0 6px', borderRadius: 999 }}><PenLine size={11} />Sign-off</span>}
-                                {d.internalOnly && <span title="Internal — not shared with the customer" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600, color: C.text2, background: C.bg2, padding: '0 6px', borderRadius: 999 }}><Lock size={11} />Internal</span>}
+                                {d.requiresSignoff && <span title="Needs the customer's signature" className="inline-flex items-center gap-[3px] text-[11px] font-semibold text-[#047857] bg-emerald-100 py-0 px-1.5 rounded-full"><PenLine size={11} />Sign-off</span>}
+                                {d.internalOnly && <span title="Internal — not shared with the customer" className="inline-flex items-center gap-[3px] text-[11px] font-semibold text-ink-2 bg-page-2 py-0 px-1.5 rounded-full"><Lock size={11} />Internal</span>}
                               </div>
-                              <div style={{ fontSize: 11, color: C.text3, display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
+                              <div className="text-[11px] text-ink-3 flex gap-2 flex-wrap mt-0.5">
                                 {stepName(d.stepId) && <span>{stepName(d.stepId)}</span>}
                                 {d.format && <span>· {d.format}</span>}
-                                {d.templateUrl && <a href={d.templateUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: C.primary, fontWeight: 600 }}><FileDown size={11} />Template</a>}
+                                {d.templateUrl && <a href={d.templateUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-[3px] text-brand font-semibold"><FileDown size={11} />Template</a>}
                                 {d.requiresSignoff && activeProject && (
                                   <button type="button" onClick={() => setSignoffFor(d)} title="Fill in the company sign-off form and download it as Word"
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 3, border: 0, background: 'transparent', padding: 0, color: C.primary, fontWeight: 600, fontFamily: F, fontSize: 11, cursor: 'pointer' }}>
+                                    className="inline-flex items-center gap-[3px] border-0 bg-transparent p-0 text-brand font-semibold font-sans text-[11px] cursor-pointer">
                                     <FileText size={11} />Sign-off form
                                   </button>
                                 )}
@@ -228,20 +229,20 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                             </td>
                             <td style={cell}>
                               {canWrite ? (
-                                <select value={owner} onChange={(e) => void save(d, { owner: e.target.value as Owner })} aria-label={`${d.name} owner`} style={{ ...input, color: OWNER_INFO[owner].fg }}>
+                                <select value={owner} onChange={(e) => void save(d, { owner: e.target.value as Owner })} aria-label={`${d.name} owner`} className={cx(tw.input)} style={{ color: OWNER_INFO[owner].fg }}>
                                   {(Object.keys(OWNER_INFO) as Owner[]).map((o) => <option key={o} value={o}>{OWNER_INFO[o].label}</option>)}
                                 </select>
-                              ) : <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 8px', borderRadius: 999, background: OWNER_INFO[owner].bg, color: OWNER_INFO[owner].fg }}>{owner}</span>}
+                              ) : <span className="text-[11px] font-bold py-px px-2 rounded-full" style={{ background: OWNER_INFO[owner].bg, color: OWNER_INFO[owner].fg }}>{owner}</span>}
                             </td>
                             <td style={cell}>
                               {canWrite ? (
                                 <select value={status} onChange={(e) => void changeStatus(d, e.target.value as DeliverableStatus)} aria-label={`${d.name} status`}
-                                  style={{ ...input, width: '100%', background: info.bg, color: info.fg, fontWeight: 600, borderColor: 'transparent' }}>
+                                  className={cx(tw.input, '!w-full !font-semibold !border-transparent')} style={{ background: info.bg, color: info.fg }}>
                                   {statusesFor(d).map((s) => <option key={s} value={s}>{STATUS_INFO[s].label}</option>)}
                                 </select>
-                              ) : <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: info.bg, color: info.fg }}>{info.label}</span>}
+                              ) : <span className="text-[11px] font-bold py-0.5 px-2 rounded-full" style={{ background: info.bg, color: info.fg }}>{info.label}</span>}
                               {taskOf(d) && status !== 'not_required' && (
-                                <span style={{ display: 'block', fontSize: 11, color: C.text3, marginTop: 2 }}
+                                <span className="block text-[11px] text-ink-3 mt-0.5"
                                   title="Follows the linked task: 0% Planned · 1–99% Draft · Done Final / Signed. Client review and Not required are kept.">
                                   auto from task
                                 </span>
@@ -253,14 +254,14 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                             </td>
                             <td style={cell}>
                               {taskOf(d)?.endDate
-                                ? <span title="From the linked task — change it in Tasks">{fmtDate(taskOf(d)!.endDate)}<span style={{ display: 'block', fontSize: 11, color: C.text3 }}>from task</span></span>
+                                ? <span title="From the linked task — change it in Tasks">{fmtDate(taskOf(d)!.endDate)}<span className="block text-[11px] text-ink-3">from task</span></span>
                                 : canWrite
                                   ? <Input type="date" value={st?.dueDate || ''} onChange={(v) => void save(d, { dueDate: v || null })} aria-label={`${d.name} due date`} style={{ minWidth: 130 }} />
                                   : fmtDate(st?.dueDate || '')}
                             </td>
                             <td style={cell}>
                               {taskFinishOf(d)
-                                ? <span title="Finish date of the linked task — change it in Tasks">{fmtDate(taskFinishOf(d))}<span style={{ display: 'block', fontSize: 11, color: C.text3 }}>from task</span></span>
+                                ? <span title="Finish date of the linked task — change it in Tasks">{fmtDate(taskFinishOf(d))}<span className="block text-[11px] text-ink-3">from task</span></span>
                                 : canWrite
                                   ? <Input type="date" value={st?.completedDate || ''} onChange={(v) => void save(d, { completedDate: v || null })} aria-label={`${d.name} completed date`} style={{ minWidth: 130 }} />
                                   : fmtDate(st?.completedDate || '')}
@@ -273,49 +274,48 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div style={{ padding: '16px 24px 32px', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
+    <div className="pt-4 px-6 pb-8 flex flex-col gap-4 font-sans">
       {/* Title, view switch */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Project methodology</div>
-          <div style={{ fontSize: 13, color: C.text2 }}>{current ? <>Now in <strong style={{ color: '#0A3F68' }}>{current.name}</strong>{hasGate(current) && !passed(current.id) && gateReady(current.id) && <span style={{ color: '#047857', fontWeight: 600 }}> · gate ready to pass</span>}</> : 'All phases passed'}</div>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex-1 min-w-[220px]">
+          <div className="text-[16px] font-bold text-ink">Project methodology</div>
+          <div className="text-[13px] text-ink-2">{current ? <>Now in <strong className="text-[#0A3F68]">{current.name}</strong>{hasGate(current) && !passed(current.id) && gateReady(current.id) && <span className="text-[#047857] font-semibold"> · gate ready to pass</span>}</> : 'All phases passed'}</div>
         </div>
         {canWrite && (
-          <Btn small variant="outline" onClick={() => setCreating(true)} title="Add tasks to the plan for the methodology phases, steps and deliverables"><ListPlus size={14} style={{ marginRight: 6 }} />Create tasks</Btn>
+          <Btn small variant="outline" onClick={() => setCreating(true)} title="Add tasks to the plan for the methodology phases, steps and deliverables"><ListPlus size={14} className="mr-1.5" />Create tasks</Btn>
         )}
         {canWrite && tasks.length > 0 && (
-          <Btn small variant="outline" onClick={() => setMatching(true)} title="Link deliverables to tasks in the plan"><Wand2 size={14} style={{ marginRight: 6 }} />Link tasks</Btn>
+          <Btn small variant="outline" onClick={() => setMatching(true)} title="Link deliverables to tasks in the plan"><Wand2 size={14} className="mr-1.5" />Link tasks</Btn>
         )}
-        <div role="group" aria-label="View" style={{ display: 'inline-flex', border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden' }}>
+        <div role="group" aria-label="View" className="inline-flex border border-line rounded-lg overflow-hidden">
           {([['board', 'Board', <LayoutGrid key="b" size={14} />], ['list', 'List', <List key="l" size={14} />]] as const).map(([key, label, icon]) => (
             <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', border: 0, cursor: 'pointer', fontFamily: F, fontSize: 13, fontWeight: 600,
-                background: view === key ? C.primary : C.white, color: view === key ? '#fff' : C.text2 }}>{icon}{label}</button>
+              className="inline-flex items-center gap-1.5 h-8 py-0 px-3 border-0 cursor-pointer font-sans text-[13px] font-semibold" style={{ background: view === key ? C.primary : C.white, color: view === key ? '#fff' : C.text2 }}>{icon}{label}</button>
           ))}
         </div>
       </div>
 
       {/* Quick tools */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 10 }}>
+      <div className="grid grid-cols-[repeat(auto-fill,_minmax(170px,_1fr))] gap-2.5">
         {tools.filter((t) => t.show !== false).map((t) => (
           <button key={t.key} type="button" onClick={t.run}
-            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', textAlign: 'left', fontFamily: F }}
+            className="flex items-center gap-2.5 py-2.5 px-3 rounded-xl border border-line bg-white cursor-pointer text-left font-sans"
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#B8D3EA'; e.currentTarget.style.background = '#F8FAFF'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.background = C.white; }}>
-            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10, background: C.primaryBg, color: C.primary, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{t.icon}</span>
-            <span style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text }}>{t.label}</span>
-              <span style={{ display: 'block', fontSize: 11, color: C.text3 }}>{t.sub}</span>
+            <span aria-hidden="true" className="w-[34px] h-[34px] rounded-[10px] bg-brand-light text-brand grid place-items-center shrink-0">{t.icon}</span>
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold text-ink">{t.label}</span>
+              <span className="block text-[11px] text-ink-3">{t.sub}</span>
             </span>
           </button>
         ))}
         {signoffs.length > 0 && activeProject && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: `1px solid ${C.border}`, background: C.white, fontFamily: F }}>
-            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10, background: C.greenBg, color: '#047857', display: 'grid', placeItems: 'center', flexShrink: 0 }}><PenLine size={18} /></span>
-            <span style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text }}>Sign-off form</span>
+          <label className="flex items-center gap-2.5 py-2.5 px-3 rounded-xl border border-line bg-white font-sans">
+            <span aria-hidden="true" className="w-[34px] h-[34px] rounded-[10px] bg-emerald-100 text-[#047857] grid place-items-center shrink-0"><PenLine size={18} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold text-ink">Sign-off form</span>
               <select value="" onChange={(e) => { const d = signoffs.find((x) => x.id === e.target.value); if (d) setSignoffFor(d); }} aria-label="Choose a deliverable to sign off"
-                style={{ width: '100%', border: 0, padding: 0, background: 'transparent', fontFamily: F, fontSize: 11, color: C.primary, cursor: 'pointer' }}>
+                className="w-full border-0 p-0 bg-transparent font-sans text-[11px] text-brand cursor-pointer">
                 <option value="">Choose a deliverable…</option>
                 {signoffs.map((d) => <option key={d.id} value={d.id}>{d.shortName || d.name}</option>)}
               </select>
@@ -325,7 +325,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       </div>
 
       {view === 'board' && (
-        <section style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 16, padding: '6px 6px 4px' }}>
+        <section className="bg-white border border-line rounded-2xl pt-1.5 px-1.5 pb-1">
           <MethodBoard
             phases={phases}
             stepsOf={stepsOf}
@@ -347,15 +347,14 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
               const isPassed = passed(p.id);
               const isCurrent = current?.id === p.id;
               return (
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', padding: '1px 8px', borderRadius: 999,
-                    background: isPassed ? C.greenBg : isCurrent ? '#FEF3C7' : C.bg2, color: isPassed ? '#047857' : isCurrent ? '#B45309' : C.text3 }}>
+                <div className="w-full flex flex-col items-center gap-1">
+                  <span className="text-[10px] font-extrabold tracking-[0.06em] py-px px-2 rounded-full" style={{ background: isPassed ? C.greenBg : isCurrent ? '#FEF3C7' : C.bg2, color: isPassed ? '#047857' : isCurrent ? '#B45309' : C.text3 }}>
                     {isPassed ? 'PASSED' : isCurrent ? 'NOW' : 'UPCOMING'}
                   </span>
-                  <div style={{ width: '80%', height: 4, borderRadius: 2, background: C.bg2 }}>
-                    <div style={{ width: `${list.length ? (done / list.length) * 100 : 0}%`, height: '100%', borderRadius: 2, background: isPassed ? C.green : C.primary }} />
+                  <div className="w-[80%] h-1 rounded-sm bg-page-2">
+                    <div className="h-full rounded-sm" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%`, background: isPassed ? C.green : C.primary }} />
                   </div>
-                  <span style={{ fontSize: 11, color: C.text3 }}>{done}/{list.length} deliverables</span>
+                  <span className="text-[11px] text-ink-3">{done}/{list.length} deliverables</span>
                 </div>
               );
             }}
@@ -367,13 +366,13 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
               const isCurrent = current?.id === p.id;
               const gate = gateOf(p.id);
               return (
-                <div style={{ padding: '8px 10px', borderRadius: 10, border: `1px dashed ${isPassed ? '#86EFAC' : C.border2}`, background: isPassed ? '#F0FDF4' : '#F8FAFC' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: isPassed ? '#047857' : C.text2 }}>
-                    <span aria-hidden="true" style={{ width: 8, height: 8, transform: 'rotate(45deg)', background: isPassed ? C.green : C.text3 }} />
+                <div className="py-2 px-2.5 rounded-[10px]" style={{ border: `1px dashed ${isPassed ? '#86EFAC' : C.border2}`, background: isPassed ? '#F0FDF4' : '#F8FAFC' }}>
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: isPassed ? '#047857' : C.text2 }}>
+                    <span aria-hidden="true" className="w-2 h-2" style={{ transform: 'rotate(45deg)', background: isPassed ? C.green : C.text3 }} />
                     GATE {isPassed && gate?.passedAt ? `· ${fmtDate(gate.passedAt.slice(0, 10))}` : ''}
-                    {!isPassed && gateReady(p.id) && <span style={{ marginLeft: 'auto', fontSize: 10, fontWeight: 800, color: '#047857', background: C.greenBg, padding: '0 6px', borderRadius: 999 }}>READY</span>}
+                    {!isPassed && gateReady(p.id) && <span className="ml-auto text-[10px] font-extrabold text-[#047857] bg-emerald-100 py-0 px-1.5 rounded-full">READY</span>}
                   </div>
-                  <div title={p.gate} style={{ fontSize: 11, color: C.text2, marginTop: 2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.gate}</div>
+                  <div title={p.gate} className="text-[11px] text-ink-2 mt-0.5 overflow-hidden" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{p.gate}</div>
                   {!isPassed && <GateChecks deliverables={list.length - missing.length} deliverableTotal={list.length} tasks={phaseTasks(p.id)} />}
                   {canManage && isCurrent && !isPassed && (
                     <Btn small onClick={() => setConfirmGate({ phaseId: p.id, pass: true })} disabled={!!gateBusy || missing.length > 0}
@@ -382,17 +381,17 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                   )}
                   {canManage && isPassed && (
                     <button type="button" onClick={() => setConfirmGate({ phaseId: p.id, pass: false })} disabled={!!gateBusy}
-                      style={{ marginTop: 4, border: 0, background: 'transparent', padding: 0, fontFamily: F, fontSize: 11, color: C.text2, cursor: 'pointer', textDecoration: 'underline' }}>Reopen</button>
+                      className="mt-1 border-0 bg-transparent p-0 font-sans text-[11px] text-ink-2 cursor-pointer underline">Reopen</button>
                   )}
                 </div>
               );
             }}
           />
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', padding: '6px 12px 8px', fontSize: 11, color: C.text2, borderTop: `1px solid ${C.border}` }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} color="#047857" />Done</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CircleDot size={12} color={C.primary} />In progress</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><PenLine size={11} />Needs sign-off</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Link2 size={11} />Linked to a task</span>
+          <div className="flex gap-3.5 flex-wrap pt-1.5 px-3 pb-2 text-[11px] text-ink-2 border-t border-t-line">
+            <span className="inline-flex items-center gap-1"><CheckCircle2 size={12} color="#047857" />Done</span>
+            <span className="inline-flex items-center gap-1"><CircleDot size={12} color={C.primary} />In progress</span>
+            <span className="inline-flex items-center gap-1"><PenLine size={11} />Needs sign-off</span>
+            <span className="inline-flex items-center gap-1"><Link2 size={11} />Linked to a task</span>
             <span>Click a step or deliverable to update it.</span>
           </div>
         </section>
@@ -400,7 +399,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
 
       {view === 'list' && <>
       {/* Phase stepper */}
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, phases.length)}, minmax(0, 1fr))`, gap: 8 }}>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.max(1, phases.length)}, minmax(0, 1fr))` }}>
         {phases.map((p, i) => {
           const list = deliverablesOf(p.id);
           const done = list.filter((d) => isComplete(statusOf(d))).length;
@@ -408,16 +407,15 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
           const isCurrent = current?.id === p.id;
           return (
             <button key={p.id} type="button" onClick={() => setOpen((o) => ({ ...o, [p.id]: true }))}
-              style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: F,
-                border: `1px solid ${isCurrent ? C.primary : C.border}`, background: isPassed ? '#F0FDF4' : isCurrent ? C.primaryBg : C.white }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: isPassed ? '#047857' : isCurrent ? '#0A3F68' : C.text3 }}>
+              className="text-left py-2.5 px-3 rounded-[10px] cursor-pointer font-sans" style={{ border: `1px solid ${isCurrent ? C.primary : C.border}`, background: isPassed ? '#F0FDF4' : isCurrent ? C.primaryBg : C.white }}>
+              <div className="text-[11px] font-bold" style={{ color: isPassed ? '#047857' : isCurrent ? '#0A3F68' : C.text3 }}>
                 {isPassed ? 'PASSED' : isCurrent ? 'CURRENT PHASE' : `PHASE ${i + 1}`}
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text, margin: '2px 0 6px' }}>{p.name}</div>
-              <div style={{ height: 6, borderRadius: 3, background: C.bg2, overflow: 'hidden' }}>
-                <div style={{ width: `${list.length ? (done / list.length) * 100 : 0}%`, height: '100%', background: isPassed ? C.green : C.primary }} />
+              <div className="text-[13px] font-bold text-ink mt-0.5 mx-0 mb-1.5">{p.name}</div>
+              <div className="h-1.5 rounded-[3px] bg-page-2 overflow-hidden">
+                <div className="h-full" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%`, background: isPassed ? C.green : C.primary }} />
               </div>
-              <div style={{ fontSize: 11, color: C.text2, marginTop: 4 }}>{done} of {list.length} deliverables</div>
+              <div className="text-[11px] text-ink-2 mt-1">{done} of {list.length} deliverables</div>
             </button>
           );
         })}
@@ -430,24 +428,24 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
         const gate = gateOf(p.id);
         const expanded = !!open[p.id];
         return (
-          <section key={p.id} style={{ background: C.white, border: `1px solid ${current?.id === p.id ? '#B8D3EA' : C.border}`, borderRadius: 12, overflow: 'hidden' }}>
+          <section key={p.id} className="bg-white rounded-xl overflow-hidden" style={{ border: `1px solid ${current?.id === p.id ? '#B8D3EA' : C.border}` }}>
             <button type="button" onClick={() => setOpen((o) => ({ ...o, [p.id]: !expanded }))} aria-expanded={expanded}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: F, textAlign: 'left' }}>
+              className="w-full flex items-center gap-2.5 py-3 px-4 border-0 bg-transparent cursor-pointer font-sans text-left">
               {expanded ? <ChevronDown size={16} color={C.text2} /> : <ChevronRight size={16} color={C.text2} />}
-              <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{p.name}</span>
-              <span style={{ fontSize: 13, color: C.text2, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.description}</span>
+              <span className="text-[16px] font-bold text-ink">{p.name}</span>
+              <span className="text-[13px] text-ink-2 flex-1 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">{p.description}</span>
               {isPassed
-                ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: '#047857' }}><CheckCircle2 size={14} />Gate passed</span>
-                : <span style={{ fontSize: 11, color: C.text2 }}>{list.length - missing.length} / {list.length} complete</span>}
+                ? <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857]"><CheckCircle2 size={14} />Gate passed</span>
+                : <span className="text-[11px] text-ink-2">{list.length - missing.length} / {list.length} complete</span>}
             </button>
             {expanded && (
-              <div style={{ borderTop: `1px solid ${C.border}` }}>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1120 }}>
+              <div className="border-t border-t-line">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[1120px]" style={{ borderCollapse: 'collapse' }}>
                     <thead>
                       <tr>
-                        <th style={head}>Deliverable</th><th style={head}>Owner</th><th style={{ ...head, width: 150 }}>Status</th>
-                        <th style={{ ...head, width: 220 }}>Task</th><th style={{ ...head, width: 140 }}>Due</th><th style={{ ...head, width: 140 }}>Completed</th><th style={{ ...head, width: 220 }}>Document link</th>
+                        <th style={head}>Deliverable</th><th style={head}>Owner</th><th className="w-[150px]" style={{ ...head }}>Status</th>
+                        <th className="w-[220px]" style={{ ...head }}>Task</th><th className="w-[140px]" style={{ ...head }}>Due</th><th className="w-[140px]" style={{ ...head }}>Completed</th><th className="w-[220px]" style={{ ...head }}>Document link</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -456,11 +454,11 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
                   </table>
                 </div>
                 {/* Gate (none for phases like Hypercare) */}
-                {hasGate(p) && <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 16px', background: isPassed ? '#F0FDF4' : '#F8FAFC' }}>
-                  <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>PHASE GATE</div>
-                    <div style={{ fontSize: 13, color: C.text }}>{p.gate || '—'}</div>
-                    <div style={{ fontSize: 11, color: isPassed ? '#047857' : missing.length ? '#B45309' : '#047857', marginTop: 2 }}>
+                {hasGate(p) && <div className="flex items-center gap-3 flex-wrap py-3 px-4" style={{ background: isPassed ? '#F0FDF4' : '#F8FAFC' }}>
+                  <div className="flex-[1_1_320px] min-w-0">
+                    <div className="text-[11px] font-bold text-ink-2">PHASE GATE</div>
+                    <div className="text-[13px] text-ink">{p.gate || '—'}</div>
+                    <div className="text-[11px] mt-0.5" style={{ color: isPassed ? '#047857' : missing.length ? '#B45309' : '#047857' }}>
                       {isPassed
                         ? `Passed${gate?.passedAt ? ` on ${fmtDate(gate.passedAt.slice(0, 10))}` : ''}`
                         : missing.length ? `Waiting for: ${missing.map((d) => d.shortName || d.name).join(', ')}`
@@ -483,22 +481,22 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
 
       {openStep && (
         <FormModal title={openStep.name} subtitle={`${phases.find((p) => p.id === openStep.phaseId)?.name || ''} · led by ${openStep.owner}`} onClose={() => setStepOpen(null)} width={1180}
-          footer={<><span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={() => setStepOpen(null)}>Close</Btn></>}>
-          <div style={{ fontSize: 13, color: C.text }}>{openStep.objective}</div>
+          footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={() => setStepOpen(null)}>Close</Btn></>}>
+          <div className="text-[13px] text-ink">{openStep.objective}</div>
           {openStep.activities.length > 0 && (
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: C.text2, lineHeight: 1.7 }}>{openStep.activities.map((a, k) => <li key={k}>{a}</li>)}</ul>
+            <ul className="m-0 pl-[18px] text-[13px] text-ink-2 leading-[1.7]">{openStep.activities.map((a, k) => <li key={k}>{a}</li>)}</ul>
           )}
           {deliverablesOfStep(openStep.id).length ? (
-            <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1080 }}>
+            <div className="overflow-x-auto border border-line rounded-[10px]">
+              <table className="w-full min-w-[1080px]" style={{ borderCollapse: 'collapse' }}>
                 <thead><tr>
-                  <th style={head}>Deliverable</th><th style={head}>Owner</th><th style={{ ...head, width: 150 }}>Status</th>
-                  <th style={{ ...head, width: 220 }}>Task</th><th style={{ ...head, width: 140 }}>Due</th><th style={{ ...head, width: 140 }}>Completed</th><th style={{ ...head, width: 200 }}>Document link</th>
+                  <th style={head}>Deliverable</th><th style={head}>Owner</th><th className="w-[150px]" style={{ ...head }}>Status</th>
+                  <th className="w-[220px]" style={{ ...head }}>Task</th><th className="w-[140px]" style={{ ...head }}>Due</th><th className="w-[140px]" style={{ ...head }}>Completed</th><th className="w-[200px]" style={{ ...head }}>Document link</th>
                 </tr></thead>
                 <tbody>{deliverablesOfStep(openStep.id).map(rowOf)}</tbody>
               </table>
             </div>
-          ) : <div style={{ fontSize: 13, color: C.text3 }}>No deliverables in this step.</div>}
+          ) : <div className="text-[13px] text-ink-3">No deliverables in this step.</div>}
         </FormModal>
       )}
 
@@ -523,10 +521,10 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       )}
       {finishTask && (
         <Modal title="Close the linked task?" onClose={() => setFinishTask(null)} width={460} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
-            {finishTask.deliverable} is complete. Mark the task <strong style={{ color: C.text }}>{finishTask.task.wbs} {finishTask.task.taskName}</strong> as Done (100%, finished {fmtDate(finishTask.date)})?
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
+            {finishTask.deliverable} is complete. Mark the task <strong className="text-ink">{finishTask.task.wbs} {finishTask.task.taskName}</strong> as Done (100%, finished {fmtDate(finishTask.date)})?
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setFinishTask(null)}>Not now</Btn>
             <Btn onClick={() => {
               const { task, date } = finishTask;
@@ -594,17 +592,17 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       )}
       {confirmGate && (
         <Modal title={confirmGate.pass ? 'Pass phase gate' : 'Reopen phase gate'} onClose={() => !gateBusy && setConfirmGate(null)} width={440} closeOnBackdrop={false}>
-          <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+          <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
             {confirmGate.pass
               ? `Confirm that "${phases.find((p) => p.id === confirmGate.phaseId)?.name}" meets its gate. The project moves to the next phase.${(phaseTasks(confirmGate.phaseId)?.open.length ?? 0) > 0 ? ` Note: ${phaseTasks(confirmGate.phaseId)!.open.length} task(s) under this phase are not done yet.` : ''}`
               : 'The project goes back to this phase until the gate is passed again.'}
           </p>
           {confirmGate.pass && goLiveWarn && (
-            <div role="alert" style={{ margin: '-8px 0 16px', padding: '10px 12px', borderRadius: 10, background: C.amberBg, color: '#92400E', fontSize: 13, lineHeight: 1.5 }}>
+            <div role="alert" className="-mt-2 mx-0 mb-4 py-2.5 px-3 rounded-[10px] bg-amber-100 text-[#92400E] text-[13px] leading-normal">
               ⚠ {goLiveWarn} You can still pass the gate.
             </div>
           )}
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2.5 justify-end">
             <Btn variant="ghost" onClick={() => setConfirmGate(null)} disabled={!!gateBusy}>Cancel</Btn>
             <Btn onClick={() => void setGate(confirmGate.phaseId, confirmGate.pass)} disabled={!!gateBusy}>{gateBusy ? 'Saving…' : confirmGate.pass ? 'Pass gate' : 'Reopen'}</Btn>
           </div>
@@ -625,16 +623,16 @@ function LinkCell({ value, editable, onSave, label }: { value: string; editable:
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => { setEditing(false); if (draft.trim() !== value) onSave(draft.trim()); }}
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setDraft(value); setEditing(false); } }}
-        style={{ height: 30, width: '100%', border: `1px solid ${C.primary}`, borderRadius: 6, padding: '0 6px', fontFamily: F, fontSize: 13, boxSizing: 'border-box' }} />
+        className="h-[30px] w-full border border-brand rounded-md py-0 px-1.5 font-sans text-[13px] box-border" />
     );
   }
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+    <span className="flex items-center gap-1.5 min-w-0">
       {value ? (valid
-        ? <a href={value} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, color: C.primary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}><ExternalLink size={12} />Open</a>
-        : <span style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>{value}</span>)
-        : <span style={{ fontSize: 13, color: C.text3 }}>—</span>}
-      {editable && <button type="button" onClick={() => setEditing(true)} style={{ border: 0, background: 'transparent', color: C.primary, fontFamily: F, fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>{value ? 'Edit' : 'Add'}</button>}
+        ? <a href={value} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] text-brand overflow-hidden text-ellipsis whitespace-nowrap max-w-[160px]"><ExternalLink size={12} />Open</a>
+        : <span className="text-[13px] overflow-hidden text-ellipsis whitespace-nowrap max-w-[160px]">{value}</span>)
+        : <span className="text-[13px] text-ink-3">—</span>}
+      {editable && <button type="button" onClick={() => setEditing(true)} className="border-0 bg-transparent text-brand font-sans text-[11px] font-semibold cursor-pointer">{value ? 'Edit' : 'Add'}</button>}
     </span>
   );
 }
@@ -650,18 +648,18 @@ const TASK_STATUS_COLOR: Record<string, string> = { Done: '#047857', 'In Progres
 /** Pick the task a deliverable is produced by; shows the task's progress under it. */
 function TaskCell({ task, tasks, editable, label, onChange }: { task: Task | null; tasks: Task[]; editable: boolean; label: string; onChange: (taskId: string | null) => void }) {
   const progress = task && (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-      <div style={{ flex: 1, height: 4, borderRadius: 2, background: C.bg2, overflow: 'hidden', maxWidth: 90 }}>
-        <div style={{ width: `${Math.min(100, task.percentComplete || 0)}%`, height: '100%', background: TASK_STATUS_COLOR[task.status] || C.primary }} />
+    <div className="flex items-center gap-1.5 mt-1">
+      <div className="flex-1 h-1 rounded-sm bg-page-2 overflow-hidden max-w-[90px]">
+        <div className="h-full" style={{ width: `${Math.min(100, task.percentComplete || 0)}%`, background: TASK_STATUS_COLOR[task.status] || C.primary }} />
       </div>
-      <span style={{ fontSize: 11, color: TASK_STATUS_COLOR[task.status] || C.text2, whiteSpace: 'nowrap' }}>{task.percentComplete || 0}% · {task.status}</span>
+      <span className="text-[11px] whitespace-nowrap" style={{ color: TASK_STATUS_COLOR[task.status] || C.text2 }}>{task.percentComplete || 0}% · {task.status}</span>
     </div>
   );
-  if (!editable) return task ? <div><div style={{ fontSize: 13 }}>{taskLabel(task)}</div>{progress}</div> : <span style={{ fontSize: 13, color: C.text3 }}>—</span>;
+  if (!editable) return task ? <div><div className="text-[13px]">{taskLabel(task)}</div>{progress}</div> : <span className="text-[13px] text-ink-3">—</span>;
   return (
-    <div style={{ minWidth: 0 }}>
+    <div className="min-w-0">
       <select value={task?.id || ''} onChange={(e) => onChange(e.target.value || null)} aria-label={`${label} linked task`} title={task ? taskLabel(task) : 'Not linked'}
-        style={{ height: 30, width: '100%', maxWidth: 220, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0 6px', fontFamily: F, fontSize: 13, color: task ? C.text : C.text3, background: C.white }}>
+        className="h-[30px] w-full max-w-[220px] border border-line rounded-md py-0 px-1.5 font-sans text-[13px] bg-white" style={{ color: task ? C.text : C.text3 }}>
         <option value="">— Not linked —</option>
         {tasks.map(taskOption)}
       </select>
@@ -744,62 +742,60 @@ export function LinkTasksModal({ deliverables, phaseNameOf, linked, phases, phas
   return (
     <FormModal title="Link tasks" subtitle="Pick a phase or deliverable on the left, then click its task on the right" onClose={onClose} busy={busy} width={1160}
       footer={<>
-        <span style={{ fontSize: 11, color: C.text2 }}>Suggestions are pre-filled from matching names — check them before applying.</span>
-        <span style={{ marginLeft: 'auto' }} />
+        <span className="text-[11px] text-ink-2">Suggestions are pre-filled from matching names — check them before applying.</span>
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Close</Btn>
         <Btn disabled={!changes.length || busy} onClick={apply}>{busy ? 'Saving…' : `Apply ${changes.length || ''} change${changes.length === 1 ? '' : 's'}`}</Btn>
       </>}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr)', gap: 12, height: 'min(64vh, 680px)' }}>
+      <div className="grid grid-cols-[minmax(0,_1fr)_minmax(0,_1.2fr)] gap-3 h-[min(64vh,_680px)]">
         {/* Left: phases and deliverables */}
         <div style={col}>
           <div style={colHead}>
-            <span style={{ flex: 1 }}>PHASES &amp; DELIVERABLES</span>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400, letterSpacing: 0, cursor: 'pointer' }}>
-              <input type="checkbox" checked={onlyUnlinked} onChange={(e) => setOnlyUnlinked(e.target.checked)} style={{ accentColor: C.primary }} />Not linked only
+            <span className="flex-1">PHASES &amp; DELIVERABLES</span>
+            <label className="flex items-center gap-1.5 font-normal tracking-[0px] cursor-pointer">
+              <input type="checkbox" checked={onlyUnlinked} onChange={(e) => setOnlyUnlinked(e.target.checked)} className="accent-brand" />Not linked only
             </label>
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <div className="flex-1 min-h-0 overflow-y-auto">
             {visible.map((it) => {
               const t = taskById.get(choice[it.key] || '');
               const tg = tag(it);
               const active = it.key === selected;
               return (
                 <button key={it.key} type="button" onClick={() => setSelected(it.key)}
-                  style={{ width: '100%', textAlign: 'left', display: 'block', border: 0, borderBottom: `1px solid ${C.bg2}`, cursor: 'pointer', fontFamily: F,
-                    padding: it.kind === 'phase' ? '10px 12px' : '8px 12px 8px 26px',
-                    background: active ? C.primaryBg : it.kind === 'phase' ? '#F8FAFC' : C.white, boxShadow: active ? `inset 3px 0 0 ${C.primary}` : 'none' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: it.kind === 'phase' ? 700 : 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={it.sub}>
+                  className="w-full text-left block border-0 border-b border-b-page-2 cursor-pointer font-sans" style={{ padding: it.kind === 'phase' ? '10px 12px' : '8px 12px 8px 26px', background: active ? C.primaryBg : it.kind === 'phase' ? '#F8FAFC' : C.white, boxShadow: active ? `inset 3px 0 0 ${C.primary}` : 'none' }}>
+                  <div className="flex items-center gap-2">
+                    <span className="flex-1 min-w-0 text-[13px] text-ink overflow-hidden text-ellipsis whitespace-nowrap" style={{ fontWeight: it.kind === 'phase' ? 700 : 600 }} title={it.sub}>
                       {it.kind === 'phase' ? it.name.toUpperCase() : it.name}
                     </span>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: tg.fg, background: tg.bg, padding: '1px 7px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tg.text}</span>
+                    <span className="text-[10px] font-bold py-px px-[7px] rounded-full whitespace-nowrap" style={{ color: tg.fg, background: tg.bg }}>{tg.text}</span>
                   </div>
-                  <div style={{ fontSize: 11, color: t ? C.text2 : C.text3, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div className="text-[11px] mt-0.5 overflow-hidden text-ellipsis whitespace-nowrap" style={{ color: t ? C.text2 : C.text3 }}>
                     {t ? <>→ {taskLabel(t)}</> : it.kind === 'phase' ? 'No main task' : 'No task'}
                   </div>
                 </button>
               );
             })}
-            {!visible.length && <div style={{ padding: 16, fontSize: 13, color: C.text3 }}>Everything is linked.</div>}
+            {!visible.length && <div className="p-4 text-[13px] text-ink-3">Everything is linked.</div>}
           </div>
         </div>
 
         {/* Right: the plan */}
         <div style={col}>
           <div style={colHead}>
-            <span style={{ whiteSpace: 'nowrap' }}>TASKS (WBS)</span>
+            <span className="whitespace-nowrap">TASKS (WBS)</span>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tasks" aria-label="Search tasks"
-              style={{ flex: 1, minWidth: 0, height: 28, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0 8px', fontFamily: F, fontSize: 13, fontWeight: 400, letterSpacing: 0, background: C.white }} />
+              className="flex-1 min-w-0 h-7 border border-line rounded-md py-0 px-2 font-sans text-[13px] font-normal tracking-[0px] bg-white" />
           </div>
           {sel && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderBottom: `1px solid ${C.border}`, fontSize: 13, color: C.text2, flexShrink: 0 }}>
-              <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                Linking <strong style={{ color: C.text }}>{sel.name}</strong>{sel.kind === 'phase' ? ' — main tasks only' : ''}
+            <div className="flex items-center gap-2 py-2 px-3 border-b border-b-line text-[13px] text-ink-2 shrink-0">
+              <span className="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                Linking <strong className="text-ink">{sel.name}</strong>{sel.kind === 'phase' ? ' — main tasks only' : ''}
               </span>
-              {choice[sel.key] && <button type="button" onClick={() => assign('')} style={{ border: 0, background: 'transparent', color: '#B91C1C', fontFamily: F, fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0 }}>Unlink</button>}
+              {choice[sel.key] && <button type="button" onClick={() => assign('')} className="border-0 bg-transparent text-[#B91C1C] font-sans text-[13px] font-semibold cursor-pointer p-0">Unlink</button>}
             </div>
           )}
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <div className="flex-1 min-h-0 overflow-y-auto">
             {taskList.map((t) => {
               const depth = Math.max(0, String(t.wbs || '').split('.').filter(Boolean).length - 1);
               const disabled = !sel || (sel.kind === 'phase' && !!t.parentId);
@@ -807,17 +803,15 @@ export function LinkTasksModal({ deliverables, phaseNameOf, linked, phases, phas
               const users = usedBy.get(t.id) || [];
               return (
                 <button key={t.id} type="button" disabled={disabled} onClick={() => assign(t.id)}
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', border: 0, borderBottom: `1px solid ${C.bg2}`, fontFamily: F,
-                    padding: `6px 12px 6px ${12 + depth * 18}px`, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.45 : 1,
-                    background: picked ? C.primaryBg : C.white, boxShadow: picked ? `inset 3px 0 0 ${C.primary}` : 'none' }}>
-                  <span style={{ fontSize: 11, color: C.text3, minWidth: 34 }}>{t.wbs}</span>
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: depth === 0 ? 700 : 400, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.taskName}</span>
-                  {users.length > 0 && <span title={users.join(', ')} style={{ fontSize: 10, fontWeight: 700, color: C.primary, background: C.primaryBg, padding: '1px 6px', borderRadius: 999, maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{users.join(', ')}</span>}
+                  className="w-full flex items-center gap-2 text-left border-0 border-b border-b-page-2 font-sans" style={{ padding: `6px 12px 6px ${12 + depth * 18}px`, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.45 : 1, background: picked ? C.primaryBg : C.white, boxShadow: picked ? `inset 3px 0 0 ${C.primary}` : 'none' }}>
+                  <span className="text-[11px] text-ink-3 min-w-[34px]">{t.wbs}</span>
+                  <span className="flex-1 min-w-0 text-[13px] text-ink overflow-hidden text-ellipsis whitespace-nowrap" style={{ fontWeight: depth === 0 ? 700 : 400 }}>{t.taskName}</span>
+                  {users.length > 0 && <span title={users.join(', ')} className="text-[10px] font-bold text-brand bg-brand-light py-px px-1.5 rounded-full max-w-[140px] overflow-hidden text-ellipsis whitespace-nowrap">{users.join(', ')}</span>}
                   {picked && <CheckCircle2 size={14} color={C.primary} />}
                 </button>
               );
             })}
-            {!taskList.length && <div style={{ padding: 16, fontSize: 13, color: C.text3 }}>No tasks match.</div>}
+            {!taskList.length && <div className="p-4 text-[13px] text-ink-3">No tasks match.</div>}
           </div>
         </div>
       </div>
@@ -828,14 +822,14 @@ export function LinkTasksModal({ deliverables, phaseNameOf, linked, phases, phas
 /** Gate checklist: deliverables complete, tasks under the phase done. */
 function GateChecks({ deliverables, deliverableTotal, tasks }: { deliverables: number; deliverableTotal: number; tasks: { total: number; done: number } | null }) {
   const item = (ok: boolean, text: string) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: ok ? '#047857' : C.text2 }}>
+    <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: ok ? '#047857' : C.text2 }}>
       {ok ? <CheckCircle2 size={12} /> : <Circle size={12} />}{text}
     </span>
   );
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 10px', marginTop: 4 }}>
+    <div className="flex flex-wrap gap-y-0.5 gap-x-2.5 mt-1">
       {item(deliverables === deliverableTotal, `Deliverables ${deliverables}/${deliverableTotal}`)}
-      {tasks ? item(tasks.done === tasks.total, `Tasks ${tasks.done}/${tasks.total}`) : <span style={{ fontSize: 11, color: C.text3 }}>No phase task linked</span>}
+      {tasks ? item(tasks.done === tasks.total, `Tasks ${tasks.done}/${tasks.total}`) : <span className="text-[11px] text-ink-3">No phase task linked</span>}
     </div>
   );
 }
@@ -879,16 +873,16 @@ function CreateTasksModal({ phases, stepsOf, deliverablesOfStep, looseDeliverabl
   }, [picked, detail]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const radio = (value: 'steps' | 'deliverables', title: string, sub: string) => (
-    <label style={{ flex: 1, display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 10, cursor: 'pointer', border: `1px solid ${detail === value ? C.primary : C.border}`, background: detail === value ? C.primaryBg : C.white }}>
-      <input type="radio" name="detail" checked={detail === value} onChange={() => setDetail(value)} style={{ accentColor: C.primary, marginTop: 2 }} />
-      <span><span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text }}>{title}</span><span style={{ fontSize: 11, color: C.text2 }}>{sub}</span></span>
+    <label className="flex-1 flex gap-2 py-2.5 px-3 rounded-[10px] cursor-pointer" style={{ border: `1px solid ${detail === value ? C.primary : C.border}`, background: detail === value ? C.primaryBg : C.white }}>
+      <input type="radio" name="detail" checked={detail === value} onChange={() => setDetail(value)} className="accent-brand mt-0.5" />
+      <span><span className="block text-[13px] font-semibold text-ink">{title}</span><span className="text-[11px] text-ink-2">{sub}</span></span>
     </label>
   );
   return (
     <FormModal title="Create tasks from the methodology" subtitle="Tasks are added after the existing plan, without dates — then set dates and resources in Tasks" onClose={onClose} busy={busy} width={720}
       footer={<>
-        <span style={{ fontSize: 11, color: C.text2 }}>{plan.nodes.length} tasks · deliverables and phase gates are linked automatically</span>
-        <span style={{ marginLeft: 'auto' }} />
+        <span className="text-[11px] text-ink-2">{plan.nodes.length} tasks · deliverables and phase gates are linked automatically</span>
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn disabled={!plan.nodes.length || busy} onClick={() => {
           setBusy(true);
@@ -898,21 +892,21 @@ function CreateTasksModal({ phases, stepsOf, deliverablesOfStep, looseDeliverabl
             .finally(() => setBusy(false));
         }}>{busy ? 'Creating…' : `Create ${plan.nodes.length} tasks`}</Btn>
       </>}>
-      {hasTasks && <div style={{ fontSize: 13, color: '#B45309', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 8, padding: '8px 12px' }}>This project already has tasks. New tasks go after them; phases already linked to a task are unticked. To link existing tasks instead, use “Link tasks”.</div>}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      {hasTasks && <div className="text-[13px] text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg py-2 px-3">This project already has tasks. New tasks go after them; phases already linked to a task are unticked. To link existing tasks instead, use “Link tasks”.</div>}
+      <div className="flex gap-2.5 flex-wrap">
         {radio('deliverables', 'Phases, steps and deliverables', 'A task for each deliverable, under its step')}
         {radio('steps', 'Phases and steps', 'Deliverables link to their step task')}
       </div>
-      <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
+      <div className="border border-line rounded-[10px] overflow-hidden">
         {phases.map((p, i) => {
           const steps = stepsOf(p.id);
           const dels = steps.reduce((n, st) => n + deliverablesOfStep(st.id).length, 0) + looseDeliverables(p.id).length;
           return (
-            <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderBottom: `1px solid ${C.bg2}`, cursor: 'pointer' }}>
-              <input type="checkbox" checked={picked.has(p.id)} onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} style={{ accentColor: C.primary }} />
-              <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: C.text }}>{i + 1}. {p.name}</span>
-              <span style={{ fontSize: 11, color: C.text2 }}>{steps.length} steps · {dels} deliverables</span>
-              {linkedPhases.has(p.id) && <span style={{ fontSize: 11, fontWeight: 600, color: '#047857', background: C.greenBg, padding: '0 6px', borderRadius: 999 }}>Linked</span>}
+            <label key={p.id} className="flex items-center gap-2.5 py-2 px-3 border-b border-b-page-2 cursor-pointer">
+              <input type="checkbox" checked={picked.has(p.id)} onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} className="accent-brand" />
+              <span className="flex-1 text-[13px] font-semibold text-ink">{i + 1}. {p.name}</span>
+              <span className="text-[11px] text-ink-2">{steps.length} steps · {dels} deliverables</span>
+              {linkedPhases.has(p.id) && <span className="text-[11px] font-semibold text-[#047857] bg-emerald-100 py-0 px-1.5 rounded-full">Linked</span>}
             </label>
           );
         })}

@@ -1,3 +1,4 @@
+import { cx } from '../utils/cx';
 import React from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -6,7 +7,7 @@ import { ChevronLeft, ChevronRight, FileDown, Pencil, Presentation, Search, Send
 import { useStore } from '../store';
 import { useAuth } from '../contexts/AuthContext';
 import { Btn, C } from '../components/Common';
-import { FormModal, fieldLabel, hint, input } from '../components/Admin/AdminUi';
+import { FormModal, input, tw } from '../components/Admin/AdminUi';
 import { memberApi } from '../services/api';
 import { currentPhase, methodologyApi } from '../services/methodology';
 import { statusReportApi, type StatusReport, type StatusReportPatch } from '../services/statusReports';
@@ -216,42 +217,42 @@ export default function ExternalStatusPage() {
     const blocked = dir > 0 && period >= current;
     return (
       <button type="button" aria-label={dir < 0 ? 'Previous half-month' : 'Next half-month'} disabled={blocked} onClick={() => setPeriod(shiftPeriod(period, dir))}
-        style={{ width: 28, height: 28, border: 0, background: 'transparent', color: blocked ? C.border2 : C.text2, cursor: blocked ? 'default' : 'pointer', display: 'grid', placeItems: 'center' }}>
+        className="w-7 h-7 border-0 bg-transparent grid place-items-center" style={{ color: blocked ? C.border2 : C.text2, cursor: blocked ? 'default' : 'pointer' }}>
         {dir < 0 ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
       </button>
     );
   };
 
   return (
-    <div style={{ display: 'flex', height: '100%', minHeight: 0, background: C.bg, fontFamily: F }}>
-      {!(listHidden && selected) && <aside aria-label="Projects" style={{ width: 290, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, background: C.white, borderRight: `1px solid ${C.border}` }}>
-        <div style={{ padding: 16, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text }}>External Status</h2>
+    <div className="flex h-full min-h-0 bg-page font-sans">
+      {!(listHidden && selected) && <aside aria-label="Projects" className="w-[290px] shrink-0 flex flex-col min-h-0 bg-white border-r border-r-line">
+        <div className="p-4 border-b border-b-line flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="m-0 text-[20px] font-extrabold text-ink">External Status</h2>
             {selected && <HideProjectListButton onClick={() => setListHidden(true)} />}
           </div>
-          <div style={{ fontSize: 11, color: C.text2, marginTop: -6 }}>For the customer · every half-month</div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8 }}>
-            {monthBtn(-1)}<span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{periodLabel(period)}</span>{monthBtn(1)}
+          <div className="text-[11px] text-ink-2 -mt-1.5">For the customer · every half-month</div>
+          <div className="flex items-center justify-between h-[34px] py-0 px-1 border border-line rounded-lg">
+            {monthBtn(-1)}<span className="text-[13px] font-semibold text-ink">{periodLabel(period)}</span>{monthBtn(1)}
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.bg }}>
+          <label className="flex items-center gap-2 h-[34px] py-0 px-2.5 rounded-lg border border-line bg-page">
             <Search size={14} color={C.text3} aria-hidden="true" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects" aria-label="Search projects"
-              style={{ flex: 1, border: 0, outline: 'none', background: 'transparent', fontSize: 13, fontFamily: F, color: C.text }} />
+              className="flex-1 border-0 outline-none bg-transparent text-[13px] font-sans text-ink" />
           </label>
         </div>
-        <nav style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
+        <nav className="flex-1 overflow-y-auto p-2">
           {list.map((p) => {
             const active = p.id === projectId;
             const st = states[p.id];
             return (
               <Link key={p.id} to={`/external-status/${encodeURIComponent(p.id)}?period=${period}`} aria-current={active ? 'page' : undefined}
                 style={{ display: 'flex', gap: 10, padding: 10, borderRadius: 10, textDecoration: 'none', marginBottom: 2, background: active ? C.primaryBg : 'transparent' }}>
-                <span style={{ width: 4, borderRadius: 2, background: p.color || C.primary, flexShrink: 0 }} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: active ? C.primary : C.text }}>{p.code || '—'}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''}</span>
-                  <span style={{ display: 'block', fontSize: 11, color: C.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                  <span style={{ display: 'block', fontSize: 11, marginTop: 2, color: st?.sentAt ? '#047857' : st ? '#B45309' : C.text3 }}>
+                <span className="w-1 rounded-sm shrink-0" style={{ background: p.color || C.primary }} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[13px] font-semibold" style={{ color: active ? C.primary : C.text }}>{p.code || '—'}{p.customerAbbreviation ? ` (${p.customerAbbreviation})` : ''}</span>
+                  <span className="block text-[11px] text-ink-2 whitespace-nowrap overflow-hidden text-ellipsis">{p.name}</span>
+                  <span className="block text-[11px] mt-0.5" style={{ color: st?.sentAt ? '#047857' : st ? '#B45309' : C.text3 }}>
                     {st?.sentAt ? `Sent ${format(new Date(st.sentAt), 'dd/MM/yyyy')}` : st ? 'Draft' : 'Not started'}
                   </span>
                 </span>
@@ -261,37 +262,37 @@ export default function ExternalStatusPage() {
         </nav>
       </aside>}
 
-      <section aria-label="Report" style={{ flex: 1, minWidth: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-        {!selected ? <div style={{ padding: 32, fontSize: 13, color: C.text2 }}>Select a project.</div> : (<>
-          <div style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '12px 20px', background: C.white, borderBottom: `1px solid ${C.border}` }}>
+      <section aria-label="Report" className="flex-1 min-w-0 overflow-y-auto flex flex-col">
+        {!selected ? <div className="p-8 text-[13px] text-ink-2">Select a project.</div> : (<>
+          <div className="sticky top-0 z-[2] flex items-center gap-2.5 flex-wrap py-3 px-5 bg-white border-b border-b-line">
             {listHidden && <ShowProjectListButton onClick={() => setListHidden(false)} />}
-            <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selected.code}{selected.customerAbbreviation ? ` (${selected.customerAbbreviation})` : ''} · {periodLabel(period)}</div>
-              <div style={{ fontSize: 11, color: C.text2 }}>
-                Report date {format(rdDate, 'dd/MM/yyyy')} · {frozen && <span style={{ color: C.text2 }}>Numbers frozen when sent · </span>}{record?.sentAt ? <span style={{ color: '#047857', fontWeight: 600 }}>Sent {format(new Date(record.sentAt), 'dd/MM/yyyy HH:mm')}{record.sentTo ? ` to ${record.sentTo}` : ''}</span> : <span style={{ color: '#B45309' }}>Not sent yet</span>}
+            <div className="flex-[1_1_240px] min-w-0">
+              <div className="text-[16px] font-bold text-ink">{selected.code}{selected.customerAbbreviation ? ` (${selected.customerAbbreviation})` : ''} · {periodLabel(period)}</div>
+              <div className="text-[11px] text-ink-2">
+                Report date {format(rdDate, 'dd/MM/yyyy')} · {frozen && <span className="text-ink-2">Numbers frozen when sent · </span>}{record?.sentAt ? <span className="text-[#047857] font-semibold">Sent {format(new Date(record.sentAt), 'dd/MM/yyyy HH:mm')}{record.sentTo ? ` to ${record.sentTo}` : ''}</span> : <span className="text-[#B45309]">Not sent yet</span>}
               </div>
             </div>
-            {canEdit && <Btn small variant="outline" onClick={() => setEditing(true)} disabled={busy || noTable || !!record?.sentAt} title={record?.sentAt ? 'Sent reports are frozen — mark as not sent to edit' : 'Project summary, rationale, accomplishments, next steps'}><Pencil size={13} style={{ marginRight: 6 }} />Edit report</Btn>}
-            <Btn small variant="ghost" onClick={printPdf} disabled={!html || busy} title="Print or save as PDF (A4 landscape, one page per section)"><FileDown size={14} style={{ marginRight: 6 }} />PDF</Btn>
-            <Btn small variant="ghost" onClick={() => void pptx()} disabled={!model || busy} title="Editable PowerPoint"><Presentation size={14} style={{ marginRight: 6 }} />PowerPoint</Btn>
-            {canEdit && <Btn small onClick={() => setSending(true)} disabled={busy || noTable}><Send size={13} style={{ marginRight: 6 }} />{record?.sentAt ? 'Sent ✓' : 'Mark as sent'}</Btn>}
+            {canEdit && <Btn small variant="outline" onClick={() => setEditing(true)} disabled={busy || noTable || !!record?.sentAt} title={record?.sentAt ? 'Sent reports are frozen — mark as not sent to edit' : 'Project summary, rationale, accomplishments, next steps'}><Pencil size={13} className="mr-1.5" />Edit report</Btn>}
+            <Btn small variant="ghost" onClick={printPdf} disabled={!html || busy} title="Print or save as PDF (A4 landscape, one page per section)"><FileDown size={14} className="mr-1.5" />PDF</Btn>
+            <Btn small variant="ghost" onClick={() => void pptx()} disabled={!model || busy} title="Editable PowerPoint"><Presentation size={14} className="mr-1.5" />PowerPoint</Btn>
+            {canEdit && <Btn small onClick={() => setSending(true)} disabled={busy || noTable}><Send size={13} className="mr-1.5" />{record?.sentAt ? 'Sent ✓' : 'Mark as sent'}</Btn>}
           </div>
-          {noTable && <div style={{ margin: '12px 20px 0', padding: '10px 14px', borderRadius: 10, background: '#FEF2F2', color: '#B91C1C', fontSize: 13 }}>Run the migration 2026-12-06-external-status.sql to save the report text and the report log. The preview below works already.</div>}
+          {noTable && <div className="mt-3 mx-5 mb-0 py-2.5 px-3.5 rounded-[10px] bg-[#FEF2F2] text-[#B91C1C] text-[13px]">Run the migration 2026-12-06-external-status.sql to save the report text and the report log. The preview below works already.</div>}
           {log.length > 0 && (
-            <div style={{ padding: '8px 20px 0', fontSize: 11, color: C.text2, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 700 }}>Report log:</span>
+            <div className="pt-2 px-5 pb-0 text-[11px] text-ink-2 flex gap-1.5 flex-wrap">
+              <span className="font-bold">Report log:</span>
               {log.slice(0, 8).map((r) => (
                 <button key={r.period} type="button" onClick={() => setPeriod(r.period)} title={r.sentTo ? `To ${r.sentTo}` : undefined}
-                  style={{ border: 0, background: 'transparent', padding: 0, color: C.primary, fontFamily: F, fontSize: 11, cursor: 'pointer' }}>
+                  className="border-0 bg-transparent p-0 text-brand font-sans text-[11px] cursor-pointer">
                   {periodLabel(r.period)} (sent {format(new Date(r.sentAt!), 'dd/MM/yyyy')})
                 </button>
               ))}
             </div>
           )}
-          <div ref={boxRef} style={{ padding: '12px 20px 24px', flex: 1 }}>
-            {!html ? <div style={{ fontSize: 13, color: C.text2 }}>Loading…</div> : (
+          <div ref={boxRef} className="pt-3 px-5 pb-6 flex-1">
+            {!html ? <div className="text-[13px] text-ink-2">Loading…</div> : (
               <iframe ref={frameRef} title="External status report" srcDoc={html} onLoad={fit}
-                style={{ width: '100%', height: frameH, border: 0, display: 'block', borderRadius: 12 }} />
+                className="w-full border-0 block rounded-xl" style={{ height: frameH }} />
             )}
           </div>
         </>)}
@@ -326,39 +327,39 @@ function EditReport({ record, period, busy, suggestion, onClose, onSave }: { rec
   }));
   const set = (k: keyof StatusReportPatch, v: string) => { setF((x) => ({ ...x, [k]: v })); if (k in auto) setAuto((a) => ({ ...a, [k]: false })); };
   const head = (k: TextKey, label: string) => (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <span className="flex items-center gap-2">
       <span>{label}</span>
-      {auto[k] && <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 7px', borderRadius: 999, background: C.primaryBg, color: C.primary }}>Auto draft</span>}
-      <span style={{ flex: 1 }} />
+      {auto[k] && <span className="text-[10px] font-bold py-px px-[7px] rounded-full bg-brand-light text-brand">Auto draft</span>}
+      <span className="flex-1" />
       <button type="button" disabled={!suggestion || busy} title="Replace this field with text written from the project's numbers"
         onClick={(e) => { e.preventDefault(); if (!suggestion) return; setF((x) => ({ ...x, [k]: suggestion[k] })); setAuto((a) => ({ ...a, [k]: true })); }}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 0, background: 'transparent', padding: 0, color: suggestion ? C.primary : C.text3, fontFamily: 'Poppins, sans-serif', fontSize: 11, fontWeight: 600, cursor: suggestion ? 'pointer' : 'default' }}>
+        className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-sans text-[11px] font-semibold" style={{ color: suggestion ? C.primary : C.text3, cursor: suggestion ? 'pointer' : 'default' }}>
         <Sparkles size={12} />Auto suggestion
       </button>
     </span>
   );
   return (
     <FormModal title={`External Status · ${periodLabel(period)}`} subtitle="Text the customer sees; numbers come from the project" onClose={onClose} busy={busy} width={720}
-      footer={<><span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
+      footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => onSave({ ...f, reportDate: f.reportDate || null })} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn></>}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <label style={fieldLabel}>Report date<input type="date" value={f.reportDate || ''} onChange={(e) => set('reportDate', e.target.value)} style={input} />
-          <span style={hint}>Empty = end of the half-month (today while it runs).</span></label>
-        <div style={fieldLabel}>Overall status
-          <div style={{ ...input, display: 'flex', alignItems: 'center', background: '#F8FAFC', color: C.text2 }}>From project health</div>
-          <span style={hint}>Same status as the Project page and One Page.</span></div>
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
+        <label className={tw.fieldLabel}>Report date<input type="date" value={f.reportDate || ''} onChange={(e) => set('reportDate', e.target.value)} className={tw.input} />
+          <span className={tw.hint}>Empty = end of the half-month (today while it runs).</span></label>
+        <div className={tw.fieldLabel}>Overall status
+          <div className={cx(tw.input, '!flex !items-center !bg-[#F8FAFC] !text-ink-2')}>From project health</div>
+          <span className={tw.hint}>Same status as the Project page and One Page.</span></div>
       </div>
-      <label style={fieldLabel}>{head('projectSummary', 'Project summary')}<textarea rows={9} value={f.projectSummary || ''} onChange={(e) => set('projectSummary', e.target.value)} style={area}
+      <label className={tw.fieldLabel}>{head('projectSummary', 'Project summary')}<textarea rows={9} value={f.projectSummary || ''} onChange={(e) => set('projectSummary', e.target.value)} style={area}
           placeholder={'Part 1 · Executive summary (3–5 sentences): status, progress vs plan, key achievements, current work, dependencies/risks, next focus\n\nPart 2 · Key highlights & attention required, one per line:\nAchieved: …\nIn progress: …\nAttention required: …'} />
-        <span style={hint}>Paragraph = Executive summary. Lines starting with "Achieved:", "In progress:", "Attention required:" (or "- ") = Key highlights &amp; attention required (up to 3 on the slide).</span></label>
-      <label style={fieldLabel}>{head('rationale', 'Assessment rationale')}<textarea rows={3} value={f.rationale || ''} onChange={(e) => set('rationale', e.target.value)} style={area} placeholder="2–3 lines: the overall picture and why the status is what it is" /></label>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <label style={fieldLabel}>{head('accomplishments', 'Key accomplishments')}<textarea rows={6} value={f.accomplishments || ''} onChange={(e) => set('accomplishments', e.target.value)} style={area} placeholder="One per line" />
-          <span style={hint}>Auto = tasks finished in this half-month.</span></label>
-        <label style={fieldLabel}>{head('nextSteps', 'Next steps')}<textarea rows={6} value={f.nextSteps || ''} onChange={(e) => set('nextSteps', e.target.value)} style={area} placeholder="One per line" />
-          <span style={hint}>Auto = tasks due in the next half-month.</span></label>
+        <span className={tw.hint}>Paragraph = Executive summary. Lines starting with "Achieved:", "In progress:", "Attention required:" (or "- ") = Key highlights &amp; attention required (up to 3 on the slide).</span></label>
+      <label className={tw.fieldLabel}>{head('rationale', 'Assessment rationale')}<textarea rows={3} value={f.rationale || ''} onChange={(e) => set('rationale', e.target.value)} style={area} placeholder="2–3 lines: the overall picture and why the status is what it is" /></label>
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
+        <label className={tw.fieldLabel}>{head('accomplishments', 'Key accomplishments')}<textarea rows={6} value={f.accomplishments || ''} onChange={(e) => set('accomplishments', e.target.value)} style={area} placeholder="One per line" />
+          <span className={tw.hint}>Auto = tasks finished in this half-month.</span></label>
+        <label className={tw.fieldLabel}>{head('nextSteps', 'Next steps')}<textarea rows={6} value={f.nextSteps || ''} onChange={(e) => set('nextSteps', e.target.value)} style={area} placeholder="One per line" />
+          <span className={tw.hint}>Auto = tasks due in the next half-month.</span></label>
       </div>
-      <div style={hint}>Issues and risks come from the Issues and Risks tabs (mark them Internal to keep them off this report; set Steering to Decision or Acknowledge for "Items for Steering"). Key milestones come from the Milestones tab.</div>
+      <div className={tw.hint}>Issues and risks come from the Issues and Risks tabs (mark them Internal to keep them off this report; set Steering to Decision or Acknowledge for "Items for Steering"). Key milestones come from the Milestones tab.</div>
     </FormModal>
   );
 }
@@ -368,10 +369,10 @@ function SendModal({ record, busy, onClose, onSave }: { record: StatusReport | n
   return (
     <FormModal title="Report log" subtitle="Record that this report was sent to the customer" onClose={onClose} busy={busy} width={480}
       footer={<>{record?.sentAt && <Btn variant="ghost" onClick={() => onSave('', true)} disabled={busy}>Mark as not sent</Btn>}
-        <span style={{ marginLeft: 'auto' }} /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
+        <span className="ml-auto" /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => onSave(to.trim())} disabled={busy}>{busy ? 'Saving…' : 'Mark as sent'}</Btn></>}>
-      <label style={fieldLabel}>Sent to<input value={to} onChange={(e) => setTo(e.target.value)} style={input} placeholder="e.g. Khun Wanida (Payroll Supervisor)" /></label>
-      <div style={hint}>The date and your name are recorded. Download the PDF or PowerPoint above to attach to the e-mail.</div>
+      <label className={tw.fieldLabel}>Sent to<input value={to} onChange={(e) => setTo(e.target.value)} className={tw.input} placeholder="e.g. Khun Wanida (Payroll Supervisor)" /></label>
+      <div className={tw.hint}>The date and your name are recorded. Download the PDF or PowerPoint above to attach to the e-mail.</div>
     </FormModal>
   );
 }

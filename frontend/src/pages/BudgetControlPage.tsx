@@ -1,9 +1,10 @@
+import { cx } from '../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { ChevronLeft, ChevronRight, FileSpreadsheet, FileText } from 'lucide-react';
 import { Btn, C } from '../components/Common';
-import { AdminHeader, F, FormModal, Pill, SearchBox, panel, td, th } from '../components/Admin/AdminUi';
+import { AdminHeader, FormModal, Pill, SearchBox, td, th, tw } from '../components/Admin/AdminUi';
 import { useAuth } from '../contexts/AuthContext';
 import { useStore } from '../store';
 import { effortApi, memberApi, taskApi } from '../services/api';
@@ -113,19 +114,19 @@ export default function BudgetControlPage() {
   const noTable = /relation|schema cache/i.test(error);
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '24px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: F }}>
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans">
       <AdminHeader title="Budget Control" description="Man-day budget against man-days used, reported every month by the 5th: the PM prepares and the Project Advisor reviews and approves." />
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 36, padding: '0 4px', border: `1px solid ${C.border}`, borderRadius: 8, background: C.white }}>
+      <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex items-center gap-1 h-9 py-0 px-1 border border-line rounded-lg bg-white">
           <button type="button" aria-label="Previous month" onClick={() => setPeriod(shiftPeriod(period, -1))} style={navBtn(false)}><ChevronLeft size={16} /></button>
-          <span style={{ fontSize: 13, fontWeight: 600, color: C.text, minWidth: 120, textAlign: 'center' }}>{periodLabel(period)}</span>
+          <span className="text-[13px] font-semibold text-ink min-w-[120px] text-center">{periodLabel(period)}</span>
           <button type="button" aria-label="Next month" disabled={period >= thisMonth} onClick={() => setPeriod(shiftPeriod(period, 1))} style={navBtn(period >= thisMonth)}><ChevronRight size={16} /></button>
         </div>
-        <span style={{ fontSize: 13, color: C.text2 }}>
+        <span className="text-[13px] text-ink-2">
           Due {format(due, 'dd/MM/yyyy')}
         </span>
-        <span style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <span className="ml-auto flex gap-1.5 flex-wrap">
           {(['none', 'draft', 'returned', 'submitted', 'reviewed', 'approved'] as const).filter((s) => counts[s]).map((s) => (
             <Pill key={s} bg={BUDGET_STATUS[s].bg} fg={BUDGET_STATUS[s].fg}>{BUDGET_STATUS[s].label} · {counts[s]}</Pill>
           ))}
@@ -133,68 +134,68 @@ export default function BudgetControlPage() {
       </div>
 
       {noTable ? (
-        <div data-card="" style={{ ...panel, padding: 18, fontSize: 13, color: C.red }}>Budget Control is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.</div>
+        <div data-card="" className={cx(tw.panel, '!p-[18px] !text-[13px] !text-red-500')}>Budget Control is not set up yet: run the migration 2026-11-27-methodology-and-budget-control.sql.</div>
       ) : (
-        <section data-card="" style={{ ...panel, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '12px 14px', borderBottom: `1px solid ${C.border}` }}>
+        <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
+          <div className="flex flex-wrap gap-3 items-center py-3 px-3.5 border-b border-b-line">
             <SearchBox value={search} onChange={setSearch} placeholder="Search project or PM" />
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: C.text2, cursor: 'pointer' }}>
-              <input type="checkbox" checked={showFinished} onChange={(e) => setShowFinished(e.target.checked)} style={{ accentColor: C.primary }} />
+            <label className="flex items-center gap-2 text-[13px] text-ink-2 cursor-pointer">
+              <input type="checkbox" checked={showFinished} onChange={(e) => setShowFinished(e.target.checked)} className="accent-brand" />
               Show finished projects{finishedCount ? ` (${finishedCount})` : ''}
             </label>
-            <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-              {pickedRows.length > 0 && <button type="button" onClick={() => setPicked(new Set())} style={{ border: 0, background: 'transparent', color: C.text2, fontSize: 13, cursor: 'pointer', padding: 0 }}>Clear</button>}
+            <span className="ml-auto flex items-center gap-2.5">
+              {pickedRows.length > 0 && <button type="button" onClick={() => setPicked(new Set())} className="border-0 bg-transparent text-ink-2 text-[13px] cursor-pointer p-0">Clear</button>}
               <Btn small onClick={() => void printSelected()} disabled={!pickedRows.length || printing}>
-                <FileText size={14} style={{ marginRight: 6 }} />{printing ? 'Creating PDF…' : `Print selected${pickedRows.length ? ` (${pickedRows.length})` : ''}`}
+                <FileText size={14} className="mr-1.5" />{printing ? 'Creating PDF…' : `Print selected${pickedRows.length ? ` (${pickedRows.length})` : ''}`}
               </Btn>
             </span>
           </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 960 }}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[960px]" style={{ borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, width: 36 }}>
+                  <th className={cx(tw.th, '!w-9')}>
                     <input type="checkbox" aria-label="Select all projects" checked={allPicked} disabled={!rows.length}
                       ref={(el) => { if (el) el.indeterminate = pickedRows.length > 0 && !allPicked; }}
-                      onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.project.id)))} style={{ accentColor: C.primary }} />
+                      onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.project.id)))} className="accent-brand" />
                   </th>
-                  <th style={th}>Project</th><th style={th}>PM</th><th style={{ ...th, textAlign: 'right' }}>Budget (MD)</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Used in month</th><th style={{ ...th, textAlign: 'right' }}>Used to date</th>
-                  <th style={th}>Used vs progress</th><th style={th}>Status</th><th style={{ ...th, width: 90 }}><span style={{ position: 'absolute', left: -9999 }}>Open</span></th>
+                  <th className={tw.th}>Project</th><th className={tw.th}>PM</th><th className={cx(tw.th, '!text-right')}>Budget (MD)</th>
+                  <th className={cx(tw.th, '!text-right')}>Used in month</th><th className={cx(tw.th, '!text-right')}>Used to date</th>
+                  <th className={tw.th}>Used vs progress</th><th className={tw.th}>Status</th><th className={cx(tw.th, '!w-[90px]')}><span className="absolute -left-[9999px]">Open</span></th>
                 </tr>
               </thead>
               <tbody>
-                {loading ? <tr><td colSpan={9} style={{ ...td, color: C.text2 }}>Loading…</td></tr>
-                  : rows.length === 0 ? <tr><td colSpan={9} style={{ ...td, color: C.text2 }}>No projects with a man-day budget. Set budgets in each project's Plan › Effort.</td></tr>
+                {loading ? <tr><td colSpan={9} className={cx(tw.td, '!text-ink-2')}>Loading…</td></tr>
+                  : rows.length === 0 ? <tr><td colSpan={9} className={cx(tw.td, '!text-ink-2')}>No projects with a man-day budget. Set budgets in each project's Plan › Effort.</td></tr>
                     : rows.map((r) => {
                       const pct = r.snap.budget ? Math.round((r.snap.usedToDate / r.snap.budget) * 100) : 0;
                       const over = pct - r.snap.progress;
                       const s = BUDGET_STATUS[statusOf(r)];
                       return (
-                        <tr key={r.project.id} onClick={() => setOpenId(r.project.id)} style={{ cursor: 'pointer', background: picked.has(r.project.id) ? C.primaryBg : waitingOnMe(r) ? '#FFFBEB' : undefined }}>
-                          <td style={td} onClick={(e) => e.stopPropagation()}>
-                            <input type="checkbox" aria-label={`Select ${r.project.code}`} checked={picked.has(r.project.id)} onChange={() => toggle(r.project.id)} style={{ accentColor: C.primary }} />
+                        <tr key={r.project.id} onClick={() => setOpenId(r.project.id)} className="cursor-pointer" style={{ background: picked.has(r.project.id) ? C.primaryBg : waitingOnMe(r) ? '#FFFBEB' : undefined }}>
+                          <td className={tw.td} onClick={(e) => e.stopPropagation()}>
+                            <input type="checkbox" aria-label={`Select ${r.project.code}`} checked={picked.has(r.project.id)} onChange={() => toggle(r.project.id)} className="accent-brand" />
                           </td>
-                          <td style={td}>
-                            <div style={{ fontWeight: 600 }}>{r.project.code}{r.project.customerAbbreviation ? ` (${r.project.customerAbbreviation})` : ''}</div>
-                            <div style={{ fontSize: 11, color: C.text2 }}>{r.project.name}{r.finished && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: C.text2, background: C.bg2, padding: '0 6px', borderRadius: 999 }}>Finished</span>}</div>
+                          <td className={tw.td}>
+                            <div className="font-semibold">{r.project.code}{r.project.customerAbbreviation ? ` (${r.project.customerAbbreviation})` : ''}</div>
+                            <div className="text-[11px] text-ink-2">{r.project.name}{r.finished && <span className="ml-1.5 text-[11px] font-bold text-ink-2 bg-page-2 py-0 px-1.5 rounded-full">Finished</span>}</div>
                           </td>
-                          <td style={{ ...td, color: C.text2 }}>{r.pmName || '—'}</td>
-                          <td style={{ ...td, textAlign: 'right' }}>{fmt(r.snap.budget)}</td>
-                          <td style={{ ...td, textAlign: 'right' }}>{fmt(r.snap.usedInMonth)}</td>
-                          <td style={{ ...td, textAlign: 'right' }}>{fmt(r.snap.usedToDate)}</td>
-                          <td style={td}>
-                            <div style={{ fontSize: 13, color: over > 15 ? '#B91C1C' : over > 5 ? '#B45309' : C.text }}>{pct}% used · {r.snap.progress}% done</div>
-                            <div style={{ position: 'relative', height: 6, borderRadius: 3, background: C.bg2, marginTop: 4, maxWidth: 180 }}>
-                              <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', borderRadius: 3, background: over > 15 ? C.red : over > 5 ? C.amber : C.primary }} />
-                              <div title="Progress" style={{ position: 'absolute', top: -2, bottom: -2, width: 2, background: C.text, left: `calc(${Math.min(100, r.snap.progress)}% - 1px)` }} />
+                          <td className={cx(tw.td, '!text-ink-2')}>{r.pmName || '—'}</td>
+                          <td className={cx(tw.td, '!text-right')}>{fmt(r.snap.budget)}</td>
+                          <td className={cx(tw.td, '!text-right')}>{fmt(r.snap.usedInMonth)}</td>
+                          <td className={cx(tw.td, '!text-right')}>{fmt(r.snap.usedToDate)}</td>
+                          <td className={tw.td}>
+                            <div className="text-[13px]" style={{ color: over > 15 ? '#B91C1C' : over > 5 ? '#B45309' : C.text }}>{pct}% used · {r.snap.progress}% done</div>
+                            <div className="relative h-1.5 rounded-[3px] bg-page-2 mt-1 max-w-[180px]">
+                              <div className="h-full rounded-[3px]" style={{ width: `${Math.min(100, pct)}%`, background: over > 15 ? C.red : over > 5 ? C.amber : C.primary }} />
+                              <div title="Progress" className="absolute -top-0.5 -bottom-0.5 w-0.5 bg-ink" style={{ left: `calc(${Math.min(100, r.snap.progress)}% - 1px)` }} />
                             </div>
                           </td>
-                          <td style={td}>
+                          <td className={tw.td}>
                             <Pill bg={s.bg} fg={s.fg}>{s.label}</Pill>
-                            {waitingOnMe(r) && <div style={{ fontSize: 11, color: '#B45309', marginTop: 2 }}>Waiting for you</div>}
+                            {waitingOnMe(r) && <div className="text-[11px] text-[#B45309] mt-0.5">Waiting for you</div>}
                           </td>
-                          <td style={{ ...td, textAlign: 'right' }}><Btn small variant="outline" onClick={() => setOpenId(r.project.id)}>Open</Btn></td>
+                          <td className={cx(tw.td, '!text-right')}><Btn small variant="outline" onClick={() => setOpenId(r.project.id)}>Open</Btn></td>
                         </tr>
                       );
                     })}
@@ -271,29 +272,29 @@ function ReportModal({ row, period, role, projectRole, isTeamLead, onClose, onCh
   return (
     <FormModal title={`Budget Control · ${periodLabel(period)}`} subtitle={`${project.code}${project.customerAbbreviation ? ` (${project.customerAbbreviation})` : ''} · ${project.name}`} onClose={onClose} busy={busy} width={1100}
       footer={<>
-        <Btn onClick={() => void doPdf()} disabled={busy}><FileText size={14} style={{ marginRight: 6 }} />Export PDF</Btn>
-        <Btn variant="ghost" onClick={() => void doExport()} disabled={busy} title="The company Excel template"><FileSpreadsheet size={14} style={{ marginRight: 6 }} />Excel</Btn>
+        <Btn onClick={() => void doPdf()} disabled={busy}><FileText size={14} className="mr-1.5" />Export PDF</Btn>
+        <Btn variant="ghost" onClick={() => void doExport()} disabled={busy} title="The company Excel template"><FileSpreadsheet size={14} className="mr-1.5" />Excel</Btn>
         {canReopen && <Btn variant="ghost" onClick={() => void act('draft', {}, 'Reopened as draft')} disabled={busy}>Reopen</Btn>}
-        <span style={{ marginLeft: 'auto' }} />
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Close</Btn>
         {canReturn && <Btn variant="outline" onClick={() => setReturning(true)} disabled={busy} style={{ color: '#B91C1C', borderColor: '#FCA5A5' }}>Return</Btn>}
         {canSubmit && <Btn onClick={() => void act('submitted', { snapshot: buildFresh(), comment }, 'Submitted for review')} disabled={busy || !snap.budget}>Submit</Btn>}
         {canReview && <Btn onClick={() => void act('reviewed', {}, 'Reviewed')} disabled={busy}>Mark reviewed</Btn>}
         {canApprove && <Btn onClick={() => void act('approved', {}, 'Approved')} disabled={busy}>Approve</Btn>}
       </>}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+      <div className="flex flex-wrap gap-2.5 items-center">
         <Pill bg={s.bg} fg={s.fg}>{s.label}</Pill>
-        <span style={{ fontSize: 13, color: C.text2 }}>PM: {pmName || '—'} · Due {format(dueDateOf(period), 'dd/MM/yyyy')}</span>
-        <span style={{ fontSize: 11, color: C.text3, marginLeft: 'auto' }}>{row.frozen ? `Figures frozen when submitted (${when(report?.preparedAt || null)})` : 'Live figures from Plan › Effort'}</span>
+        <span className="text-[13px] text-ink-2">PM: {pmName || '—'} · Due {format(dueDateOf(period), 'dd/MM/yyyy')}</span>
+        <span className="text-[11px] text-ink-3 ml-auto">{row.frozen ? `Figures frozen when submitted (${when(report?.preparedAt || null)})` : 'Live figures from Plan › Effort'}</span>
       </div>
 
       {status === 'returned' && report?.returnReason && (
-        <div style={{ padding: '10px 12px', borderRadius: 10, background: '#FEF2F2', border: '1px solid #FECACA', fontSize: 13, color: '#991B1B' }}>
+        <div className="py-2.5 px-3 rounded-[10px] bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#991B1B]">
           Returned by {report.returnedName || '—'} on {when(report.returnedAt)}: {report.returnReason}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(150px,_1fr))] gap-2.5">
         {[
           ['Budget', `${fmt(snap.budget)} MD`],
           ['Used in month', `${fmt(snap.usedInMonth)} MD`],
@@ -301,18 +302,18 @@ function ReportModal({ row, period, role, projectRole, isTeamLead, onClose, onCh
           ['Remaining', `${fmt(snap.budget - snap.usedToDate)} MD`],
           ['Used / progress', `${snap.budget ? Math.round((snap.usedToDate / snap.budget) * 100) : 0}% / ${snap.progress}%`],
         ].map(([label, value]) => (
-          <div key={label} style={{ padding: '10px 12px', borderRadius: 10, background: C.bg }}>
-            <div style={{ fontSize: 11, color: C.text2 }}>{label}</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{value}</div>
+          <div key={label} className="py-2.5 px-3 rounded-[10px] bg-page">
+            <div className="text-[11px] text-ink-2">{label}</div>
+            <div className="text-[16px] font-bold text-ink">{value}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 + months.length * 64 }}>
+      <div className="overflow-x-auto border border-line rounded-[10px]">
+        <table className="w-full" style={{ borderCollapse: 'collapse', minWidth: 640 + months.length * 64 }}>
           <thead>
             <tr>
-              <th style={{ ...head, textAlign: 'left' }}>Activity</th><th style={head}>Budget</th>
+              <th className="text-left" style={{ ...head }}>Activity</th><th style={head}>Budget</th>
               {months.map((m) => <th key={m} style={{ ...head, color: m === period ? '#0A3F68' : C.text2 }}>{format(new Date(`${m}-01T00:00:00`), 'MMM yy')}</th>)}
               <th style={head}>Used</th><th style={head}>Balance</th>
             </tr>
@@ -322,48 +323,48 @@ function ReportModal({ row, period, role, projectRole, isTeamLead, onClose, onCh
               const used = usedToDate(l);
               return (
                 <tr key={`${l.module}-${i}`}>
-                  <td style={{ ...cell, textAlign: 'left', whiteSpace: 'normal' }}>{l.module}{!l.code && <span style={{ fontSize: 11, color: '#B45309' }}> · not a template line</span>}</td>
+                  <td className="text-left whitespace-normal" style={{ ...cell }}>{l.module}{!l.code && <span className="text-[11px] text-[#B45309]"> · not a template line</span>}</td>
                   <td style={cell}>{fmt(l.budget)}</td>
                   {months.map((m) => <td key={m} style={{ ...cell, color: l.used[m] ? C.text : C.text3, background: m === period ? '#F5F7FF' : undefined }}>{l.used[m] ? fmt(l.used[m]) : '–'}</td>)}
-                  <td style={{ ...cell, fontWeight: 600 }}>{fmt(used)}</td>
+                  <td className="font-semibold" style={{ ...cell }}>{fmt(used)}</td>
                   <td style={{ ...cell, color: l.budget - used < 0 ? '#B91C1C' : C.text }}>{fmt(l.budget - used)}</td>
                 </tr>
               );
             })}
             <tr>
-              <td style={{ ...cell, textAlign: 'left', fontWeight: 700 }}>Total</td>
-              <td style={{ ...cell, fontWeight: 700 }}>{fmt(snap.budget)}</td>
-              {months.map((m) => <td key={m} style={{ ...cell, fontWeight: 700 }}>{fmt(snap.lines.reduce((a, l) => a + (l.used[m] || 0), 0))}</td>)}
-              <td style={{ ...cell, fontWeight: 700 }}>{fmt(snap.usedToDate)}</td>
-              <td style={{ ...cell, fontWeight: 700 }}>{fmt(snap.budget - snap.usedToDate)}</td>
+              <td className="text-left font-bold" style={{ ...cell }}>Total</td>
+              <td className="font-bold" style={{ ...cell }}>{fmt(snap.budget)}</td>
+              {months.map((m) => <td key={m} className="font-bold" style={{ ...cell }}>{fmt(snap.lines.reduce((a, l) => a + (l.used[m] || 0), 0))}</td>)}
+              <td className="font-bold" style={{ ...cell }}>{fmt(snap.usedToDate)}</td>
+              <td className="font-bold" style={{ ...cell }}>{fmt(snap.budget - snap.usedToDate)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+      <div className="grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-2.5">
         {steps.map((st) => (
-          <div key={st.label} style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${st.done ? '#A7F3D0' : C.border}`, background: st.done ? '#F0FDF4' : C.white }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.text2 }}>{st.label.toUpperCase()}</div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: st.done ? '#047857' : C.text3 }}>{st.done ? st.name || '—' : 'Pending'}</div>
-            {st.done && <div style={{ fontSize: 11, color: C.text2 }}>{when(st.at)}</div>}
+          <div key={st.label} className="py-2.5 px-3 rounded-[10px]" style={{ border: `1px solid ${st.done ? '#A7F3D0' : C.border}`, background: st.done ? '#F0FDF4' : C.white }}>
+            <div className="text-[11px] font-bold text-ink-2">{st.label.toUpperCase()}</div>
+            <div className="text-[13px] font-semibold" style={{ color: st.done ? '#047857' : C.text3 }}>{st.done ? st.name || '—' : 'Pending'}</div>
+            {st.done && <div className="text-[11px] text-ink-2">{when(st.at)}</div>}
           </div>
         ))}
       </div>
 
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: C.text }}>
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink">
         Comment from the PM
         <textarea rows={2} value={comment} disabled={!canSubmit} onChange={(e) => setComment(e.target.value)} placeholder={canSubmit ? 'Explain any overrun or change (optional)' : ''}
-          style={{ fontFamily: F, fontSize: 13, padding: '8px 12px', border: `1.5px solid ${C.border}`, borderRadius: 10, resize: 'vertical', background: canSubmit ? C.white : C.bg, color: C.text }} />
+          className="font-sans text-[13px] py-2 px-3 border-[1.5px] border-line rounded-[10px] resize-y text-ink" style={{ background: canSubmit ? C.white : C.bg }} />
       </label>
 
       {returning && (
-        <div style={{ padding: 12, borderRadius: 10, border: '1px solid #FECACA', background: '#FEF2F2', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#991B1B' }}>
+        <div className="p-3 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] flex flex-col gap-2">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#991B1B]">
             Reason for returning
-            <textarea rows={2} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} style={{ fontFamily: F, fontSize: 13, padding: '8px 12px', border: '1.5px solid #FCA5A5', borderRadius: 10 }} />
+            <textarea rows={2} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} className="font-sans text-[13px] py-2 px-3 border-[1.5px] border-[#FCA5A5] rounded-[10px]" />
           </label>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <div className="flex gap-2 justify-end">
             <Btn variant="ghost" small onClick={() => setReturning(false)} disabled={busy}>Cancel</Btn>
             <Btn variant="danger" small disabled={busy || !reason.trim()} onClick={() => void act('returned', { returnReason: reason.trim() }, 'Returned to the PM')}>Return to PM</Btn>
           </div>

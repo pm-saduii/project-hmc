@@ -1,3 +1,4 @@
+import { cx } from '../../utils/cx';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, FileText, FolderKanban, Search } from 'lucide-react';
@@ -101,13 +102,10 @@ export default function CommandPalette({ open, onClose, pages }: { open: boolean
     : kind === 'Screen' ? <FileText size={16} /> : <CornerDownLeft size={16} />);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Search" style={{ position: 'fixed', inset: 0, zIndex: 500, fontFamily: F }} onKeyDown={onKeyDown}>
-      <div className="glass-overlay animate-fade-in" onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)' }} />
-      <div className="glass-pop animate-pop-in" style={{
-        position: 'absolute', top: '12vh', left: 0, right: 0, marginLeft: 'auto', marginRight: 'auto', width: 'min(600px, calc(100vw - 32px))',
-        background: C.white, borderRadius: 14, boxShadow: '0 20px 50px rgba(0,0,0,0.25)', overflow: 'hidden', border: `1px solid ${C.border}`,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', borderBottom: `1px solid ${C.border}` }}>
+    <div role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-[500] font-sans" onKeyDown={onKeyDown}>
+      <div className={cx('glass-overlay animate-fade-in', 'absolute inset-0 bg-[rgba(15,23,42,0.45)]')} onClick={onClose}  />
+      <div className={cx('glass-pop animate-pop-in', 'absolute left-0 right-0 ml-auto mr-auto w-[min(600px,_calc(100vw_-_32px))] bg-white rounded-[14px] shadow-[0_20px_50px_rgba(0,0,0,0.25)] overflow-hidden border border-line')}  style={{ top: '12vh' }}>
+        <div className="flex items-center gap-2.5 py-0 px-3.5 border-b border-b-line">
           <Search size={16} color={C.text3} aria-hidden="true" />
           <input
             ref={inputRef}
@@ -117,20 +115,20 @@ export default function CommandPalette({ open, onClose, pages }: { open: boolean
             aria-label="Search projects and pages"
             aria-controls="command-results"
             aria-activedescendant={results[cursor] ? `cmd-${cursor}` : undefined}
-            style={{ flex: 1, height: 48, border: 0, outline: 'none', fontSize: 13, fontFamily: F, background: 'transparent', color: C.text }}
+            className="flex-1 h-12 border-0 outline-none text-[13px] font-sans bg-transparent text-ink"
           />
           <kbd style={kbd}>Esc</kbd>
         </div>
-        <div id="command-results" ref={listRef} role="listbox" style={{ maxHeight: 'min(420px, 60vh)', overflowY: 'auto', padding: 6 }}>
+        <div id="command-results" ref={listRef} role="listbox" className="max-h-[min(420px,_60vh)] overflow-y-auto p-1.5">
           {results.length === 0 ? (
-            <div style={{ padding: 16, fontSize: 13, color: C.text2 }}>No results.</div>
+            <div className="p-4 text-[13px] text-ink-2">No results.</div>
           ) : results.map((cmd, index) => {
             const active = index === cursor;
             const prev = results[index - 1];
             return (
               <React.Fragment key={cmd.id}>
                 {(!prev || prev.kind !== cmd.kind) && (
-                  <div style={{ padding: '8px 10px 4px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.text3 }}>
+                  <div className="pt-2 px-2.5 pb-1 text-[11px] font-bold tracking-[0.06em] uppercase text-ink-3">
                     {cmd.kind === 'Page' ? 'Pages' : cmd.kind === 'Screen' ? 'This project' : 'Projects'}
                   </div>
                 )}
@@ -141,20 +139,17 @@ export default function CommandPalette({ open, onClose, pages }: { open: boolean
                   aria-selected={active}
                   onMouseMove={() => setCursor(index)}
                   onClick={() => go(cmd)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
-                    background: active ? C.primaryBg : 'transparent', color: active ? C.primary : C.text,
-                  }}
+                  className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg cursor-pointer" style={{ background: active ? C.primaryBg : 'transparent', color: active ? C.primary : C.text }}
                 >
-                  <span style={{ display: 'inline-flex', color: active ? C.primary : C.text3 }} aria-hidden="true">{icon(cmd.kind)}</span>
-                  <span style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cmd.label}</span>
-                  {cmd.hint && <span style={{ marginLeft: 'auto', fontSize: 11, color: C.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '40%' }}>{cmd.hint}</span>}
+                  <span className="inline-flex" style={{ color: active ? C.primary : C.text3 }} aria-hidden="true">{icon(cmd.kind)}</span>
+                  <span className="text-[13px] font-medium whitespace-nowrap overflow-hidden text-ellipsis">{cmd.label}</span>
+                  {cmd.hint && <span className="ml-auto text-[11px] text-ink-3 whitespace-nowrap overflow-hidden text-ellipsis max-w-[40%]">{cmd.hint}</span>}
                 </div>
               </React.Fragment>
             );
           })}
         </div>
-        <div style={{ display: 'flex', gap: 14, padding: '8px 14px', borderTop: `1px solid ${C.border}`, fontSize: 11, color: C.text3 }}>
+        <div className="flex gap-3.5 py-2 px-3.5 border-t border-t-line text-[11px] text-ink-3">
           <span><kbd style={kbd}>↑</kbd> <kbd style={kbd}>↓</kbd> move</span>
           <span><kbd style={kbd}>Enter</kbd> open</span>
         </div>
