@@ -260,6 +260,7 @@ export default function ProjectDetail({ project }: Props) {
           </div>
           {/* One row with every screen of the project (a dropdown on phones). */}
           <Tabs
+            variant="pill"
             tabs={visibleTabs.map(({ group, sub }) => ({ id: `${group.key}/${sub.key}`, label: sub.label }))}
             active={shownGroup && shownSub ? `${shownGroup.key}/${shownSub.key}` : ''}
             onChange={(id) => {

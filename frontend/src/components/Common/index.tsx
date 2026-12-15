@@ -223,9 +223,18 @@ export const FormRow: React.FC<{ label: string; children: React.ReactNode; requi
 export const Tabs: React.FC<{
   tabs: { id: string; label: string; icon?: string; count?: number }[];
   active: string; onChange: (id: string) => void;
-}> = ({ tabs, active, onChange }) => {
+  /** underline (default) or pill: a rounded outline around the active tab. */
+  variant?: 'underline' | 'pill';
+}> = ({ tabs, active, onChange, variant = 'underline' }) => {
   const [isMobile, setIsMobile] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const pill = variant === 'pill';
+
+  // keep the active tab in view when the row scrolls sideways
+  useEffect(() => {
+    const el = track.current?.querySelector<HTMLElement>(`[data-pill-key="${CSS.escape(active)}"]`);
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [active]);
 
   useEffect(() => {
     const update = () => setIsMobile(window.innerWidth < 768);
@@ -247,6 +256,26 @@ export const Tabs: React.FC<{
             </option>
           ))}
         </select>
+      </div>
+    );
+  }
+
+  if (pill) {
+    return (
+      // KMS Theme: a rounded frame around the active tab, sliding like liquid from the old tab to the new one
+      <div ref={track} role="tablist" className="relative flex items-center gap-1 overflow-x-auto py-1.5 border-b border-b-line">
+        <LiquidPill track={track} active={active}
+          style={{ top: 6, bottom: 6, borderRadius: 999, background: C.primaryBg, border: `1.5px solid ${C.primary}`, boxSizing: 'border-box', boxShadow: '0 1px 3px rgba(12,76,125,.15)' }} />
+        {tabs.map(t => (
+          <button key={t.id} type="button" role="tab" aria-selected={active === t.id} data-pill-key={t.id}
+            className="press relative z-[1] font-sans text-[13px] py-1.5 px-3.5 rounded-full border-0 cursor-pointer flex items-center gap-[5px] whitespace-nowrap transition-colors hover:text-ink"
+            onClick={() => onChange(t.id)}
+            style={{ fontWeight: active === t.id ? 600 : 500, background: 'none', color: active === t.id ? C.primary : C.text2 }}>
+            {t.icon && <span>{t.icon}</span>}
+            {t.label}
+            {t.count != null && <span className="text-[11px] font-bold py-px px-1.5 rounded-[10px]" style={{ background: active === t.id ? C.white : C.bg2, color: active === t.id ? C.primary : C.text3 }}>{t.count}</span>}
+          </button>
+        ))}
       </div>
     );
   }
