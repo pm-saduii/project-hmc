@@ -1,0 +1,17 @@
+{
+  // Type-checks the Vercel functions (api/) and their shared code (server/) without changing them:
+  // they stay plain JavaScript; JSDoc comments carry the types. Run: npm run typecheck
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["api/**/*.js", "server/**/*.js"]
+}

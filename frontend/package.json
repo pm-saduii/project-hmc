@@ -14,7 +14,7 @@
     "db:baseline": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env.local scripts/db-migrate.mjs baseline",
     "db:sql": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env.local scripts/db-migrate.mjs sql",
     "test:db": "node scripts/test-db.mjs",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p . && tsc -p tsconfig.server.json"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.38.0",
@@ -35,6 +35,8 @@
     "zustand": "^4.5.0"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/nodemailer": "^6.4.24",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
     "@vitejs/plugin-react": "^4.2.1",

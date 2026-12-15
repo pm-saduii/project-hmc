@@ -58,7 +58,7 @@ const getBangkokDateParts = (date) => {
   const parts = dtf.formatToParts(date).reduce((acc, part) => {
     if (part.type !== 'literal') acc[part.type] = part.value;
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
   return {
     year: Number(parts.year),
     month: Number(parts.month),
