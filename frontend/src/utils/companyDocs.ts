@@ -236,6 +236,9 @@ function fillSigners(doc: string, signers: [Participant, Participant][], U: Cell
   });
   return out;
 }
+/** The XML steps of the Word sign-off, exported for unit tests. */
+export const signoffXml = { restyle, restyleStyles, addSignatureBlocks, fillSigners };
+
 async function loadSignoff() {
   const [{ default: JSZip }] = await Promise.all([import('jszip'), loadScript('/vendor/hub/cr-docx.js')]);
   await loadScript('/vendor/hub/project-docs.js');
