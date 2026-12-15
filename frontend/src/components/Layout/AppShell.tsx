@@ -9,10 +9,11 @@ import {
 } from 'lucide-react';
 import { fmtDate } from '../../utils';
 import { useStore } from '../../store';
-import { milestones as msData } from '../../queries/projectData';
-import type { Milestone } from '../../types';
+import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
+import type { Milestone, Task } from '../../types';
 
 const NO_MILESTONES: Milestone[] = [];
+const NO_TASKS: Task[] = [];
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { C } from '../Common';
@@ -413,7 +414,7 @@ function iconButton(isDark: boolean): React.CSSProperties {
 
 /** Due / overdue tasks and milestones from the data currently loaded (same rules as before). */
 function NotificationBell({ isDark, isMobile, onDark = false, round = false }: { isDark: boolean; isMobile: boolean; /** on the coloured phone bar */ onDark?: boolean; /** white circle (PC bar) */ round?: boolean }) {
-  const tasks = useStore((state) => state.tasks);
+  const tasks = tasksData.useAllLoaded().data ?? NO_TASKS;
   const milestones = msData.useAllLoaded().data ?? NO_MILESTONES;
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement | null>(null);

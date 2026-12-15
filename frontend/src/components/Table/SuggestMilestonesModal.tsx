@@ -1,3 +1,4 @@
+import { tasks as tasksData } from '../../queries/projectData';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Btn, C } from '../Common';
@@ -55,7 +56,7 @@ export default function SuggestMilestonesModal({ projectId, tasks, onClose }: { 
     setBusy(true);
     try {
       const r = await taskApi.setMilestones(projectId, on, off);
-      useStore.setState({ tasks: [...useStore.getState().tasks.filter((t) => t.projectId !== projectId), ...r.data] });
+      tasksData.setProject(projectId, r.data);
       toast.success(`${on.length} marked · ${off.length} unmarked`);
       onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not save'); }

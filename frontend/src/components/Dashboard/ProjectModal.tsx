@@ -1,3 +1,4 @@
+import { tasks as tasksData } from '../../queries/projectData';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
@@ -44,7 +45,7 @@ function normalizeDescription(raw: string): string {
 }
 
 export default function ProjectModal({ project, onClose, inline = false }: Props) {
-  const { createProject, updateProject, fetchTasks, projects, masterCodes } = useStore();
+  const { createProject, updateProject, projects, masterCodes } = useStore();
   const [saving, setSaving] = useState(false);
   const [copyFromProjectId, setCopyFromProjectId] = useState('');
   const [copyScope, setCopyScope] = useState<'all' | 'main'>('all');
@@ -125,7 +126,7 @@ export default function ProjectModal({ project, onClose, inline = false }: Props
         const created = await createProject(logo ? { ...form, logo } : form);
         if (copyFromProjectId) {
           const copied = await taskApi.copyFromProject(copyFromProjectId, created.id, copyScope);
-          await fetchTasks();
+          await tasksData.refresh(created.id);
           if (copied.data.length) {
             toast.success(copyScope === 'main' ? `Project created with ${copied.data.length} main tasks` : `Project created with ${copied.data.length} tasks`);
           } else {

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Project, Task, MasterCode, Note } from '../types';
-import { projectApi, taskApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, MasterCode, Note } from '../types';
+import { projectApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -11,7 +11,6 @@ interface Store {
   projects: Project[];
   projectsLoading: boolean;
   activeProject: Project | null;
-  tasks: Task[];
   notes: Note[];
   masterCodes: MasterCode[];
   /** Effort items (Budget Control lines) from Settings › Effort Items. */
@@ -30,11 +29,6 @@ interface Store {
   deleteProject: (id: string) => Promise<void>;
   setActiveProject: (p: Project | null) => void;
 
-  fetchTasks:      (pid?: string) => Promise<void>;
-  createTask:      (t: Partial<Task>) => Promise<void>;
-  updateTask:      (id: string, t: Partial<Task>) => Promise<void>;
-  reorderTasks:    (projectId: string, orderedIds: string[]) => Promise<void>;
-  deleteTask:      (id: string) => Promise<void>;
 
 
 
@@ -58,7 +52,6 @@ export const useStore = create<Store>((set, get) => ({
   // Track pending save/delete operations globally for minimal UI loading state.
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
-  tasks: [],
   masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
@@ -142,10 +135,10 @@ export const useStore = create<Store>((set, get) => ({
       await projectApi.remove(id);
       queryClient.removeQueries({ queryKey: ['project', id] }); // its data cached by React Query
       void queryClient.invalidateQueries({ queryKey: ['milestones', 'all'] });
+      void queryClient.invalidateQueries({ queryKey: ['tasks', 'all'] });
       set(s => ({
         projects: s.projects.filter(p => p.id !== id),
         activeProject: s.activeProject?.id === id ? null : s.activeProject,
-        tasks: s.tasks.filter(item => item.projectId !== id),
       }));
     } finally {
       set((s: any) => {
@@ -154,7 +147,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [] }),
+  setActiveProject: (p) => set({ activeProject: p }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -200,59 +193,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Tasks ──────────────────────────────────────────────────────────────────
-  fetchTasks: async (pid?: string) => {
-    try { set({ tasks: (await taskApi.getByProject(pid)).data }); }
-    catch (e) { set({ error: (e as Error).message }); }
-  },
-  createTask: async (t) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await taskApi.create(t);
-      set({ tasks: r.allTasks ?? get().tasks });
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateTask: async (id, t) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await taskApi.update(id, t);
-      set({ tasks: r.allTasks ?? get().tasks });
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  reorderTasks: async (projectId, orderedIds) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await taskApi.reorderSiblings(projectId, orderedIds);
-      set({ tasks: r.allTasks ?? get().tasks });
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteTask: async (id)    => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await taskApi.remove(id);
-      set({ tasks: r.allTasks ?? get().tasks });
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
 

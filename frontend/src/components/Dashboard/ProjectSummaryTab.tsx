@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, tasks as tasksData } from '../../queries/projectData';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -8,9 +8,10 @@ import { Check, Trash2 } from 'lucide-react';
 import { StatStrip, Btn, Card, C, TH, TD } from '../Common';
 import { fmtDate, getHalfMonthSnapshotDates, computeBaselineProgress } from '../../utils';
 import { ensureThaiFont } from '../../utils/pdfFont';
-import type { Project, ProjectProgressSnapshot } from '../../types';
+import type { Project, ProjectProgressSnapshot, Task } from '../../types';
 
 const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
+const NO_TASKS: Task[] = [];
 import { useStore } from '../../store';
 
 interface Props { project: Project; }
@@ -21,10 +22,7 @@ interface DraftRow {
 }
 
 export default function ProjectSummaryTab({ project }: Props) {
-  const {
-    tasks,
-    fetchTasks,
-  } = useStore();
+  const tasks = tasksData.useList(project.id).data ?? NO_TASKS;
   const projectProgressSnapshots = snapshotsData.useList(project.id).data ?? NO_SNAPSHOTS;
   const { save: saveProjectProgressSnapshot, remove: deleteProjectProgressSnapshot } = snapshotsData.useMutations(project.id);
 
@@ -172,7 +170,7 @@ export default function ProjectSummaryTab({ project }: Props) {
     if (!project.id) return;
     setRefreshing(true);
     try {
-      await fetchTasks(project.id);
+      await tasksData.fetch(project.id, true);
 
       const currentSaved = new Map<string, ProjectProgressSnapshot>();
       projectProgressSnapshots
@@ -388,10 +386,8 @@ export default function ProjectSummaryTab({ project }: Props) {
           <Btn variant="ghost" onClick={exportGraphImage} small>Export Image</Btn>
           <Btn variant="ghost" onClick={exportPDF} small>Export PDF</Btn>
           <Btn variant="ghost" small title="Weekly External Status Report (PowerPoint)" onClick={() => {
-            const st = useStore.getState();
-            const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === project.id);
-            void Promise.all([import('../../utils/statusPptx'), risksData.fetch(project.id), issuesData.fetch(project.id), crData.fetch(project.id), msData.fetch(project.id), membersData.fetch(project.id)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers]) => downloadWeeklyStatus({
-              project, tasks: mine(st.tasks), milestones: projectMilestones, issues: projectIssues, risks: projectRisks,
+            void Promise.all([import('../../utils/statusPptx'), risksData.fetch(project.id), issuesData.fetch(project.id), crData.fetch(project.id), msData.fetch(project.id), membersData.fetch(project.id), tasksData.fetch(project.id)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers, projectTasks]) => downloadWeeklyStatus({
+              project, tasks: projectTasks, milestones: projectMilestones, issues: projectIssues, risks: projectRisks,
               changeRequests: projectCRs, members: projectMembers,
             })).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
           }}>Weekly status (PPT)</Btn>

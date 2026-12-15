@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { efforts as effortsData } from '../../queries/projectData';
+import { efforts as effortsData, tasks as tasksData } from '../../queries/projectData';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { StatStrip, Card, Btn, Modal, FormRow, Input, Select, ConfirmModal, ProgressBar, C, TH, TD } from '../Common';
 import { fmtMoney, fmtMonth } from '../../utils';
-import type { Effort } from '../../types';
+import type { Effort, Task } from '../../types';
 import { reportedEfforts, standardLineOf } from '../../utils/budgetControl';
 import BudgetLinesSection from './BudgetLinesSection';
 import { format, addMonths, subMonths } from 'date-fns';
@@ -17,10 +17,12 @@ interface Props {
   extraActions?: React.ReactNode;
 }
 const NO_EFFORTS: Effort[] = [];
+const NO_TASKS: Task[] = [];
 const PHASE_OPTIONS = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Phase 5'];
 
 export default function EffortTab({ projectId, extraActions }: Props) {
-  const { effortLines, tasks, masterCodes, activeProject, fetchTasks } = useStore();
+  const { effortLines, masterCodes, activeProject } = useStore();
+  const tasks = tasksData.useList(projectId).data ?? NO_TASKS;
   const projectEfforts = effortsData.useList(projectId).data ?? NO_EFFORTS;
   const { create: createEffort, update: updateEffort, remove: deleteEffort } = effortsData.useMutations(projectId);
   const updateEffortMonthly = useCallback((id: string, month: string, manday: number) => effortsData.updateMonthly(projectId, id, month, manday), [projectId]);
@@ -39,7 +41,6 @@ export default function EffortTab({ projectId, extraActions }: Props) {
   const isMobile = windowWidth < 768;
 
   useEffect(() => {
-    fetchTasks(projectId);
   }, [projectId]);
 
   useEffect(() => {

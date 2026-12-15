@@ -1,7 +1,8 @@
-import { issues as issuesData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData } from '../queries/projectData';
-import type { Issue, Milestone, ProjectProgressSnapshot, Risk } from '../types';
+import { issues as issuesData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, tasks as tasksData } from '../queries/projectData';
+import type { Issue, Milestone, ProjectProgressSnapshot, Risk, Task } from '../types';
 const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
 const NO_MILESTONES: Milestone[] = [];
+const NO_TASKS: Task[] = [];
 const NO_RISKS: Risk[] = [];
 const NO_ISSUES: Issue[] = [];
 import { cx } from '../utils/cx';
@@ -49,7 +50,6 @@ export default function ExternalStatusPage() {
 
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
-  const tasks = useStore((s) => s.tasks);
 
   const [query, setQuery] = React.useState('');
   const [states, setStates] = React.useState<Record<string, StatusReport>>({});
@@ -79,6 +79,7 @@ export default function ExternalStatusPage() {
   const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
   const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
   const milestones = msData.useList(selected?.id ?? '').data ?? NO_MILESTONES;
+  const tasks = tasksData.useList(selected?.id ?? '').data ?? NO_TASKS;
   const snapshots = snapshotsData.useList(selected?.id ?? '').data ?? NO_SNAPSHOTS;
 
   React.useEffect(() => { void loadEngine().then(() => setEngineReady(true)).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not load the report engine')); }, []);
@@ -99,7 +100,7 @@ export default function ExternalStatusPage() {
     const s = useStore.getState();
     if (s.activeProject?.id !== selected.id) s.setActiveProject(selected);
     void Promise.allSettled([
-      s.fetchTasks(selected.id), msData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id), snapshotsData.fetch(selected.id),
+      tasksData.fetch(selected.id), msData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id), snapshotsData.fetch(selected.id),
       memberApi.getByProject(selected.id).then((r) => { if (alive) setMembers(r.data); }),
       Promise.all([fetchMethodology(), methodologyApi.projectState(selected.id)]).then(([m, st]) => {
         if (alive) setPhaseName(currentPhase(m.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder), st.gates)?.name || labelOf(selected));

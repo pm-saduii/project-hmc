@@ -7,10 +7,11 @@ import { useStore } from '../../store';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { Btn, Modal } from '../Common';
 import { projectPath } from '../../utils/projectRoutes';
-import type { Milestone, Project } from '../../types';
-import { milestones as msData } from '../../queries/projectData';
+import type { Milestone, Project, Task } from '../../types';
+import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
 
 const NO_MILESTONES: Milestone[] = [];
+const NO_TASKS: Task[] = [];
 import ProjectModal from './ProjectModal';
 import NewProjectModal from './NewProjectModal';
 import PortfolioDashboard from './PortfolioDashboard';
@@ -31,7 +32,9 @@ function getTodayDeletePassword(): string {
  *  - mode "projects"  (route /projects): status cards (click to filter) + the project list
  */
 export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' | 'projects' }) {
-  const { projects, tasks, deleteProject, fetchTasks, masterCodes } = useStore();
+  const { projects, deleteProject, masterCodes } = useStore();
+  // Progress per project needs every accessible task; milestones feed the reminder toast.
+  const tasks = tasksData.useAll().data ?? NO_TASKS;
   const milestones = msData.useAll().data ?? NO_MILESTONES;
   const navigate = useNavigate();
   const permissions = useRolePermissions();
@@ -53,11 +56,6 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-
-  // Progress per project needs every accessible task; milestones feed the reminder toast.
-  React.useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
 
   React.useEffect(() => {
     if (mode !== 'dashboard' || notificationsShown) return;

@@ -1,3 +1,4 @@
+import { tasks as tasksData } from '../../queries/projectData';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Copy, FolderOpen, Layers, Plus, Trash2 } from 'lucide-react';
@@ -32,7 +33,7 @@ interface Props {
 
 export default function TaskTemplateModal({ onClose, inline = false, only }: Props) {
   const { profile } = useAuth();
-  const { activeProject, projects, fetchProjects, fetchTasks } = useStore();
+  const { activeProject, projects, fetchProjects } = useStore();
 
   const [activeView, setActiveView] = useState<'copy' | 'templates'>(only ?? 'copy');
   const [loading, setLoading] = useState(false);
@@ -193,7 +194,7 @@ export default function TaskTemplateModal({ onClose, inline = false, only }: Pro
         await taskTemplateApi.applyToProject(sourceTemplateId, activeProject.id);
       }
 
-      await fetchTasks(activeProject.id);
+      await Promise.all([tasksData.fetch(activeProject.id, true), tasksData.refresh()]);
       toast.success('Tasks copied successfully');
       onClose();
     } catch (e) {

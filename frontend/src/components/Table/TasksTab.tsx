@@ -4,6 +4,7 @@ import { Plus, Download, Upload, ChevronDown, ZoomIn, ZoomOut, Lock, Unlock, Spa
 import toast from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { useStore } from '../../store';
+import { tasks as tasksData } from '../../queries/projectData';
 import { useProjectMembers } from '../../queries/projectData';
 import { taskApi } from '../../services/api';
 import { methodologyApi, type DeliverableStatus } from '../../services/methodology';
@@ -25,8 +26,13 @@ interface Props {
   extraActions?: React.ReactNode;
 }
 
+const NO_TASKS: Task[] = [];
+
 export default function TasksTab({ projectId, extraActions }: Props) {
-  const { tasks, activeProject, fetchTasks, createTask, updateTask, reorderTasks, deleteTask, masterCodes } = useStore();
+  const { activeProject, masterCodes } = useStore();
+  const tasks = tasksData.useList(projectId).data ?? NO_TASKS;
+  const { create: createTask, update: updateTask, reorder, remove: deleteTask } = tasksData.useMutations(projectId);
+  const reorderTasks = useCallback((_projectId: string, orderedIds: string[]) => reorder(orderedIds), [reorder]);
   // Members of this project: their names in Resource are shown as initials.
   const projectMembers = useProjectMembers(projectId);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -102,7 +108,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
   useEffect(() => {
     setLoading(true);
-    fetchTasks(projectId).finally(() => setLoading(false));
+    tasksData.fetch(projectId, true).catch(() => undefined).finally(() => setLoading(false));
   }, [projectId]);
   // Methodology deliverables linked to tasks, shown as small badges next to the task name
   const [deliverablesByTask, setDeliverablesByTask] = useState<Record<string, { deliverableId: string; name: string; status: DeliverableStatus }[]>>({});
@@ -844,9 +850,9 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const handlePct = useCallback(async (id: string, pct: number) => {
     try {
       const res = await taskApi.setComplete(id, pct);
-      useStore.setState({ tasks: res.allTasks ?? useStore.getState().tasks });
+      tasksData.setProject(projectId, res.allTasks);
     } catch { toast.error('Failed to save'); }
-  }, []);
+  }, [projectId]);
 
   const openSuggestionModal = () => {
     if (isSuggestionLocked) {
@@ -899,7 +905,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
         startDate: assignment.startDate,
         endDate: assignment.endDate,
       })));
-      useStore.setState({ tasks: result.allTasks });
+      tasksData.setProject(projectId, result.allTasks);
       toast.success(`Suggested dates applied to ${suggestionPreview.assignments.length} task(s)`);
       setSuggestModalOpen(false);
     } catch {
@@ -1015,7 +1021,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     try {
       setSavingBaseline(true);
       const result = await taskApi.resaveBaseline(projectId);
-      useStore.setState({ tasks: result.data });
+      tasksData.setProject(projectId, result.data);
       toast.success('Baseline replaced with the current plan');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to save baseline');
@@ -1030,7 +1036,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     try {
       setSavingBaseline(true);
       const result = await taskApi.saveBaselineOnce(projectId);
-      useStore.setState({ tasks: result.data });
+      tasksData.setProject(projectId, result.data);
       toast.success('Saved baseline plan');
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
@@ -1103,7 +1109,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
     try {
       setImporting(true);
       const result = await taskApi.replaceByImport(projectId, importPreview.rows);
-      useStore.setState({ tasks: result.data });
+      tasksData.setProject(projectId, result.data);
       setImportPreview(null);
       toast.success(`Imported ${result.data.length} tasks`);
     } catch (error) {

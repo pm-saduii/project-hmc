@@ -1,4 +1,4 @@
-import { activities, changeRequests, efforts, environments, issues, members, milestones, progressSnapshots, risks } from '../../queries/projectData';
+import { activities, changeRequests, efforts, environments, issues, members, milestones, progressSnapshots, risks, tasks as tasksData } from '../../queries/projectData';
 import { fetchChecklistTopics } from '../../queries';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -8,7 +8,7 @@ import { Badge, Tabs, C, Btn, Modal, FormRow, Select, Input } from '../Common';
 import { fmtDate } from '../../utils';
 import { HEALTH_LOOK, healthLevel, projectHealth } from '../../utils/projectHealth';
 import { ensureThaiFont } from '../../utils/pdfFont';
-import type { Project } from '../../types';
+import type { Project, Task } from '../../types';
 import ProjectModal from './ProjectModal';
 import TaskTemplateModal from '../Setup/TaskTemplateModal';
 import { PROJECT_GROUPS, PROJECT_TAB_ORDER } from '../../utils/projectRoutes';
@@ -55,6 +55,7 @@ const DeliverablesTab = React.lazy(() => import('../Deliverables/DeliverablesTab
 const GoLiveChecklistTab = React.lazy(() => import('../GoLive/GoLiveChecklistTab'));
 
 interface Props { project: Project; }
+const NO_TASKS: Task[] = [];
 type CopyScope = 'tasks' | 'members' | 'ms' | 'effort' | 'risks';
 const CHECKLIST_TABS = [
   { id: 'project', label: 'Project', icon: '📋' },
@@ -596,10 +597,9 @@ export default function ProjectDetail({ project }: Props) {
 
   const {
     projects,
-    tasks,
     fetchProjects,
-    fetchTasks,
   } = useStore();
+  const tasks = tasksData.useList(project?.id ?? '').data ?? NO_TASKS;
 
   const { masterCodes } = useStore();
   const workSystemOrder = masterCodes
@@ -666,7 +666,7 @@ export default function ProjectDetail({ project }: Props) {
     try {
       if (copyScope === 'tasks') {
         await taskApi.copyFromProject(copySourceProjectId, project.id, 'all');
-        await fetchTasks(project.id);
+        await tasksData.fetch(project.id, true);
       } else if (copyScope === 'members') {
         await memberApi.copyFromProject(copySourceProjectId, project.id);
         await members.fetch(project.id, true);
@@ -717,7 +717,7 @@ export default function ProjectDetail({ project }: Props) {
 
     // Preload all project datasets so Executive Report and all tabs are complete immediately.
     Promise.allSettled([
-      fetchTasks(project.id),
+      tasksData.prefetch(project.id),
       progressSnapshots.prefetch(project.id),
       members.prefetch(project.id),
       milestones.prefetch(project.id),
@@ -730,7 +730,6 @@ export default function ProjectDetail({ project }: Props) {
     ]);
   }, [
     project?.id,
-    fetchTasks,
   ]);
 
   return (

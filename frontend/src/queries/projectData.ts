@@ -1,7 +1,8 @@
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { activityApi, crApi, effortApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectProgressApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ChangeRequest, CRItem, Effort, Issue, Member, Milestone, ProjectEnvironment, ProjectProgressSnapshot, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, crApi, effortApi, issueApi, memberApi, milestoneApi, projectEnvironmentApi, projectProgressApi, projectLessonsApi, riskApi, taskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Effort, Issue, Member, Milestone, ProjectEnvironment, ProjectProgressSnapshot, ProjectLessonLearned, Risk, Task } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -133,5 +134,63 @@ export const progressSnapshots = {
   useMutations: (projectId: string) => {
     const { create, update, remove } = snapshotList.useMutations(projectId);
     return { save: (s: Partial<ProjectProgressSnapshot>) => (s.id ? update(s.id, s) : create(s)), remove };
+  },
+};
+
+// ── Tasks (the plan) ──────────────────────────────────────────
+// Every save recalculates the project's plan and returns its whole task list, which replaces the cached list.
+// ['tasks', 'all'] holds every task the user can see (dashboard, portfolio, notification bell).
+const taskKey = (projectId: string) => [...projectKey(projectId), 'tasks'] as const;
+const allTasksKey = ['tasks', 'all'] as const;
+const fetchProjectTasks = async (projectId: string) => (await taskApi.getByProject(projectId)).data;
+const fetchAllTasks = async () => (await taskApi.getByProject()).data;
+const setProjectTasks = (projectId: string, list: Task[] | undefined) => {
+  // An empty answer can also mean "task not found": reload instead of trusting it.
+  if (list && list.length) queryClient.setQueryData<Task[]>(taskKey(projectId), list);
+  else void queryClient.invalidateQueries({ queryKey: taskKey(projectId) });
+  void queryClient.invalidateQueries({ queryKey: allTasksKey });
+};
+export const tasks = {
+  key: taskKey,
+  allKey: allTasksKey,
+  useList: (projectId: string) => useQuery({ queryKey: taskKey(projectId), queryFn: () => fetchProjectTasks(projectId), enabled: !!projectId }),
+  useAll: () => useQuery({ queryKey: allTasksKey, queryFn: fetchAllTasks }),
+  /** Only what is already loaded (no request): the notification bell. */
+  useAllLoaded: () => useQuery({ queryKey: allTasksKey, queryFn: fetchAllTasks, enabled: false }),
+  prefetch: (projectId: string) => queryClient.prefetchQuery({ queryKey: taskKey(projectId), queryFn: () => fetchProjectTasks(projectId) }),
+  fetch: (projectId: string, fresh = false) =>
+    queryClient.fetchQuery({ queryKey: taskKey(projectId), queryFn: () => fetchProjectTasks(projectId), ...(fresh ? { staleTime: 0 } : {}) }),
+  /** After a save outside the mutations below (import, baseline, bulk dates …) that returned the project's tasks. */
+  setProject: setProjectTasks,
+  /** After tasks changed in a way that returned nothing (copy, template, realtime): reload the project and the overall list. */
+  refresh: (projectId?: string) => Promise.all([
+    projectId ? queryClient.invalidateQueries({ queryKey: taskKey(projectId) }) : null,
+    queryClient.invalidateQueries({ queryKey: allTasksKey }),
+  ]),
+  useMutations: (projectId: string) => {
+    const create = useMutation({
+      mutationFn: async (row: Partial<Task>) => (await taskApi.create(row)).allTasks,
+      onSuccess: (list) => setProjectTasks(projectId, list),
+    });
+    const update = useMutation({
+      mutationFn: async ({ id, row }: { id: string; row: Partial<Task> }) => (await taskApi.update(id, row)).allTasks,
+      onSuccess: (list) => setProjectTasks(projectId, list),
+    });
+    const reorder = useMutation({
+      mutationFn: async (orderedIds: string[]) => (await taskApi.reorderSiblings(projectId, orderedIds)).allTasks,
+      onSuccess: (list) => setProjectTasks(projectId, list),
+    });
+    const remove = useMutation({
+      mutationFn: async (id: string) => (await taskApi.remove(id)).allTasks,
+      onSuccess: (list) => setProjectTasks(projectId, list),
+    });
+    // Stable functions: the task table's row callbacks depend on them.
+    const c = create.mutateAsync, u = update.mutateAsync, o = reorder.mutateAsync, r = remove.mutateAsync;
+    return useMemo(() => ({
+      create: async (row: Partial<Task>) => { await c(row); },
+      update: async (id: string, row: Partial<Task>) => { await u({ id, row }); },
+      reorder: async (orderedIds: string[]) => { await o(orderedIds); },
+      remove: async (id: string) => { await r(id); },
+    }), [c, u, o, r]);
   },
 };

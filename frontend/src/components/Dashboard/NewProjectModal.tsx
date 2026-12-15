@@ -1,3 +1,4 @@
+import { tasks as tasksData } from '../../queries/projectData';
 import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -42,7 +43,7 @@ function Head({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?
  * tasks always come from a task template (copying another project's tasks is not offered).
  */
 export default function NewProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated?: (p: Project) => void }) {
-  const { createProject, fetchTasks, masterCodes } = useStore();
+  const { createProject, masterCodes } = useStore();
   const { profile } = useAuth();
   const isSuper = profile?.role === 'admin';
   const statusOptions = masterCodes.filter((c) => c.codeType === 'project_status' && c.active).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -110,7 +111,7 @@ export default function NewProjectModal({ onClose, onCreated }: { onClose: () =>
       const tpl = templates.find((t) => t.id === templateId);
       try {
         await taskTemplateApi.applyToProject(templateId, created.id);
-        await fetchTasks();
+        await tasksData.refresh(created.id);
         toast.success(`Project created with the "${tpl?.name || 'template'}" plan`);
       } catch (e) {
         toast.error(`Project created, but the tasks could not be added: ${e instanceof Error ? e.message : 'error'}. Use Replace tasks in the project.`);

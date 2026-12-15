@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
-import { milestones as msData } from '../../queries/projectData';
+import { milestones as msData, tasks as tasksData } from '../../queries/projectData';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD, MILESTONE_STATUS } from '../Common';
 import { compareWbs, fmtDate, fmtMoney, isoToDmy, dmyToIso } from '../../utils';
 import type { Milestone } from '../../types';
@@ -288,8 +288,8 @@ function MilestoneModal({ data, phaseBudgetByPhase, isMobile, onClose, onSave }:
   const [form, setForm] = useState<Partial<Milestone>>({ phase: 'Phase 1', name: '', percent: 0, amount: 0, phaseAmount: 0, dueDate: '', billingDate: '', notes: '', status: 'pending', ...data });
   const up = (k: string, v: string | number) => setForm(p => ({ ...p, [k]: v }));
   // Task whose progress the milestone follows (External Status · Key Milestone Tracker)
-  const allTasks = useStore(s => s.tasks);
-  const projectId = useStore(s => s.activeProject?.id) || data.projectId;
+  const projectId = useStore(s => s.activeProject?.id) || data.projectId || '';
+  const allTasks = tasksData.useList(projectId).data ?? [];
   const taskOptions = allTasks.filter(t => t.projectId === projectId).sort((a, b) => compareWbs(String(a.wbs || ''), String(b.wbs || '')));
 
   useEffect(() => {

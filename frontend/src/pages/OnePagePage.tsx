@@ -1,8 +1,9 @@
-import { changeRequests as crData, efforts as effortsData, issues as issuesData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, type CRWithItems } from '../queries/projectData';
-import type { Effort, Issue, Milestone, ProjectProgressSnapshot, Risk } from '../types';
+import { changeRequests as crData, efforts as effortsData, issues as issuesData, milestones as msData, progressSnapshots as snapshotsData, risks as risksData, tasks as tasksData, type CRWithItems } from '../queries/projectData';
+import type { Effort, Issue, Milestone, ProjectProgressSnapshot, Risk, Task } from '../types';
 const NO_SNAPSHOTS: ProjectProgressSnapshot[] = [];
 const NO_EFFORTS: Effort[] = [];
 const NO_MILESTONES: Milestone[] = [];
+const NO_TASKS: Task[] = [];
 const NO_RISKS: Risk[] = [];
 const NO_ISSUES: Issue[] = [];
 const NO_CRS: CRWithItems[] = [];
@@ -79,7 +80,6 @@ export default function OnePagePage() {
   const projects = useStore((s) => s.projects);
   const masterCodes = useStore((s) => s.masterCodes);
   const activeProject = useStore((s) => s.activeProject);
-  const tasks = useStore((s) => s.tasks);
 
   const [query, setQuery] = React.useState('');
   const [states, setStates] = React.useState<Record<string, { state: string; overall: ReportStatus | null }>>({});
@@ -106,6 +106,7 @@ export default function OnePagePage() {
   const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
   const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
   const milestones = msData.useList(selected?.id ?? '').data ?? NO_MILESTONES;
+  const tasks = tasksData.useList(selected?.id ?? '').data ?? NO_TASKS;
   const efforts = effortsData.useList(selected?.id ?? '').data ?? NO_EFFORTS;
   const progressSnapshots = snapshotsData.useList(selected?.id ?? '').data ?? NO_SNAPSHOTS;
   const changeRequests = crData.useList(selected?.id ?? '').data ?? NO_CRS;
@@ -131,7 +132,7 @@ export default function OnePagePage() {
     if (store.activeProject?.id !== selected.id) store.setActiveProject(selected);
     const s = useStore.getState();
     void Promise.allSettled([
-      s.fetchTasks(selected.id), msData.fetch(selected.id), effortsData.fetch(selected.id),
+      tasksData.fetch(selected.id), msData.fetch(selected.id), effortsData.fetch(selected.id),
       crData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id),
       snapshotsData.fetch(selected.id),
     ]).then(() => { if (alive) setLoadedKey(selected.id); });

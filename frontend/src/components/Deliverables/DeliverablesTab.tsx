@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, risks as risksData, useProjectMembers } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, members as membersData, milestones as msData, risks as risksData, tasks as tasksData, useProjectMembers } from '../../queries/projectData';
 import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -28,6 +28,8 @@ const F = 'Poppins, sans-serif';
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Project › Methodology: the company methodology as a board (phases → steps → deliverables → gate), quick tools, and a list view. */
+const NO_TASKS: Task[] = [];
+
 export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const { profile } = useAuth();
   const permissions = useRolePermissions();
@@ -65,12 +67,10 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const activeProject = useStore((s) => s.activeProject);
   const members = useProjectMembers(projectId);
   // Tasks of this project, for linking deliverables to the plan
-  const allTasks = useStore((s) => s.tasks);
-  const fetchTasks = useStore((s) => s.fetchTasks);
-  const updateTask = useStore((s) => s.updateTask);
+  const allTasks = tasksData.useList(projectId).data ?? NO_TASKS;
+  const updateTask = tasksData.useMutations(projectId).update;
   const tasks = React.useMemo(() => allTasks.filter((t) => t.projectId === projectId)
     .sort((a, b) => compareWbs(String(a.wbs || ''), String(b.wbs || '')) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0)), [allTasks, projectId]);
-  React.useEffect(() => { if (!allTasks.some((t) => t.projectId === projectId)) void fetchTasks(projectId).catch(() => undefined); }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [finishTask, setFinishTask] = React.useState<{ task: Task; date: string; deliverable: string } | null>(null);
   const [matching, setMatching] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
@@ -188,9 +188,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const tools: { key: string; label: string; sub: string; icon: React.ReactNode; run: () => void; show?: boolean }[] = [
     { key: 'ppt', label: 'Weekly status', sub: 'PowerPoint', icon: <Presentation size={18} />, run: () => {
       if (!activeProject) return;
-      const st = useStore.getState();
-      const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === projectId);
-      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId), msData.fetch(projectId), membersData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers]) => downloadWeeklyStatus({ project: activeProject, tasks: mine(st.tasks), milestones: projectMilestones,
+      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId), msData.fetch(projectId), membersData.fetch(projectId), tasksData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones, projectMembers, projectTasks]) => downloadWeeklyStatus({ project: activeProject, tasks: projectTasks, milestones: projectMilestones,
         issues: projectIssues, risks: projectRisks, changeRequests: projectCRs, members: projectMembers }))
         .catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
     } },
@@ -548,7 +546,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
           onClose={() => setCreating(false)}
           onCreate={async (nodes, deliverableKeys, phaseKeys) => {
             const { data, ids } = await taskApi.appendTree(projectId, nodes);
-            useStore.setState({ tasks: [...useStore.getState().tasks.filter((t) => t.projectId !== projectId), ...data] });
+            tasksData.setProject(projectId, data);
             let warned = false;
             for (const [deliverableId, key] of Object.entries(deliverableKeys)) {
               try { await methodologyApi.saveDeliverableState(projectId, deliverableId, { taskId: ids[key] }); }
