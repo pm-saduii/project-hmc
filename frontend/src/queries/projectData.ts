@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, issueApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, Issue, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, crApi, issueApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Issue, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -10,15 +10,16 @@ import { queryClient } from './client';
  */
 export const projectKey = (projectId: string) => ['project', projectId] as const;
 
-interface ListApi<T> {
+interface ListApi<T, In> {
   getByProject: (projectId: string) => Promise<{ data: T[] }>;
-  create: (row: Partial<T>) => Promise<{ data: T }>;
-  update: (id: string, row: Partial<T>) => Promise<{ data: T }>;
+  create: (row: In) => Promise<{ data: T }>;
+  update: (id: string, row: In) => Promise<{ data: T }>;
   remove: (id: string) => Promise<unknown>;
 }
 
 /** Query + create / update / delete for one per-project list. New rows go first or last, as the store did. */
-function projectList<T extends { id: string }>(name: string, api: ListApi<T>, newRowsAt: 'start' | 'end') {
+/** In = what create / update take (defaults to Partial<T>; change requests also take their line items). */
+function projectList<T extends { id: string }, In = Partial<T>>(name: string, api: ListApi<T, In>, newRowsAt: 'start' | 'end') {
   const key = (projectId: string) => [...projectKey(projectId), name] as const;
   const fetchList = async (projectId: string) => (await api.getByProject(projectId)).data;
 
@@ -33,11 +34,11 @@ function projectList<T extends { id: string }>(name: string, api: ListApi<T>, ne
     const qc = useQueryClient();
     const patch = (fn: (list: T[]) => T[]) => qc.setQueryData<T[]>(key(projectId), (list) => fn(list ?? []));
     const create = useMutation({
-      mutationFn: async (row: Partial<T>) => (await api.create(row)).data,
+      mutationFn: async (row: In) => (await api.create(row)).data,
       onSuccess: (row) => patch((list) => (newRowsAt === 'start' ? [row, ...list] : [...list, row])),
     });
     const update = useMutation({
-      mutationFn: async ({ id, row }: { id: string; row: Partial<T> }) => (await api.update(id, row)).data,
+      mutationFn: async ({ id, row }: { id: string; row: In }) => (await api.update(id, row)).data,
       onSuccess: (row) => patch((list) => list.map((item) => (item.id === row.id ? row : item))),
     });
     const remove = useMutation({
@@ -46,7 +47,7 @@ function projectList<T extends { id: string }>(name: string, api: ListApi<T>, ne
     });
     return {
       create: create.mutateAsync,
-      update: (id: string, row: Partial<T>) => update.mutateAsync({ id, row }),
+      update: (id: string, row: In) => update.mutateAsync({ id, row }),
       remove: remove.mutateAsync,
     };
   };
@@ -67,3 +68,7 @@ export const risks = projectList<Risk>('risks', riskApi, 'end');
 
 // ── Issues ────────────────────────────────────────────────────
 export const issues = projectList<Issue>('issues', issueApi, 'end');
+
+// ── Change requests (with their line items) ───────────────────
+export type CRWithItems = ChangeRequest & { items: CRItem[] };
+export const changeRequests = projectList<CRWithItems, Partial<ChangeRequest> & { items?: Partial<CRItem>[] }>('change-requests', crApi, 'end');

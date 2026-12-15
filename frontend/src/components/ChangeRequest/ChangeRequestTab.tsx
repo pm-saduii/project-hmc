@@ -1,3 +1,4 @@
+import { changeRequests as crData, type CRWithItems as CRWithItemsRow } from '../../queries/projectData';
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, FileText } from 'lucide-react';
 import CrFormModal from '../Documents/CrFormModal';
@@ -14,8 +15,12 @@ interface Props { projectId: string; }
 
 type CRWithItems = ChangeRequest & { items: CRItem[] };
 
+const EMPTY: CRWithItemsRow[] = [];
+
 export default function ChangeRequestTab({ projectId }: Props) {
-  const { changeRequests, members, activeProject, fetchCRs, fetchMembers, createCR, updateCR, deleteCR } = useStore();
+  const { members, activeProject, fetchMembers } = useStore();
+  const changeRequests = crData.useList(projectId).data ?? EMPTY;
+  const { create: createCR, update: updateCR, remove: deleteCR } = crData.useMutations(projectId);
   const permissions = useRolePermissions();
   const [formFor, setFormFor] = useState<CRWithItems | null>(null);
   const [modal, setModal]       = useState<Partial<CRWithItems> | null>(null);
@@ -25,7 +30,6 @@ export default function ChangeRequestTab({ projectId }: Props) {
   const isMobile = windowWidth < 768;
 
   useEffect(() => {
-    fetchCRs(projectId);
     fetchMembers(projectId);
   }, [projectId]);
 
@@ -136,7 +140,7 @@ export default function ChangeRequestTab({ projectId }: Props) {
       {formFor && activeProject && (
         <CrFormModal cr={formFor} project={activeProject} members={members.filter((m) => m.projectId === projectId)}
           canEdit={permissions.getScreenAccess('cr') === 'full'} onClose={() => setFormFor(null)}
-          onSaved={() => { void fetchCRs(projectId); }} />
+          onSaved={() => { void crData.fetch(projectId, true); }} />
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Milestone, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, memberApi, milestoneApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -16,7 +16,6 @@ interface Store {
   members: Member[];
   milestones: Milestone[];
   efforts: Effort[];
-  changeRequests: (ChangeRequest & { items: CRItem[] })[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
@@ -58,10 +57,6 @@ interface Store {
   updateEffortMonthly: (id: string, month: string, manday: number) => Promise<void>;
   deleteEffort:    (id: string) => Promise<void>;
 
-  fetchCRs:        (pid: string) => Promise<void>;
-  createCR:        (c: Partial<ChangeRequest> & { items?: Partial<CRItem>[] }) => Promise<void>;
-  updateCR:        (id: string, c: Partial<ChangeRequest> & { items?: Partial<CRItem>[] }) => Promise<void>;
-  deleteCR:        (id: string) => Promise<void>;
 
 
 
@@ -88,7 +83,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
-  changeRequests: [], projectProgressSnapshots: [], masterCodes: [],
+  projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -177,7 +172,6 @@ export const useStore = create<Store>((set, get) => ({
         members: s.members.filter(item => item.projectId !== id),
         milestones: s.milestones.filter(item => item.projectId !== id),
         efforts: s.efforts.filter(item => item.projectId !== id),
-        changeRequests: s.changeRequests.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -187,7 +181,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -423,44 +417,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Change Requests ────────────────────────────────────────────────────────
-  fetchCRs: async (pid?)    => { set({ changeRequests: (await crApi.getByProject(pid)).data }); },
-  createCR: async (c)      => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await crApi.create(c);
-      set(s => ({ changeRequests: [...s.changeRequests, r.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateCR: async (id, c)  => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await crApi.update(id, c);
-      set(s => ({ changeRequests: s.changeRequests.map(x => x.id === id ? r.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteCR: async (id)     => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await crApi.remove(id);
-      set(s => ({ changeRequests: s.changeRequests.filter(c => c.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
 
