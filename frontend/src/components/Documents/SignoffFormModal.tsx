@@ -40,6 +40,16 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
 
   const people = (key: People, title: string, namePh = 'Name', titlePh = 'Title') => {
     const list = form[key] || [];
+    const client = key.startsWith('client');
+    const taken = new Set(list.map((p) => p.name.trim().toLowerCase()));
+    const choices = members.filter((m) => (client ? m.type === 'client' : m.type !== 'client') && m.name.trim() && !taken.has(m.name.trim().toLowerCase()));
+    const addMember = (id: string) => {
+      const m = members.find((x) => x.id === id); if (!m) return;
+      const person = { name: m.name, title: m.position || m.role || '' };
+      // fill the first empty row, else add a row
+      const blank = list.findIndex((p) => !p.name.trim() && !p.title.trim());
+      set(key, blank >= 0 ? list.map((p, k) => (k === blank ? person : p)) : [...list, person]);
+    };
     return (
       <div className="flex flex-col gap-1.5">
         <span className="text-[13px] font-semibold text-ink">{title}</span>
@@ -53,8 +63,17 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
               className="border border-line bg-white rounded-md cursor-pointer text-ink-2 grid place-items-center"><X size={14} /></button>}
           </div>
         ))}
-        {canEdit && <button type="button" onClick={() => set(key, [...list, { name: '', title: '' } as Participant])}
-          className="self-start border-0 bg-transparent text-brand font-semibold text-[13px] cursor-pointer inline-flex items-center gap-1 p-0"><Plus size={14} />Add person</button>}
+        {canEdit && (
+          <div className="flex items-center gap-3 flex-wrap">
+            <select value="" onChange={(e) => addMember(e.target.value)} disabled={!choices.length} aria-label={`${title}: add from Members`}
+              className={cx(tw.input, '!h-8 !w-auto max-w-[260px] text-[13px]')}>
+              <option value="">{choices.length ? `+ Add from Members (${choices.length})` : 'All members added'}</option>
+              {choices.map((m) => <option key={m.id} value={m.id}>{m.name}{m.position || m.role ? ` — ${m.position || m.role}` : ''}</option>)}
+            </select>
+            <button type="button" onClick={() => set(key, [...list, { name: '', title: '' } as Participant])}
+              className="border-0 bg-transparent text-brand font-semibold text-[13px] cursor-pointer inline-flex items-center gap-1 p-0"><Plus size={14} />Add other person</button>
+          </div>
+        )}
       </div>
     );
   };
