@@ -13,6 +13,7 @@ import MethodologySettingsPage from './MethodologySettingsPage';
 import NotificationRulesPage from './NotificationRulesPage';
 import EffortItemsPage from './EffortItemsPage';
 import TeamsPage from './TeamsPage';
+import GoLiveTopicsPage from './GoLiveTopicsPage';
 import TaskTemplateModal from '../../../components/Setup/TaskTemplateModal';
 
 const noop = () => undefined;
@@ -62,6 +63,7 @@ export default function SettingsLayout() {
       {section.kind === 'checklist' && <ChecklistTopicsPage key={section.path} section={section} topics={topics} onChanged={reloadTopics} />}
       {section.kind === 'methodology' && <MethodologySettingsPage key={section.path} mode={section.mode} eyebrow={`Settings › ${section.group}`} />}
       {section.kind === 'notifications' && <NotificationRulesPage eyebrow={`Settings › ${section.group}`} />}
+      {section.kind === 'golive' && <GoLiveTopicsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
       {section.kind === 'teams' && <TeamsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
       {section.kind === 'effort-items' && <EffortItemsPage eyebrow={`Settings › ${section.group}`} description={section.description} />}
       {section.kind === 'templates' && <>

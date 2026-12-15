@@ -53,6 +53,7 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
       // Deliverables share the Checklist screen permission.
       { key: 'deliverables', label: 'Methodology', screen: 'checklists' },
       { key: 'checklist', label: 'Checklist', screen: 'checklists' },
+      { key: 'golive', label: 'Go-live Checklist', screen: 'checklists' },
       { key: 'lessons', label: 'Lessons Learned', screen: 'lessons' },
     ],
   },
@@ -70,7 +71,7 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
 
 /** Order of the project tabs (sub-page keys); the first one the user can see opens by default. */
 export const PROJECT_TAB_ORDER = [
-  'tasks', 'summary', 'milestones', 'effort', 'members', 'checklist', 'activities', 'deliverables',
+  'tasks', 'summary', 'milestones', 'effort', 'members', 'checklist', 'activities', 'deliverables', 'golive',
   'issues', 'risks', 'change-requests', 'lessons', 'environments', 'settings',
 ];
 

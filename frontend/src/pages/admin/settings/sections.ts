@@ -11,7 +11,8 @@ export interface NotificationsSection { kind: 'notifications'; path: string; lab
 export interface MethodologySection { kind: 'methodology'; path: string; label: string; mode: 'phases' | 'steps' | 'deliverables'; description: string }
 export interface EffortItemsSection { kind: 'effort-items'; path: string; label: string; description: string }
 export interface TeamsSection { kind: 'teams'; path: string; label: string; description: string }
-export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection | EffortItemsSection | TeamsSection;
+export interface GoLiveSection { kind: 'golive'; path: string; label: string; description: string }
+export type SettingsSection = LookupSection | ChecklistSection | TemplatesSection | MethodologySection | NotificationsSection | EffortItemsSection | TeamsSection | GoLiveSection;
 
 export const SETTINGS_GROUPS: { title: string; sections: SettingsSection[] }[] = [
   {
@@ -63,6 +64,8 @@ export const SETTINGS_GROUPS: { title: string; sections: SettingsSection[] }[] =
         description: 'Topics checked during system setup, grouped by work system.' },
       { kind: 'checklist', path: 'checklists/data-migration', label: 'Data Migration Checklist', category: 'migrate-data',
         description: 'Topics checked when migrating customer data, grouped by work system.' },
+      { kind: 'golive', path: 'checklists/go-live', label: 'Go-live Checklist',
+        description: 'Checks that the system works correctly and completely before go-live. A project gets the topics for every project plus those of the modules and services the customer bought.' },
     ],
   },
   {

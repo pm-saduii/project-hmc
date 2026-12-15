@@ -39,6 +39,22 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
   const [error, setError] = React.useState('');
   const [gateBusy, setGateBusy] = React.useState('');
   const [confirmGate, setConfirmGate] = React.useState<{ phaseId: string; pass: boolean } | null>(null);
+  // Passing the Go-Live gate: warn when the Go-live Checklist is not ready (warning only).
+  const [goLiveWarn, setGoLiveWarn] = React.useState('');
+  React.useEffect(() => {
+    setGoLiveWarn('');
+    if (!confirmGate?.pass) return;
+    const phase = method?.phases.find((p) => p.id === confirmGate.phaseId);
+    if (!phase || !/go.?live/i.test(phase.name)) return;
+    let alive = true;
+    void import('../../services/goLive').then(async ({ goLiveApi, readiness }) => {
+      const r = readiness(await goLiveApi.items(projectId));
+      if (alive && !r.ready) setGoLiveWarn(r.fails || r.readinessOpen
+        ? `Go-live Checklist is not ready: ${r.readinessOpen} readiness check(s) open, ${r.fails} failed.`
+        : 'Go-live Checklist has not been filled in yet.');
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [confirmGate, method, projectId]);
   const [signoffFor, setSignoffFor] = React.useState<MethodDeliverable | null>(null);
   const [view, setView] = React.useState<'board' | 'list'>('board');
   const [stepOpen, setStepOpen] = React.useState<string | null>(null);
@@ -583,6 +599,11 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
               ? `Confirm that "${phases.find((p) => p.id === confirmGate.phaseId)?.name}" meets its gate. The project moves to the next phase.${(phaseTasks(confirmGate.phaseId)?.open.length ?? 0) > 0 ? ` Note: ${phaseTasks(confirmGate.phaseId)!.open.length} task(s) under this phase are not done yet.` : ''}`
               : 'The project goes back to this phase until the gate is passed again.'}
           </p>
+          {confirmGate.pass && goLiveWarn && (
+            <div role="alert" style={{ margin: '-8px 0 16px', padding: '10px 12px', borderRadius: 10, background: C.amberBg, color: '#92400E', fontSize: 13, lineHeight: 1.5 }}>
+              ⚠ {goLiveWarn} You can still pass the gate.
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <Btn variant="ghost" onClick={() => setConfirmGate(null)} disabled={!!gateBusy}>Cancel</Btn>
             <Btn onClick={() => void setGate(confirmGate.phaseId, confirmGate.pass)} disabled={!!gateBusy}>{gateBusy ? 'Saving…' : confirmGate.pass ? 'Pass gate' : 'Reopen'}</Btn>

@@ -50,6 +50,7 @@ const ActivitiesTab = React.lazy(() => import('../Activities/ActivitiesTab'));
 const ProjectEnvironmentTab = React.lazy(() => import('./ProjectEnvironmentTab'));
 const LessonsLearnedTab = React.lazy(() => import('./LessonsLearnedTab'));
 const DeliverablesTab = React.lazy(() => import('../Deliverables/DeliverablesTab'));
+const GoLiveChecklistTab = React.lazy(() => import('../GoLive/GoLiveChecklistTab'));
 
 interface Props { project: Project; }
 type CopyScope = 'tasks' | 'members' | 'ms' | 'effort' | 'risks';
@@ -582,7 +583,7 @@ export default function ProjectDetail({ project }: Props) {
     : visibleTabs[0];
   const shownGroup = requestedSub ? requestedGroup! : fallback?.group;
   const shownSub = requestedSub ?? fallback?.sub;
-  const activeTab = !shownSub ? '' : shownSub.key === 'settings' || shownSub.key === 'deliverables' ? shownSub.key : shownSub.screen;
+  const activeTab = !shownSub ? '' : shownSub.key === 'settings' || shownSub.key === 'deliverables' || shownSub.key === 'golive' ? shownSub.key : shownSub.screen;
   const pathFor = (group: string, sub: string) => `/projects/${encodeURIComponent(project.id)}/${group}/${sub}`;
   useEffect(() => {
     // Missing, unknown or hidden screen in the URL: show the first allowed one instead.
@@ -829,6 +830,7 @@ export default function ProjectDetail({ project }: Props) {
             </div>
           </div>
         )}
+        {activeTab === 'golive' && <div style={{ height: '100%', overflowY: 'auto' }}><GoLiveChecklistTab key={project.id} project={project} /></div>}
         {activeTab === 'deliverables' && <div style={{ height: '100%', overflowY: 'auto' }}><DeliverablesTab key={project.id} projectId={project.id} /></div>}
         {activeTab === 'lessons' && <div style={{ height: '100%', overflow: 'hidden' }}><LessonsLearnedTab key={project.id} project={project} /></div>}
         {activeTab === 'cr'      && <div style={{ height: '100%', overflowY: 'auto' }}><ChangeRequestTab  projectId={project.id} /></div>}
