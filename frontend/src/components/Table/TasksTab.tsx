@@ -1171,38 +1171,33 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const rowCtx: TaskRowCtx = { cancelNewTask, deliverablesByTask, dragTaskId, dropTarget, expanded, handlePct, handleTableRowDragEnd, handleTableRowDragOver, handleTableRowDragStart, handleTableRowDrop, handleUpdate, handleUpdateDate, handleUpdateDuration, handleUpdatePredecessor, isColumnVisible, openTaskContextMenu, projectMembers, projectTasks, renderedColumnWidths, requestDelete, saveNewTask, selected, setEditModal, setNewTaskInsert, setSelected, tasks, todayIsoDate, toggle, view };
 
   const tableContent = (
-    <div style={{ display:'flex', flex:1, flexDirection:'column', height:'100%', overflow:'hidden', minHeight:0 }}>
+    <div className="flex flex-1 flex-col h-full overflow-hidden min-h-0">
       {isMobile ? taskCardContent : (
         <>
-          <div ref={tableViewportRef} style={{ flex:1, minWidth:0, minHeight:0, overflow:'hidden', display:'flex', flexDirection:'column' }}>
-            <div style={{ overflowX:view === 'table' ? 'hidden' : 'auto', overflowY:'hidden', minWidth:0 }}>
+          <div ref={tableViewportRef} className="flex-1 min-w-0 min-h-0 overflow-hidden flex flex-col">
+            <div className="overflow-y-hidden min-w-0" style={{ overflowX:view === 'table' ? 'hidden' : 'auto' }}>
               {/* Table header — same height as Gantt header (HDR_H) */}
-              <div ref={tableHeaderRef} onScroll={onHeaderScroll} style={{ width:view === 'table' ? tableContentWidth : undefined, minWidth:view === 'table' ? 0 : 'max-content', display:'flex', background:C.bg, borderBottom:`1px solid ${C.border}`, flexShrink:0, height:HDR_H }}>
+              <div ref={tableHeaderRef} onScroll={onHeaderScroll} className="flex bg-page border-b border-b-line shrink-0" style={{ width:view === 'table' ? tableContentWidth : undefined, minWidth:view === 'table' ? 0 : 'max-content', height:HDR_H }}>
                 {visibleHeaderColumns.map(({ col, index }) => (
-                  <div key={col.id} style={{
-                    position:'relative',
-                    width: renderedColumnWidths[index],
-                    minWidth: renderedColumnWidths[index],
-                    padding:'0 8px', fontSize:11, fontWeight:700, color:C.text2, textTransform:'uppercase', letterSpacing:'0.05em', flexShrink:0, display:'flex', alignItems:'center'
-                  }}>
+                  <div key={col.id} className="relative py-0 px-2 text-[11px] font-bold text-ink-2 uppercase tracking-[0.05em] shrink-0 flex items-center" style={{ width: renderedColumnWidths[index], minWidth: renderedColumnWidths[index] }}>
                     {col.label}
                     <div onMouseDown={e => onColumnResizeStart(index, e)}
-                      style={{ position:'absolute', right:0, top:0, width:8, height:'100%', cursor:'col-resize', zIndex:2 }} />
+                      className="absolute right-0 top-0 w-2 h-full z-[2]" style={{ cursor:'col-resize' }} />
                   </div>
                 ))}
               </div>
             </div>
             <div ref={tableBodyRef} onScroll={onTableScroll}
-              style={{ height:`calc(100% - ${HDR_H}px)`, minHeight:0, overflowY:'scroll', overflowX:view === 'table' ? 'hidden' : 'auto', width:view === 'table' ? tableContentWidth : undefined, minWidth:view === 'table' ? 0 : 'max-content' }}>
-              {loading && <div style={{ padding:40, textAlign:'center', color:C.text3 }}>Loading...</div>}
+              className="min-h-0 overflow-y-scroll" style={{ height:`calc(100% - ${HDR_H}px)`, overflowX:view === 'table' ? 'hidden' : 'auto', width:view === 'table' ? tableContentWidth : undefined, minWidth:view === 'table' ? 0 : 'max-content' }}>
+              {loading && <div className="p-10 text-center text-ink-3">Loading...</div>}
               {!loading && visibleWithInsert.map((task, i) => <TaskTableRow key={task.id} task={task} i={i} ctx={rowCtx} />)}
               {!loading && visible.length === 0 && (
-                <div style={{ padding:40, textAlign:'center', color:C.text3 }}>No tasks. Click "+ Add Task".</div>
+                <div className="p-10 text-center text-ink-3">No tasks. Click "+ Add Task".</div>
               )}
               {/* Reserve extra space at the bottom so users can work with last rows comfortably. */}
-              <div style={{ height: ROW_H * TABLE_BOTTOM_SPACER_ROWS, flexShrink: 0 }} />
+              <div className="shrink-0" style={{ height: ROW_H * TABLE_BOTTOM_SPACER_ROWS }} />
             </div>
-            <div style={{ flexShrink:0, padding:'5px 12px', borderTop:`1px solid ${C.border}`, display:'flex', gap:16, fontSize:11, color:C.text3 }}>
+            <div className="shrink-0 py-[5px] px-3 border-t border-t-line flex gap-4 text-[11px] text-ink-3">
               <span>{projectTasks.filter(t => !t.parentId).length} root</span>
               <span>{projectTasks.length} total</span>
               <span>{Math.round(projectTasks.reduce((s,t)=>s+t.percentComplete,0)/Math.max(projectTasks.length,1))}% avg</span>
@@ -1216,52 +1211,52 @@ export default function TasksTab({ projectId, extraActions }: Props) {
   const kanbanContent = <TaskKanban handleCardDragStart={handleCardDragStart} handleColumnDragOver={handleColumnDragOver} handleColumnDrop={handleColumnDrop} kanbanColumns={kanbanColumns} projectMembers={projectMembers} selected={selected} setEditModal={setEditModal} setSelected={setSelected} tasks={tasks} />;
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+    <div className="flex flex-col h-full">
       {/* Sub-toolbar with zoom controls */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 16px', borderBottom:`1px solid ${C.border}`, flexShrink:0, background:C.white }}>
-        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-          <div style={{ display:'flex', gap:3, background:C.bg, borderRadius:8, padding:3 }}>
+      <div className="flex items-center justify-between py-2 px-4 border-b border-b-line shrink-0 bg-white">
+        <div className="flex gap-2 items-center">
+          <div className="flex gap-[3px] bg-page rounded-lg p-[3px]">
             {viewModes.map(m => (
               <button key={m} onClick={()=>setView(m)}
-                style={{ padding:'5px 12px', borderRadius:6, border:'none', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'Poppins, sans-serif', background:view===m?C.white:C.bg, color:view===m?C.primary:C.text2, boxShadow:view===m?C.shadow:'none', transition:'all 0.15s' }}>
+                className="py-[5px] px-3 rounded-md border-0 cursor-pointer text-[13px] font-semibold font-sans" style={{ background:view===m?C.white:C.bg, color:view===m?C.primary:C.text2, boxShadow:view===m?C.shadow:'none', transition:'all 0.15s' }}>
                 {m==='table' ? '☰ Table' : m==='split' ? '⊟ Split' : m==='gantt' ? '▦ Gantt' : '▦ Kanban'}
               </button>
             ))}
           </div>
-          <div style={{ display:'flex', gap:8, marginLeft:8, alignItems:'center' }}>
+          <div className="flex gap-2 ml-2 items-center">
             <button onClick={expandAll} title="Expand All" onFocus={() => setButtonFocus('expand')} onBlur={() => setButtonFocus(null)}
-              style={{ width:30, height:30, display:'inline-flex', alignItems:'center', justifyContent:'center', borderRadius:6, border:'1px solid transparent', background: buttonFocus === 'expand' ? C.primary : C.primaryBg, color: buttonFocus === 'expand' ? C.white : C.primary, cursor:'pointer', outline:'none' }}>
+              className="w-[30px] h-[30px] inline-flex items-center justify-center rounded-md cursor-pointer outline-none" style={{ border:'1px solid transparent', background: buttonFocus === 'expand' ? C.primary : C.primaryBg, color: buttonFocus === 'expand' ? C.white : C.primary }}>
               <ChevronsDown size={15} />
             </button>
             <button onClick={collapseAll} title="Collapse All" onFocus={() => setButtonFocus('collapse')} onBlur={() => setButtonFocus(null)}
-              style={{ width:30, height:30, display:'inline-flex', alignItems:'center', justifyContent:'center', borderRadius:6, border:'1px solid transparent', background: buttonFocus === 'collapse' ? C.text : C.bg, color: buttonFocus === 'collapse' ? C.white : C.text2, cursor:'pointer', outline:'none' }}>
+              className="w-[30px] h-[30px] inline-flex items-center justify-center rounded-md cursor-pointer outline-none" style={{ border:'1px solid transparent', background: buttonFocus === 'collapse' ? C.text : C.bg, color: buttonFocus === 'collapse' ? C.white : C.text2 }}>
               <ChevronsUp size={15} />
             </button>
           </div>
           {/* Zoom controls (visible when Gantt is showing) */}
           {(view==='split'||view==='gantt') && (
-            <div style={{ display:'flex', gap:4, alignItems:'center', marginLeft:8 }}>
+            <div className="flex gap-1 items-center ml-2">
               <button onClick={()=>setZoomIndex(Math.max(0, zoomIndex-1))}
                 disabled={zoomIndex===0}
-                style={{ background:C.white, border:`1px solid ${C.border}`, borderRadius:6, padding:'4px 7px', cursor:zoomIndex===0?'not-allowed':'pointer', display:'flex', alignItems:'center', gap:3, fontSize:11, color:C.text2, fontFamily:'Poppins, sans-serif', opacity:zoomIndex===0?0.4:1 }}
+                className="bg-white border border-line rounded-md py-1 px-[7px] flex items-center gap-[3px] text-[11px] text-ink-2 font-sans" style={{ cursor:zoomIndex===0?'not-allowed':'pointer', opacity:zoomIndex===0?0.4:1 }}
                 title="Zoom out">
                 <ZoomOut size={13} />
               </button>
-              <span style={{ fontSize:11, fontWeight:600, color:C.primary, minWidth:56, textAlign:'center', fontFamily:'Poppins, sans-serif' }}>
+              <span className="text-[11px] font-semibold text-brand min-w-14 text-center font-sans">
                 {ZOOM_LEVELS[zoomIndex].name}
               </span>
               <button onClick={()=>setZoomIndex(Math.min(ZOOM_LEVELS.length-1, zoomIndex+1))}
                 disabled={zoomIndex===ZOOM_LEVELS.length-1}
-                style={{ background:C.white, border:`1px solid ${C.border}`, borderRadius:6, padding:'4px 7px', cursor:zoomIndex===ZOOM_LEVELS.length-1?'not-allowed':'pointer', display:'flex', alignItems:'center', gap:3, fontSize:11, color:C.text2, fontFamily:'Poppins, sans-serif', opacity:zoomIndex===ZOOM_LEVELS.length-1?0.4:1 }}
+                className="bg-white border border-line rounded-md py-1 px-[7px] flex items-center gap-[3px] text-[11px] text-ink-2 font-sans" style={{ cursor:zoomIndex===ZOOM_LEVELS.length-1?'not-allowed':'pointer', opacity:zoomIndex===ZOOM_LEVELS.length-1?0.4:1 }}
                 title="Zoom in">
                 <ZoomIn size={13} />
               </button>
             </div>
           )}
         </div>
-        <div style={{ display:'flex', gap:8, position:'relative' }}>
+        <div className="flex gap-2 relative">
           {extraActions}
-          <input ref={importInputRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFileChange} />
+          <input ref={importInputRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFileChange} />
           <Btn
             small
             variant="ghost"
@@ -1276,21 +1271,21 @@ export default function TasksTab({ projectId, extraActions }: Props) {
           {suggestingMilestones && <SuggestMilestonesModal projectId={projectId} tasks={projectTasks} onClose={() => setSuggestingMilestones(false)} />}
           {confirmResave && (
             <Modal title="Re-save baseline" onClose={() => setConfirmResave(false)} width={440}>
-              <p style={{ fontSize: 13, color: C.text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+              <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
                 The baseline of every task is replaced with its current start and end dates. Plan-vs-baseline comparisons then start again from today's plan.
               </p>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <div className="flex gap-2.5 justify-end">
                 <Btn variant="ghost" onClick={() => setConfirmResave(false)}>Cancel</Btn>
                 <Btn onClick={() => void handleResaveBaseline()}>Re-save baseline</Btn>
               </div>
             </Modal>
           )}
-          <div style={{ position:'relative' }}>
+          <div className="relative">
             <Btn variant="ghost" small onClick={()=>setShowExport(v=>!v)} title="Export">
               <Download size={13} /> <ChevronDown size={11} />
             </Btn>
             {showExport && (
-              <div style={{ position:'absolute', right:0, top:'110%', background:C.white, border:`1px solid ${C.border}`, borderRadius:10, boxShadow:C.shadow2, zIndex:50, minWidth:160, overflow:'hidden' }}>
+              <div className="absolute right-0 top-[110%] bg-white border border-line rounded-[10px] shadow-[0_4px_16px_rgba(0,0,0,0.10)] z-[50] min-w-[160px] overflow-hidden">
                 {[
                   ['📊 Excel Template (.xlsx)', exportXLSX],
                   ['📄 PDF + Gantt', () => exportPDF()],
@@ -1300,7 +1295,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
                   ['📥 Import Overwrite (.xlsx)', openImportDialog],
                 ].map(([label, fn]) => (
                   <button key={label as string} onClick={fn as ()=>void}
-                    style={{ display:'block', width:'100%', padding:'10px 16px', textAlign:'left', border:'none', background:'none', cursor:'pointer', fontSize:13, color:C.text, fontFamily:'Poppins, sans-serif' }}
+                    className="block w-full py-2.5 px-4 text-left border-0 cursor-pointer text-[13px] text-ink font-sans" style={{ background:'none' }}
                     onMouseEnter={e=>e.currentTarget.style.background=C.bg}
                     onMouseLeave={e=>e.currentTarget.style.background='none'}>
                     {label as string}
@@ -1322,28 +1317,28 @@ export default function TasksTab({ projectId, extraActions }: Props) {
       </div>
 
       {/* Content */}
-      <div style={{ flex:1, overflow:'hidden', display:'flex' }}>
+      <div className="flex-1 overflow-hidden flex">
         {((view==='table') || (!isMobile && view==='split')) && (
-          <div style={{ width:view==='split'?splitW:undefined, flex:view==='table'?1:undefined, minWidth:300, minHeight:0, overflow:'hidden', display:'flex', flexDirection:'column', flexShrink:0 }}>
+          <div className="min-w-[300px] min-h-0 overflow-hidden flex flex-col shrink-0" style={{ width:view==='split'?splitW:undefined, flex:view==='table'?1:undefined }}>
             {tableContent}
           </div>
         )}
         {(view === 'kanban') && (
-          <div style={{ flex:1, minHeight:0, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+          <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
             {kanbanContent}
           </div>
         )}
         {/* Resizable divider */}
         {!isMobile && view==='split' && (
           <div onMouseDown={onResizeStart}
-            style={{ width:6, cursor:'col-resize', background:'transparent', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center' }}
+            className="w-1.5 bg-transparent shrink-0 flex items-center justify-center" style={{ cursor:'col-resize' }}
             onMouseEnter={e=>e.currentTarget.style.background=C.primaryBg}
             onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-            <div style={{ width:2, height:40, background:C.border2, borderRadius:2 }} />
+            <div className="w-0.5 h-10 bg-line-strong rounded-sm" />
           </div>
         )}
         {!isMobile && (view==='gantt'||view==='split') && (
-          <div style={{ flex:1, minHeight:0, overflow:'hidden', minWidth:200, display:'flex', flexDirection:'column' }}>
+          <div className="flex-1 min-h-0 overflow-hidden min-w-[200px] flex flex-col">
             <GanttChart tasks={projectTasks} visibleTasks={visible} selectedId={selected}
               onSelect={setSelected} ganttBodyRef={ganttBodyRef} onGanttScroll={onGanttScroll}
               zoomIndex={zoomIndex} onZoomChange={setZoomIndex}
@@ -1354,82 +1349,82 @@ export default function TasksTab({ projectId, extraActions }: Props) {
       </div>
 
       {contextMenu.visible && contextMenu.task && typeof document !== 'undefined' && createPortal(
-        <div ref={contextMenuRef} style={{ position:'fixed', top: contextMenu.y, left: contextMenu.x, zIndex: 3000, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadow2, minWidth: 220, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', overflowX: 'hidden' }}>
+        <div ref={contextMenuRef} className="fixed z-[3000] bg-white border border-line rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.10)] min-w-[220px] max-w-[calc(100vw_-_24px)] max-h-[calc(100vh_-_24px)] overflow-y-auto overflow-x-hidden" style={{ top: contextMenu.y, left: contextMenu.x }}>
           <button type="button" onClick={() => handleReorderTask('top')}
-            style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13, whiteSpace:'nowrap' }}>
+            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
             <ChevronsUp size={13} />
             <span>Move Top</span>
           </button>
           <button type="button" onClick={() => handleReorderTask('up')}
-            style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13, whiteSpace:'nowrap' }}>
+            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
             <ArrowUp size={13} />
             <span>Move Up</span>
           </button>
           <button type="button" onClick={() => handleReorderTask('down')}
-            style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13, whiteSpace:'nowrap' }}>
+            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
             <ArrowDown size={13} />
             <span>Move Down</span>
           </button>
           <button type="button" onClick={() => handleReorderTask('bottom')}
-            style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13, whiteSpace:'nowrap' }}>
+            className="flex items-center gap-2 w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px] whitespace-nowrap" style={{ background:'none' }}>
             <ChevronsDown size={13} />
             <span>Move Bottom</span>
           </button>
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
+          <div className="border-t border-t-line" />
           {contextMenu.taskLevel === 0 ? (
             <>
               <button type="button" onClick={() => handleContextMenuSelect('main-before')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Maintask Before
               </button>
               <button type="button" onClick={() => handleContextMenuSelect('main-after')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Maintask After
               </button>
               <button type="button" onClick={() => handleContextMenuSelect('sub-after')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Subtask After
               </button>
               <button type="button" onClick={handleMoveToSubTask}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Move to Sub Task Level 1
               </button>
             </>
           ) : contextMenu.taskLevel === 1 ? (
             <>
               <button type="button" onClick={() => handleContextMenuSelect('sub-before')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Subtask Before
               </button>
               <button type="button" onClick={() => handleContextMenuSelect('sub-after')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Subtask After
               </button>
               <button type="button" onClick={() => handleContextMenuSelect('child-under')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Childtask
               </button>
               <button type="button" onClick={handleMoveToMainTask}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Move to Main Task
               </button>
               <button type="button" onClick={handleMoveToSubTask}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Move to Sub Task Level 2
               </button>
             </>
           ) : (
             <>
               <button type="button" onClick={() => handleContextMenuSelect('child-before')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Childtask Before
               </button>
               <button type="button" onClick={() => handleContextMenuSelect('child-after')}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Add Childtask After
               </button>
               <button type="button" onClick={handleMoveToSubTask}
-                style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', background:'none', color:C.text, cursor:'pointer', fontSize:13 }}>
+                className="block w-full text-left py-2.5 px-3.5 border-0 text-ink cursor-pointer text-[13px]" style={{ background:'none' }}>
                 Move to Sub Task Level 1
               </button>
             </>
@@ -1440,54 +1435,34 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
       {columnModalOpen && (
         <Modal title="Task Columns" onClose={() => setColumnModalOpen(false)} width={560}>
-          <div style={{ display:'grid', gap:14 }}>
-            <div style={{ fontSize:13, color:C.text2 }}>
+          <div className="grid gap-3.5">
+            <div className="text-[13px] text-ink-2">
               Save by project and user. WBS and Task Name are always visible.
             </div>
-            <div style={{ display:'grid', gap:8, maxHeight:420, overflowY:'auto', paddingRight:4 }}>
+            <div className="grid gap-2 max-h-[420px] overflow-y-auto pr-1">
               {COLS.map((col) => {
                 const checked = isColumnVisible(col.id);
                 return (
-                  <div key={col.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', border:`1px solid ${C.border}`, borderRadius:10, padding:'10px 12px', background:C.white }}>
-                    <div style={{ fontSize:13, color:C.text, fontWeight:600 }}>{col.label || 'Actions'}</div>
+                  <div key={col.id} className="flex items-center justify-between border border-line rounded-[10px] py-2.5 px-3 bg-white">
+                    <div className="text-[13px] text-ink font-semibold">{col.label || 'Actions'}</div>
                     <button
                       type="button"
                       onClick={() => handleToggleColumnVisibility(col.id)}
                       disabled={!col.canHide}
-                      style={{
-                        width:48,
-                        height:26,
-                        border:'none',
-                        borderRadius:999,
-                        cursor: col.canHide ? 'pointer' : 'not-allowed',
-                        background: checked ? C.primary : C.border2,
-                        opacity: col.canHide ? 1 : 0.55,
-                        position:'relative',
-                        transition:'all 0.2s ease',
-                      }}
+                      className="w-12 h-[26px] border-0 rounded-full relative" style={{ cursor: col.canHide ? 'pointer' : 'not-allowed', background: checked ? C.primary : C.border2, opacity: col.canHide ? 1 : 0.55, transition:'all 0.2s ease' }}
                       title={col.canHide ? (checked ? 'Hide column' : 'Show column') : 'Required column'}
                     >
                       <span
-                        style={{
-                          position:'absolute',
-                          top:3,
-                          left: checked ? 25 : 3,
-                          width:20,
-                          height:20,
-                          borderRadius:'50%',
-                          background:C.white,
-                          transition:'all 0.2s ease',
-                          boxShadow:'0 1px 3px rgba(0,0,0,0.2)',
-                        }}
+                        className="absolute top-[3px] w-5 h-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)]" style={{ left: checked ? 25 : 3, transition:'all 0.2s ease' }}
                       />
                     </button>
                   </div>
                 );
               })}
             </div>
-            <div style={{ display:'flex', justifyContent:'space-between', gap:10 }}>
+            <div className="flex justify-between gap-2.5">
               <Btn variant="ghost" onClick={handleResetColumnVisibility}>Reset All</Btn>
-              <div style={{ display:'flex', gap:10 }}>
+              <div className="flex gap-2.5">
                 <Btn variant="ghost" onClick={() => setColumnModalOpen(false)}>Close</Btn>
               </div>
             </div>
@@ -1497,9 +1472,9 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
       {moveToSubModal && (
         <Modal title={`Move to Sub Task Level ${moveToSubModal.targetLevel}`} onClose={() => setMoveToSubModal(null)} width={560}>
-          <div style={{ display: 'grid', gap: 14 }}>
-            <div style={{ fontSize: 13, color: C.text2 }}>
-              Choose target {moveToSubModal.targetLevel === 1 ? 'Main Task' : 'Sub Task Level 1'} for: <span style={{ color: C.text, fontWeight: 700 }}>{moveToSubModal.task.taskName}</span>
+          <div className="grid gap-3.5">
+            <div className="text-[13px] text-ink-2">
+              Choose target {moveToSubModal.targetLevel === 1 ? 'Main Task' : 'Sub Task Level 1'} for: <span className="text-ink font-bold">{moveToSubModal.task.taskName}</span>
             </div>
             <FormRow label={moveToSubModal.targetLevel === 1 ? 'Target Main Task' : 'Target Sub Task Level 1'}>
               <Select
@@ -1508,7 +1483,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
                 options={availableMoveToSubParents.map((t) => ({ value: t.id, label: `${t.wbs || ''} ${t.taskName}`.trim() }))}
               />
             </FormRow>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={() => setMoveToSubModal(null)}>Cancel</Btn>
               <Btn onClick={confirmMoveToSubTask} disabled={!moveToSubModal.targetParentId}>Move to Sub Task Level {moveToSubModal.targetLevel}</Btn>
             </div>
@@ -1518,9 +1493,9 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
       {moveToMainModal && (
         <Modal title="Move to Main Task" onClose={() => setMoveToMainModal(null)} width={620}>
-          <div style={{ display: 'grid', gap: 14 }}>
-            <div style={{ fontSize: 13, color: C.text2 }}>
-              Select target position for: <span style={{ color: C.text, fontWeight: 700 }}>{moveToMainModal.task.taskName}</span>
+          <div className="grid gap-3.5">
+            <div className="text-[13px] text-ink-2">
+              Select target position for: <span className="text-ink font-bold">{moveToMainModal.task.taskName}</span>
             </div>
             <FormRow label="Target Row / Main WBS">
               <Select
@@ -1529,10 +1504,10 @@ export default function TasksTab({ projectId, extraActions }: Props) {
                 options={availableMoveToMainPositions}
               />
             </FormRow>
-            <div style={{ fontSize: 13, color: C.text2 }}>
+            <div className="text-[13px] text-ink-2">
               This task will become main task at row <strong>{moveToMainModal.targetIndex}</strong> (WBS <strong>{moveToMainModal.targetIndex}</strong>).
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={() => setMoveToMainModal(null)}>Cancel</Btn>
               <Btn onClick={confirmMoveToMainTask}>Move to Main Task</Btn>
             </div>
@@ -1563,56 +1538,56 @@ export default function TasksTab({ projectId, extraActions }: Props) {
       )}
       {importPreview && (
         <Modal title="Preview Task Import" onClose={() => !importing && setImportPreview(null)} width={920}>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))', gap: 12, marginBottom: 18 }}>
+          <div className="grid gap-3 mb-[18px]" style={{ gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))' }}>
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: 11, color: C.text2, marginBottom: 6 }}>FILE</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text, wordBreak: 'break-word' }}>{importPreview.fileName}</div>
+              <div className="text-[11px] text-ink-2 mb-1.5">FILE</div>
+              <div className="text-[13px] font-bold text-ink break-words">{importPreview.fileName}</div>
             </Card>
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: 11, color: C.text2, marginBottom: 6 }}>ROWS</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.primary }}>{importPreview.rows.length}</div>
+              <div className="text-[11px] text-ink-2 mb-1.5">ROWS</div>
+              <div className="text-[16px] font-extrabold text-brand">{importPreview.rows.length}</div>
             </Card>
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: 11, color: C.text2, marginBottom: 6 }}>ROOT TASKS</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{importPreview.rows.filter((row) => !row.parentWbs).length}</div>
+              <div className="text-[11px] text-ink-2 mb-1.5">ROOT TASKS</div>
+              <div className="text-[16px] font-extrabold text-ink">{importPreview.rows.filter((row) => !row.parentWbs).length}</div>
             </Card>
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: 11, color: C.text2, marginBottom: 6 }}>WITH PREDECESSOR</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{importPreview.rows.filter((row) => !!row.predecessorWbs).length}</div>
+              <div className="text-[11px] text-ink-2 mb-1.5">WITH PREDECESSOR</div>
+              <div className="text-[16px] font-extrabold text-ink">{importPreview.rows.filter((row) => !!row.predecessorWbs).length}</div>
             </Card>
           </div>
 
-          <div style={{ padding: '12px 14px', borderRadius: 12, background: C.redBg, color: C.red, fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
+          <div className="py-3 px-3.5 rounded-xl bg-red-100 text-red-500 text-[13px] font-semibold mb-4">
             This import deletes every existing task in this project and recreates them all from this file.
           </div>
 
-          <div style={{ border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden', marginBottom: 18 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '90px 1.4fr 110px 110px 110px 120px', gap: 0, background: C.bg2, borderBottom: `1px solid ${C.border}` }}>
+          <div className="border border-line rounded-xl overflow-hidden mb-[18px]">
+            <div className="grid grid-cols-[90px_1.4fr_110px_110px_110px_120px] gap-0 bg-page-2 border-b border-b-line">
               {['WBS', 'Task Name', 'Parent', 'Status', '%', 'Owner'].map((label) => (
-                <div key={label} style={{ padding: '10px 12px', fontSize: 11, fontWeight: 700, color: C.text2 }}>{label}</div>
+                <div key={label} className="py-2.5 px-3 text-[11px] font-bold text-ink-2">{label}</div>
               ))}
             </div>
-            <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+            <div className="max-h-[320px] overflow-y-auto">
               {importPreview.rows.slice(0, 15).map((row, index) => (
-                <div key={`${row.wbs}-${index}`} style={{ display: 'grid', gridTemplateColumns: '90px 1.4fr 110px 110px 110px 120px', gap: 0, borderBottom: `1px solid ${C.border}` }}>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text }}>{row.wbs}</div>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text }}>{row.taskName}</div>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text2 }}>{row.parentWbs || '-'}</div>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text2 }}>{row.status || '-'}</div>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text2 }}>{row.percentComplete}%</div>
-                  <div style={{ padding: '10px 12px', fontSize: 13, color: C.text2 }}>{row.resource || '-'}</div>
+                <div key={`${row.wbs}-${index}`} className="grid grid-cols-[90px_1.4fr_110px_110px_110px_120px] gap-0 border-b border-b-line">
+                  <div className="py-2.5 px-3 text-[13px] text-ink">{row.wbs}</div>
+                  <div className="py-2.5 px-3 text-[13px] text-ink">{row.taskName}</div>
+                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.parentWbs || '-'}</div>
+                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.status || '-'}</div>
+                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.percentComplete}%</div>
+                  <div className="py-2.5 px-3 text-[13px] text-ink-2">{row.resource || '-'}</div>
                 </div>
               ))}
             </div>
           </div>
 
           {importPreview.rows.length > 15 && (
-            <div style={{ fontSize: 13, color: C.text2, marginBottom: 18 }}>
+            <div className="text-[13px] text-ink-2 mb-[18px]">
               Showing first 15 rows from {importPreview.rows.length} rows in the file.
             </div>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <div className="flex justify-end gap-2.5">
             <Btn variant="ghost" onClick={() => setImportPreview(null)} disabled={importing}>Cancel</Btn>
             <Btn variant="danger" onClick={confirmImportOverwrite} disabled={importing}>{importing ? 'Importing…' : 'Confirm Overwrite Import'}</Btn>
           </div>
@@ -1621,59 +1596,59 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
       {suggestModalOpen && (
         <Modal title="Suggest Task Dates" onClose={() => setSuggestModalOpen(false)} width={980}>
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div className="grid gap-4">
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+              <div className="grid gap-3" style={{ gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))' }}>
                 <div>
-                  <div style={{ fontSize: 11, color: C.text2 }}>PROJECT RANGE</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{fmtDate(suggestionPreview.projectStart)} - {fmtDate(suggestionPreview.projectEnd)}</div>
+                  <div className="text-[11px] text-ink-2">PROJECT RANGE</div>
+                  <div className="text-[13px] font-bold text-ink">{fmtDate(suggestionPreview.projectStart)} - {fmtDate(suggestionPreview.projectEnd)}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: C.text2 }}>DURATION</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: C.primary }}>{suggestionPreview.projectDurationDays} days</div>
+                  <div className="text-[11px] text-ink-2">DURATION</div>
+                  <div className="text-[16px] font-extrabold text-brand">{suggestionPreview.projectDurationDays} days</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: C.text2 }}>WORKING DAYS</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{suggestionPreview.workingDayCount}</div>
+                  <div className="text-[11px] text-ink-2">WORKING DAYS</div>
+                  <div className="text-[16px] font-extrabold text-ink">{suggestionPreview.workingDayCount}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: C.text2 }}>LEAF TASKS TO UPDATE</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{suggestionPreview.assignments.length}</div>
+                  <div className="text-[11px] text-ink-2">LEAF TASKS TO UPDATE</div>
+                  <div className="text-[16px] font-extrabold text-ink">{suggestionPreview.assignments.length}</div>
                 </div>
               </div>
-              <div style={{ fontSize: 13, color: C.text2, marginTop: 12 }}>
+              <div className="text-[13px] text-ink-2 mt-3">
                 Dates are calculated from dependencies (FS/SS/FF/SF), lag/lead, duration and WBS order, skipping weekends. Only leaf tasks are updated; parent tasks then roll up from their children.
               </div>
               {suggestionPreview.unresolvedDependencyCount > 0 && (
-                <div style={{ fontSize: 13, color: C.red, marginTop: 8 }}>
+                <div className="text-[13px] text-red-500 mt-2">
                   {suggestionPreview.unresolvedDependencyCount} task(s) have dependencies that cannot be resolved (for example a loop, or a predecessor without dates). These follow WBS order instead.
                 </div>
               )}
             </Card>
 
             <Card style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>Suggested Leaf Task Dates</div>
-              <div style={{ maxHeight: 320, overflow: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <div className="text-[13px] font-bold text-ink mb-2.5">Suggested Leaf Task Dates</div>
+              <div className="max-h-[320px] overflow-auto border border-line rounded-[10px]">
+                <table className="w-full" style={{ borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: C.bg }}>
+                    <tr className="bg-page">
                       {['Task', 'Level', 'Start Date', 'End Date'].map((label) => (
-                        <th key={label} style={{ textAlign: 'left', padding: '10px 12px', fontSize: 11, color: C.text2, borderBottom: `1px solid ${C.border}` }}>{label}</th>
+                        <th key={label} className="text-left py-2.5 px-3 text-[11px] text-ink-2 border-b border-b-line">{label}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {suggestionPreview.assignments.map((item) => (
                       <tr key={item.id}>
-                        <td style={{ padding: '10px 12px', fontSize: 13, color: C.text, borderBottom: `1px solid ${C.border}` }}>{item.taskName}</td>
-                        <td style={{ padding: '10px 12px', fontSize: 13, color: C.text2, borderBottom: `1px solid ${C.border}` }}>{item.level}</td>
-                        <td style={{ padding: '10px 12px', fontSize: 13, color: C.text2, borderBottom: `1px solid ${C.border}` }}>{fmtDate(item.startDate)}</td>
-                        <td style={{ padding: '10px 12px', fontSize: 13, color: C.text2, borderBottom: `1px solid ${C.border}` }}>{fmtDate(item.endDate)}</td>
+                        <td className="py-2.5 px-3 text-[13px] text-ink border-b border-b-line">{item.taskName}</td>
+                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{item.level}</td>
+                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{fmtDate(item.startDate)}</td>
+                        <td className="py-2.5 px-3 text-[13px] text-ink-2 border-b border-b-line">{fmtDate(item.endDate)}</td>
                       </tr>
                     ))}
                     {!suggestionPreview.assignments.length && (
                       <tr>
-                        <td colSpan={4} style={{ padding: '18px 12px', fontSize: 13, color: C.text3, textAlign: 'center' }}>No suggested dates available. Check project start/end date and task list.</td>
+                        <td colSpan={4} className="py-[18px] px-3 text-[13px] text-ink-3 text-center">No suggested dates available. Check project start/end date and task list.</td>
                       </tr>
                     )}
                   </tbody>
@@ -1681,7 +1656,7 @@ export default function TasksTab({ projectId, extraActions }: Props) {
               </div>
             </Card>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={() => setSuggestModalOpen(false)}>Cancel</Btn>
               <Btn onClick={applySuggestedDates} disabled={!suggestionPreview.assignments.length || loading}>{loading ? 'Applying…' : 'Apply Suggested Dates'}</Btn>
             </div>
@@ -1705,11 +1680,11 @@ export default function TasksTab({ projectId, extraActions }: Props) {
 
       {unlockModalOpen && (
         <Modal title="Unlock Suggestion" onClose={() => setUnlockModalOpen(false)} width={520}>
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div className="grid gap-3">
             <FormRow label="Password">
               <Input value={unlockPassword} onChange={setUnlockPassword} placeholder="*********" />
             </FormRow>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="flex justify-end gap-2.5">
               <Btn variant="ghost" onClick={() => setUnlockModalOpen(false)}>Cancel</Btn>
               <Btn onClick={confirmUnlockSuggestion}>Unlock</Btn>
             </div>

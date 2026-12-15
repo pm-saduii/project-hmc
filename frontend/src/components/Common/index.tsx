@@ -113,7 +113,7 @@ export const Input: React.FC<{
 
   if (type === 'date') {
     return (
-      <div style={{ position: 'relative', width: '100%', ...style }}>
+      <div className="relative w-full" style={{ ...style }}>
         <input autoFocus={autoFocus} aria-label={ariaLabel} type="text" value={draft} placeholder={placeholder} list={list} disabled={disabled}
           onChange={e => handleDateChange(e.target.value)}
           onBlur={handleDateBlur}
@@ -122,10 +122,10 @@ export const Input: React.FC<{
         />
         <input ref={dateInputRef} type="date" value={value ? String(value) : ''} disabled={disabled}
           onChange={e => handleNativeDateChange(e.target.value)}
-          style={{ position: 'absolute', right: 0, top: 0, width: 36, height: '100%', opacity: 0, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, margin: 0 }}
+          className="absolute right-0 top-0 w-9 h-full opacity-[0] border-0 bg-transparent cursor-pointer p-0 m-0"
         />
         <div onClick={openNativePicker}
-          style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: C.text3, cursor: disabled ? 'not-allowed' : 'pointer', width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          className="absolute right-3 top-[50%] text-ink-3 w-4 h-4 flex items-center justify-center" style={{ transform: 'translateY(-50%)', cursor: disabled ? 'not-allowed' : 'pointer' }}>
           <Calendar size={16} />
         </div>
       </div>
@@ -156,12 +156,12 @@ export interface StatItem { label: string; value: React.ReactNode; color: string
 
 /** Compact one-line summary chips (icon · value · label) used at the top of project tabs. */
 export const StatStrip: React.FC<{ items: StatItem[]; style?: React.CSSProperties }> = ({ items, style }) => (
-  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12, ...style }}>
+  <div className="flex flex-wrap gap-2 mb-3" style={{ ...style }}>
     {items.map((s) => (
-      <div key={s.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: C.white, border: `1px solid ${C.border}`, borderRadius: 10, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>
-        {s.icon != null && <span aria-hidden="true" style={{ fontSize: 13, lineHeight: 1 }}>{s.icon}</span>}
-        <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
-        <span style={{ fontSize: 11, color: C.text2 }}>{s.label}</span>
+      <div key={s.label} className="inline-flex items-center gap-1.5 py-[5px] px-3 bg-white border border-line rounded-[10px] font-sans whitespace-nowrap">
+        {s.icon != null && <span aria-hidden="true" className="text-[13px] leading-none">{s.icon}</span>}
+        <span className="text-[14px] font-extrabold" style={{ color: s.color }}>{s.value}</span>
+        <span className="text-[11px] text-ink-2">{s.label}</span>
       </div>
     ))}
   </div>
@@ -174,39 +174,39 @@ export const Badge: React.FC<{ children: React.ReactNode; bg: string; color: str
 );
 
 export const Avatar: React.FC<{ name: string; size?: number }> = ({ name, size = 30 }) => (
-  <div style={{ width: size, height: size, borderRadius: '50%', background: avatarColor(name), display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: size * 0.36, fontWeight: 700, fontFamily: 'Poppins, sans-serif', flexShrink: 0 }}>
+  <div className="rounded-full flex items-center justify-center text-[#fff] font-bold font-sans shrink-0" style={{ width: size, height: size, background: avatarColor(name), fontSize: size * 0.36 }}>
     {getInitials(name)}
   </div>
 );
 
 export const ProgressBar: React.FC<{ value: number; color?: string; height?: number }> = ({ value, color = C.primary, height = 6 }) => (
-  <div style={{ width: '100%', height, background: C.bg2, borderRadius: height / 2, overflow: 'hidden' }}>
+  <div className="w-full bg-page-2 overflow-hidden" style={{ height, borderRadius: height / 2 }}>
     {/* shows its value straight away; glides only when the value changes */}
-    <motion.div style={{ height: '100%', background: color, borderRadius: height / 2 }} initial={false}
+    <motion.div className="h-full" style={{ background: color, borderRadius: height / 2 }} initial={false}
       animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ type: 'spring', stiffness: 90, damping: 20 }} />
   </div>
 );
 
 export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; width?: number; height?: number | string; contentStyle?: React.CSSProperties; closeOnBackdrop?: boolean; inline?: boolean }> = ({ title, onClose, children, width = 540, height, contentStyle, closeOnBackdrop = true, inline = false }) => inline ? (
   // Page mode: the same content rendered as a section of a routed page (no backdrop, no close button).
-  <section data-card="" style={{ display: 'flex', flexDirection: 'column', background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, height, minHeight: 0, fontFamily: 'Poppins, sans-serif' }}>
-    <div style={{ padding: '14px 20px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-      <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{title}</span>
+  <section data-card="" className="flex flex-col bg-white rounded-xl border border-line shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] min-h-0 font-sans" style={{ height }}>
+    <div className="py-3.5 px-5 border-b border-b-line shrink-0">
+      <span className="text-[16px] font-bold text-ink">{title}</span>
     </div>
-    <div style={{ padding: 20, ...(height ? { flex: '1 1 auto', minHeight: 0, overflowY: 'auto' as const } : {}), ...contentStyle }}>{children}</div>
+    <div className="p-5" style={{ ...(height ? { flex: '1 1 auto', minHeight: 0, overflowY: 'auto' as const } : {}), ...contentStyle }}>{children}</div>
   </section>
 ) : (
-  <div style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+  <div className="fixed inset-0 z-[300] flex items-center justify-center">
     {/* KMS Theme: the backdrop fades in, the dialog pops up with a small overshoot */}
-    <motion.div className="glass-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
-      style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(4px)' }} onClick={closeOnBackdrop ? onClose : undefined} />
-    <motion.div className="glass-pop" initial={{ opacity: 0, y: 20, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.34, 1.3, 0.64, 1] }}
-      style={{ position: 'relative', display: height ? 'flex' : undefined, flexDirection: height ? 'column' : undefined, background: C.white, borderRadius: 16, width, height, maxWidth: 'calc(100vw - 32px)', maxHeight: '92vh', overflowY: height ? 'hidden' : 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.18)', fontFamily: 'Poppins, sans-serif' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 24px', borderBottom: `1px solid ${C.border}`, position: 'sticky', top: 0, background: C.white, zIndex: 1, flexShrink: 0 }}>
-        <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{title}</span>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: C.text3 }}>✕</button>
+    <motion.div className={cx('glass-overlay', 'absolute inset-0 bg-[rgba(15,23,42,0.45)]')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
+       style={{ backdropFilter: 'blur(4px)' }} onClick={closeOnBackdrop ? onClose : undefined} />
+    <motion.div className={cx('glass-pop', 'relative bg-white rounded-2xl max-w-[calc(100vw_-_32px)] max-h-[92vh] shadow-[0_24px_64px_rgba(0,0,0,0.18)] font-sans')} initial={{ opacity: 0, y: 20, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.34, 1.3, 0.64, 1] }}
+       style={{ display: height ? 'flex' : undefined, flexDirection: height ? 'column' : undefined, width, height, overflowY: height ? 'hidden' : 'auto' }}>
+      <div className="flex items-center justify-between py-[18px] px-6 border-b border-b-line sticky top-0 bg-white z-[1] shrink-0">
+        <span className="text-[16px] font-bold text-ink">{title}</span>
+        <button onClick={onClose} className="border-0 cursor-pointer text-[20px] text-ink-3" style={{ background: 'none' }}>✕</button>
       </div>
-      <div style={{ padding: 24, ...(height ? { flex: '1 1 auto', minHeight: 0, overflowY: 'auto' as const } : {}), ...contentStyle }}>{children}</div>
+      <div className="p-6" style={{ ...(height ? { flex: '1 1 auto', minHeight: 0, overflowY: 'auto' as const } : {}), ...contentStyle }}>{children}</div>
     </motion.div>
   </div>
 );
@@ -236,14 +236,11 @@ export const Tabs: React.FC<{
 
   if (isMobile) {
     return (
-      <div style={{ padding: '0 14px 12px' }}>
+      <div className="pt-0 px-3.5 pb-3">
         <select
           value={active}
           onChange={e => onChange(e.target.value)}
-          style={{
-            width: '100%', fontFamily: 'Poppins, sans-serif', fontSize: 13, padding: '10px 12px', borderRadius: 10,
-            border: `1px solid ${C.border}`, background: C.white, color: C.text, appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none', cursor: 'pointer', boxSizing: 'border-box',
-          }}>
+          className="w-full font-sans text-[13px] py-2.5 px-3 rounded-[10px] border border-line bg-white text-ink cursor-pointer box-border" style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none' }}>
           {tabs.map(t => (
             <option key={t.id} value={t.id}>
               {t.icon ? `${t.icon} ` : ''}{t.label}{t.count != null ? ` (${t.count})` : ''}
@@ -256,15 +253,15 @@ export const Tabs: React.FC<{
 
   return (
     // KMS Theme: the underline stretches like liquid from the old tab to the new one
-    <div ref={track} style={{ position: 'relative', display: 'flex', borderBottom: `1px solid ${C.border}`, overflowX: 'auto' }}>
+    <div ref={track} className="relative flex border-b border-b-line overflow-x-auto">
       <LiquidPill track={track} active={active} style={{ top: 'auto', bottom: 0, height: 2, borderRadius: 2, background: C.primary }} />
       {tabs.map(t => (
-        <button key={t.id} data-pill-key={t.id} className="press" onClick={() => onChange(t.id)}
-          style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, fontWeight: active === t.id ? 600 : 500, padding: '10px 8px', border: 'none', background: 'none', cursor: 'pointer', color: active === t.id ? C.primary : C.text2, borderBottom: '2px solid transparent', marginBottom: -1, display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
+        <button key={t.id} data-pill-key={t.id} className="press font-sans text-[13px] py-2.5 px-2 border-0 cursor-pointer -mb-px flex items-center gap-[5px] whitespace-nowrap" onClick={() => onChange(t.id)}
+           style={{ fontWeight: active === t.id ? 600 : 500, background: 'none', color: active === t.id ? C.primary : C.text2, borderBottom: '2px solid transparent' }}>
           {t.icon && <span>{t.icon}</span>}
           {t.label}
           {t.count != null && (
-            <span style={{ background: active === t.id ? C.primaryBg : C.bg2, color: active === t.id ? C.primary : C.text3, fontSize: 11, fontWeight: 700, padding: '1px 6px', borderRadius: 10 }}>
+            <span className="text-[11px] font-bold py-px px-1.5 rounded-[10px]" style={{ background: active === t.id ? C.primaryBg : C.bg2, color: active === t.id ? C.primary : C.text3 }}>
               {t.count}
             </span>
           )}
@@ -349,7 +346,7 @@ export const EditableCell: React.FC<{
 
   if (editing && type === 'date') {
     return (
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 4, width: '100%' }}>
+      <div className="relative flex items-center gap-1 w-full">
         <input ref={inputRef} type="text" value={dateDraft} placeholder="DD/MM/YYYY" inputMode="numeric"
           onChange={(event) => setDateDraft(event.target.value)}
           onBlur={(event) => { if (event.relatedTarget !== calendarButtonRef.current) commit(); }}
@@ -363,15 +360,15 @@ export const EditableCell: React.FC<{
               setDateDraft(toDmyDateInputValue(isoValue));
             }
           }}
-          style={{ flex: 1, minWidth: 0, border: `1.5px solid ${C.primary}`, borderRadius: 4, padding: '2px 6px', fontSize: 13, fontFamily: 'Poppins, sans-serif', outline: 'none', background: C.primaryBg, ...style }}
+          className="flex-1 min-w-0 border-[1.5px] border-brand rounded py-0.5 px-1.5 text-[13px] font-sans outline-none bg-brand-light" style={{ ...style }}
         />
         <button ref={calendarButtonRef} type="button" aria-label="Choose task date" title="Choose date" onClick={openDatePicker} onBlur={commit}
-          style={{ width: 28, height: 28, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${C.border}`, borderRadius: 6, background: C.white, color: C.text2, cursor: 'pointer' }}>
+          className="w-7 h-7 shrink-0 inline-flex items-center justify-center border border-line rounded-md bg-white text-ink-2 cursor-pointer">
           <Calendar size={14} />
         </button>
         <input ref={datePickerRef} type="date" aria-hidden="true" tabIndex={-1} value={dateValue || ''}
           onChange={(event) => handleDatePickerChange(event.target.value)}
-          style={{ position: 'absolute', right: 30, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
+          className="absolute right-[30px] bottom-0 w-px h-px opacity-[0] pointer-events-none"
         />
       </div>
     );
@@ -384,13 +381,13 @@ export const EditableCell: React.FC<{
         onChange={e => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setEditing(false); setDraft(value); } }}
-        style={{ width: '100%', border: `1.5px solid ${C.primary}`, borderRadius: 4, padding: '2px 6px', fontSize: 13, fontFamily: 'Poppins, sans-serif', outline: 'none', background: C.primaryBg, ...style }}
+        className="w-full border-[1.5px] border-brand rounded py-0.5 px-1.5 text-[13px] font-sans outline-none bg-brand-light" style={{ ...style }}
       />
     );
   }
   return (
     <span onClick={() => setEditing(true)} title={display && value ? `${value} · Click to edit` : 'Click to edit'}
-      style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'text', fontSize: 13, fontFamily: 'Poppins, sans-serif', color: value ? C.text : C.text3, fontStyle: value ? 'normal' : 'italic', ...style }}>
+      className="block overflow-hidden text-ellipsis whitespace-nowrap cursor-text text-[13px] font-sans" style={{ color: value ? C.text : C.text3, fontStyle: value ? 'normal' : 'italic', ...style }}>
       {value ? (display ?? value) : placeholder}
     </span>
   );
@@ -423,8 +420,8 @@ export const MILESTONE_STATUS: Record<string, { bg: string; color: string; label
 
 export const ConfirmModal: React.FC<{ message: string; onConfirm: () => void; onCancel: () => void }> = ({ message, onConfirm, onCancel }) => (
   <Modal title="Confirm Delete" onClose={onCancel} width={400}>
-    <p style={{ fontSize: 13, color: C.text2, marginBottom: 24 }}>{message}</p>
-    <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+    <p className="text-[13px] text-ink-2 mb-6">{message}</p>
+    <div className="flex gap-2.5 justify-end">
       <Btn variant="ghost" onClick={onCancel}>Cancel</Btn>
       <Btn variant="danger" onClick={onConfirm}>Delete</Btn>
     </div>

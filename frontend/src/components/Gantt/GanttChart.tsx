@@ -110,10 +110,10 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
   const showDayLabels = dayWidth >= 10;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div className="flex flex-col h-full overflow-hidden">
       {/* Sticky header - month + day labels — height matches table header (HDR_H) */}
-      <div style={{ flexShrink: 0, height: HDR_H, overflowX: 'hidden', background: C.bg, borderBottom: `1px solid ${C.border}` }}>
-        <svg width={totalW} height={HDR_H} style={{ display: 'block' }}>
+      <div className="shrink-0 overflow-x-hidden bg-page border-b border-b-line" style={{ height: HDR_H }}>
+        <svg width={totalW} height={HDR_H} className="block">
           {months.map((mo, i) => {
             const x   = dayOffset(minDate, format(mo, 'yyyy-MM-dd')) * dayWidth;
             const nx  = months[i + 1];
@@ -156,10 +156,10 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
         onMouseMove={onDragMove}
         onMouseUp={onDragEnd}
         onMouseLeave={onDragEnd}
-        style={{ flex: 1, overflowY: 'scroll', overflowX: 'auto', userSelect: 'none', background: C.white, position: 'relative' }}>
+        className="flex-1 overflow-y-scroll overflow-x-auto select-none bg-white relative">
         {/* Mobile scroll hint */}
         {showScrollHint && window.innerWidth < 768 && (
-          <div style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.7)', color: '#fff', padding: '6px 12px', borderRadius: 20, fontSize: 11, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap', zIndex: 50, pointerEvents: 'none', animation: 'fadeInOut 3s forwards' }}>
+          <div className="absolute top-2 right-2 bg-[rgba(0,0,0,0.7)] text-[#fff] py-1.5 px-3 rounded-[20px] text-[11px] font-sans whitespace-nowrap z-[50] pointer-events-none" style={{ animation: 'fadeInOut 3s forwards' }}>
             ← Scroll horizontally
           </div>
         )}
@@ -167,7 +167,7 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
           ref={svgRef}
           width={totalW}
           height={contentHeight}
-          style={{ display: 'block' }}>
+          className="block">
           {/* Weekend bg */}
           {days.map(({ i, isWeekend }) => isWeekend && (
             <rect key={i} x={i * dayWidth} y={0} width={dayWidth} height={contentHeight} fill={C.bg} opacity={0.8} />
@@ -236,7 +236,7 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
                   <>
                     <defs><clipPath id={`clip-${task.id}`}><rect x={bx + 6} y={by} width={bw - 12} height={bh} /></clipPath></defs>
                     <text x={bx + 10} y={by + bh / 2 + 4} fill={C.text} fontSize={10} fontFamily="Poppins, sans-serif"
-                      fontWeight={isParent ? 600 : 400} clipPath={`url(#clip-${task.id})`} style={{ pointerEvents: 'none' }}>
+                      fontWeight={isParent ? 600 : 400} clipPath={`url(#clip-${task.id})`} className="pointer-events-none">
                       {task.taskName}
                     </text>
                   </>
@@ -248,14 +248,12 @@ export default function GanttChart({ tasks, visibleTasks, selectedId, onSelect, 
 
         {/* Tooltip */}
         {tooltip && (
-          <div style={{ position: 'sticky', left: tooltip.x + 14, top: tooltip.y, pointerEvents: 'none', zIndex: 50,
-            background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 14px',
-            boxShadow: C.shadow2, fontSize: 13, minWidth: 180, display: 'inline-block' }}>
-            <div style={{ fontWeight: 700, color: C.text, marginBottom: 5 }}>{tooltip.task.taskName}</div>
-            <div style={{ color: C.text2 }}>WBS: {tooltip.task.wbs}</div>
-            <div style={{ color: C.text2 }}>{fmtDate(tooltip.task.startDate)} → {fmtDate(tooltip.task.endDate)}</div>
-            <div style={{ color: C.text2 }}>{tooltip.task.duration} days · {tooltip.task.percentComplete}%</div>
-            {tooltip.task.resource && <div style={{ color: C.text2, marginTop: 4 }}>👤 {tooltip.task.resource}</div>}
+          <div className="sticky pointer-events-none z-[50] bg-white border border-line rounded-xl py-2.5 px-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.10)] text-[13px] min-w-[180px] inline-block" style={{ left: tooltip.x + 14, top: tooltip.y }}>
+            <div className="font-bold text-ink mb-[5px]">{tooltip.task.taskName}</div>
+            <div className="text-ink-2">WBS: {tooltip.task.wbs}</div>
+            <div className="text-ink-2">{fmtDate(tooltip.task.startDate)} → {fmtDate(tooltip.task.endDate)}</div>
+            <div className="text-ink-2">{tooltip.task.duration} days · {tooltip.task.percentComplete}%</div>
+            {tooltip.task.resource && <div className="text-ink-2 mt-1">👤 {tooltip.task.resource}</div>}
           </div>
         )}
       </div>

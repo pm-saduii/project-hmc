@@ -50,19 +50,19 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
     <Modal title="New Task" onClose={onClose} width={980}>
       <FormRow label="Task Name" required>
         <input autoFocus value={form.taskName??''} onChange={e=>up('taskName',e.target.value)} placeholder="Enter task name"
-          style={{ fontFamily:'Poppins, sans-serif', fontSize:13, padding:'8px 12px', border:`1.5px solid ${C.border}`, borderRadius:8, outline:'none', width:'100%', boxSizing:'border-box' }}
+          className="font-sans text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border"
           onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border} />
       </FormRow>
 
-      <div style={{ marginBottom: 10 }}>
+      <div className="mb-2.5">
         <FormRow label="Insert Type">
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-2">
             <button type="button" onClick={() => setInsertType('main')}
-              style={{ padding:'6px 12px', borderRadius:8, border:`1px solid ${insertType==='main'?C.primary:C.border}`, background:insertType==='main'?C.primaryBg:C.white, color:insertType==='main'?C.primary:C.text2, cursor:'pointer', fontFamily:'Poppins, sans-serif', fontSize:13, fontWeight:600 }}>
+              className="py-1.5 px-3 rounded-lg cursor-pointer font-sans text-[13px] font-semibold" style={{ border:`1px solid ${insertType==='main'?C.primary:C.border}`, background:insertType==='main'?C.primaryBg:C.white, color:insertType==='main'?C.primary:C.text2 }}>
               Main Task
             </button>
             <button type="button" onClick={() => setInsertType('sub')}
-              style={{ padding:'6px 12px', borderRadius:8, border:`1px solid ${insertType==='sub'?C.primary:C.border}`, background:insertType==='sub'?C.primaryBg:C.white, color:insertType==='sub'?C.primary:C.text2, cursor:'pointer', fontFamily:'Poppins, sans-serif', fontSize:13, fontWeight:600 }}>
+              className="py-1.5 px-3 rounded-lg cursor-pointer font-sans text-[13px] font-semibold" style={{ border:`1px solid ${insertType==='sub'?C.primary:C.border}`, background:insertType==='sub'?C.primaryBg:C.white, color:insertType==='sub'?C.primary:C.text2 }}>
               Sub Task
             </button>
           </div>
@@ -75,25 +75,25 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
         )}
 
         <FormRow label="Insert Position">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="flex gap-2 flex-wrap">
             {([
               { id: 'before', label: 'Before Anchor' },
               { id: 'after', label: 'After Anchor' },
               { id: 'append', label: 'Append End' },
             ] as const).map(p => (
               <button key={p.id} type="button" onClick={() => setInsertPosition(p.id)}
-                style={{ padding:'6px 10px', borderRadius:8, border:`1px solid ${insertPosition===p.id?C.primary:C.border}`, background:insertPosition===p.id?C.primaryBg:C.white, color:insertPosition===p.id?C.primary:C.text2, cursor:'pointer', fontFamily:'Poppins, sans-serif', fontSize:11, fontWeight:600 }}>
+                className="py-1.5 px-2.5 rounded-lg cursor-pointer font-sans text-[11px] font-semibold" style={{ border:`1px solid ${insertPosition===p.id?C.primary:C.border}`, background:insertPosition===p.id?C.primaryBg:C.white, color:insertPosition===p.id?C.primary:C.text2 }}>
                 {p.label}
               </button>
             ))}
           </div>
         </FormRow>
 
-        <div style={{ fontSize: 13, color: C.text2, marginTop: 4 }}>
+        <div className="text-[13px] text-ink-2 mt-1">
           Anchor: {selectedTask ? `${selectedTask.wbs} ${selectedTask.taskName}` : 'No selected task'}
         </div>
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:12 }}>
+      <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-3">
         <FormRow label="Start Date"><Input type="date" value={form.startDate ?? ''} onChange={v => up('startDate', v)} /></FormRow>
         <FormRow label="End Date"><Input type="date" value={form.endDate ?? ''} onChange={v => up('endDate', v)} /></FormRow>
         <FormRow label="Actual Finish Date"><Input type="date" value={form.actualFinish ?? ''} onChange={v => up('actualFinish', v)} /></FormRow>
@@ -104,7 +104,7 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
               type="number"
               value={0}
               disabled
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box',opacity:0.6,background:C.bg }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border opacity-[0.6] bg-page" style={{ fontFamily:'Poppins' }}
             />
           ) : (
             <input
@@ -114,7 +114,7 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
               value={Number(form.effortManday ?? 0)}
               onChange={e => up('effortManday', e.target.value)}
               placeholder="0"
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
             />
           )}
         </FormRow>
@@ -123,7 +123,7 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
           <>
             <input value={form.resource??''} onChange={e=>up('resource',e.target.value)} placeholder="Assigned person"
               list="task-resource-options"
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
               onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
             <datalist id="task-resource-options">
               {members.filter(m => m.projectId === activeProject?.id).map((member) => {
@@ -167,15 +167,15 @@ export function TaskModal({ tasks, selectedTask, preset, phaseOptions, onClose, 
               up('relatedTaskLagDays', Number.isFinite(parsed) ? Math.trunc(parsed) : 0);
             }}
             placeholder="0"
-            style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+            className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
           />
         </FormRow>
       </div>
-      <div style={{ fontSize: 11, color: C.text3, marginTop: -4, marginBottom: 8 }}>
+      <div className="text-[11px] text-ink-3 -mt-1 mb-2">
         {insertType === 'main' ? 'Main task effort is auto-calculated and locked (0 when no child).' : `Use increments of ${EFFORT_STEP} MD`}
       </div>
-      {dur>0&&<p style={{ fontSize:13, color:C.primary, marginBottom:12 }}>Duration: <strong>{dur} days</strong></p>}
-      <div style={{ display:'flex', gap:10, justifyContent:'flex-end', marginTop:8 }}>
+      {dur>0&&<p className="text-[13px] text-brand mb-3">Duration: <strong>{dur} days</strong></p>}
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={()=>{
           if(!form.taskName?.trim()) return;
@@ -286,22 +286,22 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
     <Modal title="Edit Task" onClose={onClose} width={980}>
       <FormRow label="Task Name" required>
         <input autoFocus value={form.taskName??''} onChange={e=>up('taskName',e.target.value)}
-          style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+          className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
           onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
       </FormRow>
-      <label style={{ display:'flex', alignItems:'center', gap:8, margin:'-4px 0 10px', fontSize:13, color:C.text, cursor:'pointer' }}>
-        <input type="checkbox" checked={!!form.isMilestone} onChange={e => setForm(p => ({ ...p, isMilestone: e.target.checked }))} style={{ accentColor: C.primary }} />
-        <span><b style={{ color: C.primary }}>◆</b> Key milestone <span style={{ fontSize:11, color:C.text3 }}>— shown on the External Status report (Key Milestone Tracker); target = this task's end date</span></span>
+      <label className="flex items-center gap-2 -mt-1 mx-0 mb-2.5 text-[13px] text-ink cursor-pointer">
+        <input type="checkbox" checked={!!form.isMilestone} onChange={e => setForm(p => ({ ...p, isMilestone: e.target.checked }))} className="accent-brand" />
+        <span><b className="text-brand">◆</b> Key milestone <span className="text-[11px] text-ink-3">— shown on the External Status report (Key Milestone Tracker); target = this task's end date</span></span>
       </label>
-      <label style={{ display:'flex', alignItems:'center', gap:8, margin:'-4px 0 10px', fontSize:13, color:C.text, cursor:'pointer' }}>
-        <input type="checkbox" checked={form.visibility === 'internal'} onChange={e => setForm(p => ({ ...p, visibility: e.target.checked ? 'internal' : 'external' }))} style={{ accentColor: '#475569' }} />
-        <span>🔒 Internal task <span style={{ fontSize:11, color:C.text3 }}>— HMC only: not shown to the customer (External Status, Weekly status, customer PDF); tasks under it are hidden too</span></span>
+      <label className="flex items-center gap-2 -mt-1 mx-0 mb-2.5 text-[13px] text-ink cursor-pointer">
+        <input type="checkbox" checked={form.visibility === 'internal'} onChange={e => setForm(p => ({ ...p, visibility: e.target.checked ? 'internal' : 'external' }))} className="accent-[#475569]" />
+        <span>🔒 Internal task <span className="text-[11px] text-ink-3">— HMC only: not shown to the customer (External Status, Weekly status, customer PDF); tasks under it are hidden too</span></span>
       </label>
       <FormRow label="Phase">
         <Select value={String(form.phase || phaseOptions[0]?.value)} onChange={v => up('phase', v)}
           options={phaseDropdownOptions.map((p) => ({ value: p.value, label: p.label }))} />
       </FormRow>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:12 }}>
+      <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-3">
         <FormRow label="Start Date"><Input type="date" value={form.startDate ?? ''} onChange={v => up('startDate', v)} /></FormRow>
         <FormRow label="End Date"><Input type="date" value={form.endDate ?? ''} onChange={v => up('endDate', v)} /></FormRow>
         <FormRow label="Actual Finish Date">
@@ -310,7 +310,7 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
 
         <FormRow label="% Complete">
           <input type="number" min={0} max={100} value={form.percentComplete??0} onChange={e=>up('percentComplete',Math.min(100,Math.max(0,Number(e.target.value))))}
-            style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}/>
+            className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}/>
         </FormRow>
 
         <FormRow label="Effort Manday">
@@ -322,14 +322,14 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
               value={Number(form.effortManday ?? 0)}
               onChange={e => up('effortManday', e.target.value)}
               placeholder="0"
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
             />
           ) : (
             <input
               type="number"
               value={Number(task.effortManday || 0)}
               disabled
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box',opacity:0.6,background:C.bg }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border opacity-[0.6] bg-page" style={{ fontFamily:'Poppins' }}
             />
           )}
         </FormRow>
@@ -338,7 +338,7 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
           <>
             <input value={form.resource??''} onChange={e=>up('resource',e.target.value)} placeholder="Assigned person"
               list="task-resource-options"
-              style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+              className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
               onFocus={e=>e.target.style.borderColor=C.primary} onBlur={e=>e.target.style.borderColor=C.border}/>
             <datalist id="task-resource-options">
               {members.filter(m => m.projectId === activeProject?.id).map((member) => {
@@ -384,27 +384,27 @@ export function TaskEditModal({ task, tasks, phaseOptions, onClose, onSave, onIn
               up('relatedTaskLagDays', Number.isFinite(parsed) ? Math.trunc(parsed) : 0);
             }}
             placeholder="0"
-            style={{ fontFamily:'Poppins',fontSize:13,padding:'8px 12px',border:`1.5px solid ${C.border}`,borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}
+            className="text-[13px] py-2 px-3 border-[1.5px] border-line rounded-lg outline-none w-full box-border" style={{ fontFamily:'Poppins' }}
           />
         </FormRow>
       </div>
-      <div style={{ fontSize: 11, color: C.text3, marginTop: -4, marginBottom: 8 }}>
+      <div className="text-[11px] text-ink-3 -mt-1 mb-2">
         {canEditEffort ? `Use increments of ${EFFORT_STEP} MD` : 'Parent/main task effort is auto-calculated and cannot be edited.'}
       </div>
 
       <FormRow label="Quick Insert">
-        <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+        <div className="flex gap-2 flex-wrap">
           <button type="button" onClick={onInsertBefore}
-            style={{ padding:'6px 10px', borderRadius:8, border:`1px solid ${C.primary}`, background:C.primaryBg, color:C.primary, cursor:'pointer', fontFamily:'Poppins, sans-serif', fontSize:13, fontWeight:600 }}>
+            className="py-1.5 px-2.5 rounded-lg border border-brand bg-brand-light text-brand cursor-pointer font-sans text-[13px] font-semibold">
             Insert Before This Task
           </button>
           <button type="button" onClick={onInsertAfter}
-            style={{ padding:'6px 10px', borderRadius:8, border:`1px solid ${C.primary}`, background:C.primaryBg, color:C.primary, cursor:'pointer', fontFamily:'Poppins, sans-serif', fontSize:13, fontWeight:600 }}>
+            className="py-1.5 px-2.5 rounded-lg border border-brand bg-brand-light text-brand cursor-pointer font-sans text-[13px] font-semibold">
             Insert After This Task
           </button>
         </div>
       </FormRow>
-      <div style={{ display:'flex', gap:10, justifyContent:'flex-end', marginTop:8 }}>
+      <div className="flex gap-2.5 justify-end mt-2">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn onClick={()=>{
           if(!form.taskName?.trim()) return;

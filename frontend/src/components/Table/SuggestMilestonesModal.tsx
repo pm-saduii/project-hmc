@@ -1,7 +1,7 @@
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Btn, C } from '../Common';
-import { FormModal, hint } from '../Admin/AdminUi';
+import { FormModal, tw } from '../Admin/AdminUi';
 import { methodologyApi } from '../../services/methodology';
 import { taskApi } from '../../services/api';
 import { useStore } from '../../store';
@@ -63,31 +63,31 @@ export default function SuggestMilestonesModal({ projectId, tasks, onClose }: { 
 
   const chip = (r: string) => {
     const tone = r.startsWith('Sign-off') ? ['#047857', C.greenBg] : r.startsWith('◆') ? ['#B45309', '#FEF3C7'] : r.startsWith('Already') ? [C.primary, C.primaryBg] : [C.text2, C.bg2];
-    return <span key={r} style={{ fontSize: 11, fontWeight: 600, color: tone[0], background: tone[1], padding: '1px 8px', borderRadius: 999, whiteSpace: 'nowrap' }}>{r}</span>;
+    return <span key={r} className="text-[11px] font-semibold py-px px-2 rounded-full whitespace-nowrap" style={{ color: tone[0], background: tone[1] }}>{r}</span>;
   };
 
   return (
     <FormModal title="Suggest milestones" subtitle="Key milestones appear on the External Status report (Key Milestone Tracker)" onClose={onClose} busy={busy} width={820}
       footer={<>
-        <span style={hint}>{picked.size} selected{on.length || off.length ? ` · ${on.length} to mark, ${off.length} to unmark` : ''}</span>
-        <span style={{ marginLeft: 'auto' }} />
+        <span className={tw.hint}>{picked.size} selected{on.length || off.length ? ` · ${on.length} to mark, ${off.length} to unmark` : ''}</span>
+        <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => void apply()} disabled={busy || (!on.length && !off.length)}>{busy ? 'Saving…' : 'Apply'}</Btn>
       </>}>
-      {!items ? <div style={{ fontSize: 13, color: C.text2 }}>Looking for milestones…</div>
-        : items.length === 0 ? <div style={{ fontSize: 13, color: C.text3 }}>No suggestions. Mark a task yourself in Edit Task › ◆ Key milestone.</div> : (
+      {!items ? <div className="text-[13px] text-ink-2">Looking for milestones…</div>
+        : items.length === 0 ? <div className="text-[13px] text-ink-3">No suggestions. Mark a task yourself in Edit Task › ◆ Key milestone.</div> : (
           <>
-            <div style={hint}>Suggested from: tasks linked to deliverables that need the customer's sign-off (Methodology), one-day tasks (◆ in the Gantt), and names like Kick-off, Sign-off, UAT, Go-live, Cut-over.</div>
-            <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
+            <div className={tw.hint}>Suggested from: tasks linked to deliverables that need the customer's sign-off (Methodology), one-day tasks (◆ in the Gantt), and names like Kick-off, Sign-off, UAT, Go-live, Cut-over.</div>
+            <div className="border border-line rounded-[10px] overflow-hidden">
               {items.map(({ task, reasons }) => (
-                <label key={task.id} style={{ display: 'grid', gridTemplateColumns: '24px 56px 1fr auto', gap: 10, alignItems: 'center', padding: '8px 12px', borderBottom: `1px solid ${C.bg2}`, cursor: 'pointer', background: picked.has(task.id) ? '#FFFBEB' : C.white, fontFamily: F }}>
-                  <input type="checkbox" checked={picked.has(task.id)} onChange={() => toggle(task.id)} style={{ accentColor: C.primary }} />
-                  <span style={{ fontSize: 11, color: C.text3 }}>{task.wbs}</span>
-                  <span style={{ minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{picked.has(task.id) && <b style={{ color: '#B45309' }}>◆ </b>}{task.taskName}</span>
-                    <span style={{ fontSize: 11, color: C.text3 }}>Target {fmtDate(task.endDate)} · {task.percentComplete || 0}%</span>
+                <label key={task.id} className="grid grid-cols-[24px_56px_1fr_auto] gap-2.5 items-center py-2 px-3 border-b border-b-page-2 cursor-pointer font-sans" style={{ background: picked.has(task.id) ? '#FFFBEB' : C.white }}>
+                  <input type="checkbox" checked={picked.has(task.id)} onChange={() => toggle(task.id)} className="accent-brand" />
+                  <span className="text-[11px] text-ink-3">{task.wbs}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-ink overflow-hidden text-ellipsis whitespace-nowrap">{picked.has(task.id) && <b className="text-[#B45309]">◆ </b>}{task.taskName}</span>
+                    <span className="text-[11px] text-ink-3">Target {fmtDate(task.endDate)} · {task.percentComplete || 0}%</span>
                   </span>
-                  <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>{reasons.map(chip)}</span>
+                  <span className="flex gap-1 flex-wrap justify-end">{reasons.map(chip)}</span>
                 </label>
               ))}
             </div>

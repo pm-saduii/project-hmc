@@ -94,36 +94,23 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
       onDrop={!isNew ? handleTableRowDrop(rowTask) : undefined}
       onClick={() => setSelected(task.id)}
       onContextMenu={!isNew ? openTaskContextMenu(rowTask) : undefined}
-      style={{
-        display:'flex', alignItems:'center', height:ROW_H, width:view === 'table' ? '100%' : undefined, minWidth:view === 'table' ? 0 : undefined,
-        borderTop: isDropBefore ? `2px solid ${C.primary}` : '1px solid transparent',
-        borderBottom: isDropAfter ? `2px solid ${C.primary}` : `1px solid ${C.border}`,
-        background: isNew ? C.primaryBg : isSel ? C.primaryBg : i % 2 === 0 ? C.white : C.bg,
-        borderLeft: isSel ? `3px solid ${C.primary}` : '3px solid transparent',
-        cursor: !isNew ? (dragTaskId === rowTask.id ? 'grabbing' : 'grab') : 'pointer',
-        flexShrink:0,
-      }}>
+      className="flex items-center shrink-0" style={{ height:ROW_H, width:view === 'table' ? '100%' : undefined, minWidth:view === 'table' ? 0 : undefined, borderTop: isDropBefore ? `2px solid ${C.primary}` : '1px solid transparent', borderBottom: isDropAfter ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: isNew ? C.primaryBg : isSel ? C.primaryBg : i % 2 === 0 ? C.white : C.bg, borderLeft: isSel ? `3px solid ${C.primary}` : '3px solid transparent', cursor: !isNew ? (dragTaskId === rowTask.id ? 'grabbing' : 'grab') : 'pointer' }}>
       {isColumnVisible('wbs') && (
-        <div style={{ width:renderedColumnWidths[0], minWidth:renderedColumnWidths[0], padding:'0 8px', fontSize:11, color:C.text3, fontFamily:'Poppins, sans-serif', flexShrink:0 }}>{isNew ? '—' : rowTask!.wbs}</div>
+        <div className="py-0 px-2 text-[11px] text-ink-3 font-sans shrink-0" style={{ width:renderedColumnWidths[0], minWidth:renderedColumnWidths[0] }}>{isNew ? '—' : rowTask!.wbs}</div>
       )}
       {isColumnVisible('taskName') && (
-        <div style={{
-          width: renderedColumnWidths[1],
-          minWidth: renderedColumnWidths[1],
-          padding:`0 4px 0 ${8 + level * 20}px`,
-          display:'flex', alignItems:'center', gap:4, flexShrink:0
-        }}>
+        <div className="flex items-center gap-1 shrink-0" style={{ width: renderedColumnWidths[1], minWidth: renderedColumnWidths[1], padding:`0 4px 0 ${8 + level * 20}px` }}>
           {!isNew && (isPar ? (
             <button onClick={e => { e.stopPropagation(); toggle(rowTask.id); }}
-              style={{ width:18, height:18, background:C.primaryBg, border:`1px solid ${C.primary}33`, borderRadius:4, cursor:'pointer', color:C.primary, padding:0, fontSize:11, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
+              className="w-[18px] h-[18px] bg-brand-light rounded cursor-pointer text-brand p-0 text-[11px] shrink-0 flex items-center justify-center" style={{ border:`1px solid ${C.primary}33` }}>
               {isExp ? '▾' : '▸'}
             </button>
           ) : (
-            <span style={{ width:18, flexShrink:0, display:'inline-flex', justifyContent:'center' }}>
-              {!isNew && !!rowTask.parentId && <span style={{ color:C.border2, fontSize:11 }}>└</span>}
+            <span className="w-[18px] shrink-0 inline-flex justify-center">
+              {!isNew && !!rowTask.parentId && <span className="text-line-strong text-[11px]">└</span>}
             </span>
           ))}
-          {!isNew && isPar && <span style={{ color:C.primary, fontSize:11, flexShrink:0 }}>◆</span>}
+          {!isNew && isPar && <span className="text-brand text-[11px] shrink-0">◆</span>}
           <EditableCell
             value={isNew ? newRow.taskName : rowTask.taskName}
             onSave={(v) => {
@@ -132,14 +119,14 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
             }}
           />
           {!isNew && rowTask.visibility === 'internal' && (
-            <span title="Internal task: not shown to the customer (External Status, Weekly status, customer PDF)" style={{ flexShrink:0, fontSize:11, fontWeight:700, color:'#475569', background:'#E2E8F0', padding:'0 6px', borderRadius:999 }}>🔒 Internal</span>
+            <span title="Internal task: not shown to the customer (External Status, Weekly status, customer PDF)" className="shrink-0 text-[11px] font-bold text-[#475569] bg-[#E2E8F0] py-0 px-1.5 rounded-full">🔒 Internal</span>
           )}
           {!isNew && rowTask.isMilestone && <MilestoneMark />}
           {!isNew && (deliverablesByTask[rowTask.id] || []).length > 0 && <DeliverablesMark list={deliverablesByTask[rowTask.id]} />}
         </div>
       )}
       {isColumnVisible('duration') && (
-        <div style={{ width:renderedColumnWidths[2], minWidth:renderedColumnWidths[2], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[2], minWidth:renderedColumnWidths[2] }}>
           <EditableCell
             type="number"
             value={String(durationDays)}
@@ -169,7 +156,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('predecessors') && (
-        <div style={{ width:renderedColumnWidths[3], minWidth:renderedColumnWidths[3], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[3], minWidth:renderedColumnWidths[3] }}>
           <EditableCell
             value={formatPredecessorInput(task, projectTasks)}
             placeholder="e.g. 1FS+2d"
@@ -178,7 +165,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('startDate') && (
-        <div style={{ width:renderedColumnWidths[4], minWidth:renderedColumnWidths[4], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[4], minWidth:renderedColumnWidths[4] }}>
           <EditableCell
             type="date"
             value={isNew ? toDisplayDmy(newRow.startDate) : isoToDmy(rowTask.startDate)}
@@ -200,7 +187,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('endDate') && (
-        <div style={{ width:renderedColumnWidths[5], minWidth:renderedColumnWidths[5], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[5], minWidth:renderedColumnWidths[5] }}>
           <EditableCell
             type="date"
             value={isNew ? toDisplayDmy(newRow.endDate) : isoToDmy(rowTask.endDate)}
@@ -222,7 +209,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('actualFinish') && (
-        <div style={{ width:renderedColumnWidths[6], minWidth:renderedColumnWidths[6], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[6], minWidth:renderedColumnWidths[6] }}>
           <EditableCell
             type="date"
             value={isNew ? toDisplayDmy(newRow.actualFinish) : rowTask.actualFinish ? isoToDmy(rowTask.actualFinish) : ''}
@@ -237,7 +224,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('percentComplete') && (
-        <div style={{ width:renderedColumnWidths[7], minWidth:renderedColumnWidths[7], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[7], minWidth:renderedColumnWidths[7] }}>
           {isNew ? (
             <PctCell value={newRow.percentComplete} isParent={false} onSave={(n) => setNewTaskInsert((prev) => prev ? { ...prev, percentComplete: n } : prev)} />
           ) : (
@@ -246,23 +233,23 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('scheduleStatus') && (
-        <div style={{ width:renderedColumnWidths[8], minWidth:renderedColumnWidths[8], padding:'0 6px', flexShrink:0 }}>
+        <div className="py-0 px-1.5 shrink-0" style={{ width:renderedColumnWidths[8], minWidth:renderedColumnWidths[8] }}>
           {isNew ? (
-            <span style={{ color:C.text3 }}>—</span>
+            <span className="text-ink-3">—</span>
           ) : (() => {
             const isDone = Number(rowTask.percentComplete) >= 100;
             const status = isDone ? 'Done' : rowTask.endDate ? rowTask.endDate < todayIsoDate ? 'Delay' : 'Ontrack' : '';
             const isDelayed = status === 'Delay';
             return (
               status
-                ? <span style={{ display:'inline-flex', alignItems:'center', padding:'3px 7px', borderRadius:5, background:isDelayed ? C.redBg : C.greenBg, color:isDelayed ? C.red : C.green, fontSize:11, fontWeight:700 }}>{status}</span>
-                : <span style={{ color:C.text3 }}>—</span>
+                ? <span className="inline-flex items-center py-[3px] px-[7px] rounded-[5px] text-[11px] font-bold" style={{ background:isDelayed ? C.redBg : C.greenBg, color:isDelayed ? C.red : C.green }}>{status}</span>
+                : <span className="text-ink-3">—</span>
             );
           })()}
         </div>
       )}
       {isColumnVisible('effortManday') && (
-        <div style={{ width:renderedColumnWidths[9], minWidth:renderedColumnWidths[9], padding:'0 6px', fontSize:11, color:C.text2, fontFamily:'Poppins, sans-serif', flexShrink:0 }}>
+        <div className="py-0 px-1.5 text-[11px] text-ink-2 font-sans shrink-0" style={{ width:renderedColumnWidths[9], minWidth:renderedColumnWidths[9] }}>
           {isNew ? (
             <EditableCell
               value={String(newRow.effortManday || 0)}
@@ -281,7 +268,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
                 onSave={(v) => handleUpdate(rowTask.id, { effortManday: roundEffortManday(Number(v) || 0) })}
               />
             ) : (
-              <span title="Auto-calculated from child tasks" style={{ color: C.text3, fontWeight: 600 }}>
+              <span title="Auto-calculated from child tasks" className="text-ink-3 font-semibold">
                 {Number(rowTask.effortManday || 0).toFixed(3)}
               </span>
             )
@@ -289,7 +276,7 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('resource') && (
-        <div style={{ width:renderedColumnWidths[10], minWidth:renderedColumnWidths[10], padding:'0 6px', display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
+        <div className="py-0 px-1.5 flex items-center gap-[5px] shrink-0" style={{ width:renderedColumnWidths[10], minWidth:renderedColumnWidths[10] }}>
           <EditableCell
             value={isNew ? newRow.resource : rowTask.resource}
             display={isNew ? undefined : resourceLabel(rowTask.resource, projectMembers)}
@@ -302,17 +289,17 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
         </div>
       )}
       {isColumnVisible('actions') && (
-        <div style={{ width:renderedColumnWidths[11], minWidth:renderedColumnWidths[11], padding:'0 5px', flexShrink:0, display:'flex', gap:4, justifyContent:'center' }}>
+        <div className="py-0 px-[5px] shrink-0 flex gap-1 justify-center" style={{ width:renderedColumnWidths[11], minWidth:renderedColumnWidths[11] }}>
           {isNew ? (
             <>
               <button onClick={e => { e.stopPropagation(); saveNewTask(); }}
                 title="Save"
-                style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.primaryBg, border:'none', borderRadius:5, cursor:'pointer', color:C.primary }}>
+                className="w-[22px] h-[22px] inline-flex items-center justify-center bg-brand-light border-0 rounded-[5px] cursor-pointer text-brand">
                 <Check size={12} />
               </button>
               <button onClick={e => { e.stopPropagation(); cancelNewTask(); }}
                 title="Cancel"
-                style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.border2, border:'none', borderRadius:5, cursor:'pointer', color:C.text2 }}>
+                className="w-[22px] h-[22px] inline-flex items-center justify-center bg-line-strong border-0 rounded-[5px] cursor-pointer text-ink-2">
                 <X size={12} />
               </button>
             </>
@@ -320,12 +307,12 @@ export function TaskTableRow({ task, i, ctx }: { task: TaskRow; i: number; ctx: 
             <>
               <button onClick={e => { e.stopPropagation(); setEditModal(rowTask); }}
                 title="Edit"
-                style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.primaryBg, border:'none', borderRadius:5, cursor:'pointer', color:C.primary }}>
+                className="w-[22px] h-[22px] inline-flex items-center justify-center bg-brand-light border-0 rounded-[5px] cursor-pointer text-brand">
                 <Pencil size={12} />
               </button>
               <button onClick={e => { e.stopPropagation(); requestDelete(rowTask); }}
                 title="Delete"
-                style={{ width:22, height:22, display:'inline-flex', alignItems:'center', justifyContent:'center', background:C.redBg, border:'none', borderRadius:5, cursor:'pointer', color:C.red }}>
+                className="w-[22px] h-[22px] inline-flex items-center justify-center bg-red-100 border-0 rounded-[5px] cursor-pointer text-red-500">
                 <Trash2 size={12} />
               </button>
             </>

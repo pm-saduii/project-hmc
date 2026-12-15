@@ -275,48 +275,48 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
   };
 
   const body = (
-    <div className="ts" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="ts flex flex-col gap-4" >
       {/* Toolbar: project filter chips · export · add */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <div role="group" aria-label="Filter by project" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
+      <div className="flex items-center justify-between gap-2.5 flex-wrap">
+        <div role="group" aria-label="Filter by project" className="flex items-center gap-1.5 flex-wrap min-w-0">
           <button type="button" className="ts-fchip press" aria-pressed={hidden.size === 0} onClick={() => setHidden(new Set())}>All projects</button>
-          {keyTotals.length > 0 && <span aria-hidden="true" style={{ width: 1, height: 22, background: C.border2, margin: '0 2px' }} />}
+          {keyTotals.length > 0 && <span aria-hidden="true" className="w-px h-[22px] bg-line-strong my-0 mx-0.5" />}
           {keyTotals.map(([key, h]) => (
             <button key={key} type="button" className="ts-fchip press" aria-pressed={!hidden.has(key)} onClick={() => toggleKey(key)} title={projectLabel(key)}>
               <i className="ts-dot" style={{ background: keyColor(key) }} />{key}<span className="ts-fchip__n">{displayHours(h)}h</span>
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="flex gap-2">
           <Btn small variant="ghost" onClick={exportExcel}><Download size={14} /> Export Excel</Btn>
           <Btn small onClick={() => setEditing({ entry: null, date: selected })}><Plus size={14} /> Add entry</Btn>
         </div>
       </div>
 
       {loadError && (
-        <div role="alert" style={{ padding: 12, borderRadius: 12, color: C.red, background: C.redBg, fontSize: 13 }}>
+        <div role="alert" className="p-3 rounded-xl text-red-500 bg-red-100 text-[13px]">
           Unable to load timesheet: {loadError}
         </div>
       )}
 
       <div className="ts-grid">
         {/* Calendar card */}
-        <section data-card="" aria-label="Calendar" style={{ background: C.white, border: `1px solid ${C.border}`, padding: 18, minWidth: 0 }}>
-          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
-              <h2 aria-live="polite" style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: C.text, whiteSpace: 'nowrap' }}>{period}</h2>
-              {loading && <span style={{ fontSize: 11, color: C.text3 }}>Loading…</span>}
+        <section data-card="" aria-label="Calendar" className="bg-white border border-line p-[18px] min-w-0">
+          <header className="flex items-center justify-between gap-3 flex-wrap mb-3.5">
+            <div className="flex items-baseline gap-2.5 min-w-0">
+              <h2 aria-live="polite" className="m-0 text-[20px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap">{period}</h2>
+              {loading && <span className="text-[11px] text-ink-3">Loading…</span>}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="ts-seg" role="tablist" aria-label="Calendar view">
                 {(['month', 'week'] as View[]).map((v) => (
                   <button key={v} type="button" role="tab" aria-selected={view === v} className="press" onClick={() => { setDir(0); setView(v); setAnchor(selDate); }}>
                     {view === v && <motion.span layoutId="ts-seg-pill" className="ts-seg__pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                    <span style={{ position: 'relative' }}>{v === 'month' ? 'Month' : 'Week'}</span>
+                    <span className="relative">{v === 'month' ? 'Month' : 'Week'}</span>
                   </button>
                 ))}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div className="flex items-center gap-1">
                 <button type="button" className="ts-icon press" onClick={() => go(-1)} aria-label={view === 'month' ? 'Previous month' : 'Previous week'}><ChevronLeft size={16} /></button>
                 <button type="button" className="ts-today press" onClick={goToday}>Today</button>
                 <button type="button" className="ts-icon press" onClick={() => go(1)} aria-label={view === 'month' ? 'Next month' : 'Next week'}><ChevronRight size={16} /></button>
@@ -325,7 +325,7 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
           </header>
 
           <div className="ts-dow" aria-hidden="true">{WEEKDAYS.map((d) => <span key={d}>{d}</span>)}</div>
-          <div style={{ position: 'relative', overflow: 'hidden', margin: -6, padding: 6 }}>
+          <div className="relative overflow-hidden -m-1.5 p-1.5">
             <AnimatePresence initial={false} mode="popLayout" custom={dir}>
               <motion.div key={periodKey} custom={dir}
                 variants={{ enter: (d: number) => ({ opacity: 0, x: d * 48 }), center: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: d * -48 }) }}
@@ -377,24 +377,24 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
               </motion.div>
             </AnimatePresence>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 12, fontSize: 11, color: C.text2 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="ts-tag ts-tag--ok">8h</span>Complete</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="ts-tag ts-tag--late">5/8h</span>Working day under 8 h</span>
-            <span style={{ marginLeft: 'auto', color: C.text3 }}>Click a day to see it · double-click to add · arrow keys move</span>
+          <div className="flex items-center gap-3.5 flex-wrap mt-3 text-[11px] text-ink-2">
+            <span className="inline-flex items-center gap-1.5"><span className="ts-tag ts-tag--ok">8h</span>Complete</span>
+            <span className="inline-flex items-center gap-1.5"><span className="ts-tag ts-tag--late">5/8h</span>Working day under 8 h</span>
+            <span className="ml-auto text-ink-3">Click a day to see it · double-click to add · arrow keys move</span>
           </div>
         </section>
 
         {/* Selected day */}
-        <aside data-card="" aria-label="Selected day" style={{ background: C.white, border: `1px solid ${C.border}`, padding: 18, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <aside data-card="" aria-label="Selected day" className="bg-white border border-line p-[18px] min-w-0 flex flex-col gap-4">
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.text3 }}>{selected === today ? 'Today' : format(selDate, 'EEEE')}</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.text }}>{fmtDate(selected)}</h3>
+            <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-ink-3">{selected === today ? 'Today' : format(selDate, 'EEEE')}</div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="m-0 text-[18px] font-bold text-ink">{fmtDate(selected)}</h3>
               <button type="button" className="ts-icon press" aria-label="Add an entry on this day" title="Add an entry on this day" onClick={() => setEditing({ entry: null, date: selected })}><Plus size={16} /></button>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-              <div style={{ flex: 1 }}><ProgressBar value={(selHours / TARGET_HOURS) * 100} color={selHours >= TARGET_HOURS ? C.green : C.primary} height={8} /></div>
-              <span style={{ fontSize: 12, fontWeight: 700, color: selHours >= TARGET_HOURS ? C.green : C.text2, whiteSpace: 'nowrap' }}>
+            <div className="flex items-center gap-2.5 mt-2.5">
+              <div className="flex-1"><ProgressBar value={(selHours / TARGET_HOURS) * 100} color={selHours >= TARGET_HOURS ? C.green : C.primary} height={8} /></div>
+              <span className="text-[12px] font-bold whitespace-nowrap" style={{ color: selHours >= TARGET_HOURS ? C.green : C.text2 }}>
                 {isWeekend(selDate) ? `${displayHours(selHours)} h · Weekend` : `${displayHours(selHours)} / 8 h`}
               </span>
             </div>
@@ -412,50 +412,50 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
                 <li key={e.id}>
                   <button type="button" className="ts-row lift" onClick={() => setEditing({ entry: e, date: selected })} title="Click to edit">
                     <i className="ts-bar" style={{ background: keyColor(e.projectKey) }} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <b style={{ display: 'block', fontSize: 13, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{projectLabel(e.projectKey)}</b>
-                      <span style={{ display: 'block', fontSize: 12, color: C.text2, overflowWrap: 'anywhere' }}>{e.description}</span>
+                    <span className="flex-1 min-w-0">
+                      <b className="block text-[13px] text-ink whitespace-nowrap overflow-hidden text-ellipsis">{projectLabel(e.projectKey)}</b>
+                      <span className="block text-[12px] text-ink-2 [overflow-wrap:anywhere]">{e.description}</span>
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: C.text, whiteSpace: 'nowrap' }}>{displayHours(Number(e.hours))} h</span>
+                    <span className="text-[13px] font-bold text-ink whitespace-nowrap">{displayHours(Number(e.hours))} h</span>
                   </button>
                 </li>
               ))}
             </motion.ul>
           </AnimatePresence>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="grid grid-cols-[1fr_1fr] gap-2">
             <div className="ts-stat"><span>This month</span><b>{displayHours(monthTotal)} h</b></div>
             <div className="ts-stat"><span>Days complete</span><b>{workdaysSoFar - missing.length} / {workdaysSoFar}</b></div>
           </div>
 
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Missing hours</span>
-              {missing.length > 0 && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.redBg, color: C.red }}>{missing.length}</span>}
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[13px] font-bold text-ink">Missing hours</span>
+              {missing.length > 0 && <span className="text-[11px] font-bold py-0.5 px-2 rounded-full bg-red-100 text-red-500">{missing.length}</span>}
             </div>
             {missing.length === 0 ? (
-              <div style={{ fontSize: 12, color: C.green }}>Every working day so far has 8 h. Nice.</div>
+              <div className="text-[12px] text-emerald-500">Every working day so far has 8 h. Nice.</div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div className="flex flex-col gap-1">
                 {missing.slice(0, 6).map((m) => (
                   <button key={m.date} type="button" className="ts-late press" onClick={() => pick(parseISO(m.date))}>
                     <span>{format(parseISO(m.date), 'EEE d MMM')}</span>
                     <b>{displayHours(m.hours)} / 8 h</b>
                   </button>
                 ))}
-                {missing.length > 6 && <span style={{ fontSize: 11, color: C.text3, paddingLeft: 10 }}>and {missing.length - 6} more</span>}
+                {missing.length > 6 && <span className="text-[11px] text-ink-3 pl-2.5">and {missing.length - 6} more</span>}
               </div>
             )}
           </div>
         </aside>
       </div>
 
-      <section data-card="" style={{ background: C.white, border: `1px solid ${C.border}`, padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-          <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, color: C.text, fontSize: 16 }}>
+      <section data-card="" className="bg-white border border-line p-[18px] flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-2.5 flex-wrap">
+          <h3 className="flex items-center gap-2 m-0 text-ink text-[16px]">
             <CalendarDays size={17} /> Monthly Summary · {format(month, 'MMMM yyyy')}
           </h3>
-          <span style={{ fontSize: 11, color: C.text2 }}>Daily hours by project</span>
+          <span className="text-[11px] text-ink-2">Daily hours by project</span>
         </div>
         <HalfMonthSummary title={`Days 1–15 ${format(month, 'MMMM')}`} rows={firstHalfRows} firstDay={1} lastDay={Math.min(15, daysInMonth)} />
         <HalfMonthSummary title={`Days 16–${daysInMonth} ${format(month, 'MMMM')}`} rows={secondHalfRows} firstDay={16} lastDay={daysInMonth} />
@@ -477,10 +477,10 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
 
   if (inline) {
     return (
-      <div style={{ maxWidth: 1600, margin: '0 auto', fontFamily: 'Poppins, sans-serif' }}>
-        <div style={{ marginBottom: 14 }}>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.text }}>Timesheet</h1>
-          <p style={{ margin: '2px 0 0', fontSize: 13, color: C.text2 }}>Log your hours for each working day (8 h a day).</p>
+      <div className="max-w-[1600px] my-0 mx-auto font-sans">
+        <div className="mb-3.5">
+          <h1 className="m-0 text-[22px] font-bold text-ink">Timesheet</h1>
+          <p className="mt-0.5 mx-0 mb-0 text-[13px] text-ink-2">Log your hours for each working day (8 h a day).</p>
         </div>
         {body}
       </div>
@@ -506,16 +506,16 @@ function HalfMonthSummary({
 }) {
   const dayNumbers = Array.from({ length: Math.max(0, lastDay - firstDay + 1) }, (_, index) => firstDay + index);
   return (
-    <section style={{ border: `1px solid ${C.border}`, borderRadius: 14, overflow: 'hidden', flex: '0 0 auto', background: C.white }}>
-      <div style={{ padding: '10px 12px', background: '#F8FAFC', color: C.text, fontWeight: 700, fontSize: 13 }}>{title}</div>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', minWidth: 600, borderCollapse: 'collapse', fontSize: 11 }}>
+    <section className="border border-line rounded-[14px] overflow-hidden flex-[0_0_auto] bg-white">
+      <div className="py-2.5 px-3 bg-[#F8FAFC] text-ink font-bold text-[13px]">{title}</div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[600px] text-[11px]" style={{ borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th style={summaryHeaderStyle}>Project</th>
-              <th style={{ ...summaryHeaderStyle, minWidth: 220 }}>Description</th>
-              {dayNumbers.map((day) => <th key={day} style={{ ...summaryHeaderStyle, minWidth: 34, textAlign: 'center' }}>{day}</th>)}
-              <th style={{ ...summaryHeaderStyle, minWidth: 58, textAlign: 'center' }}>Total</th>
+              <th className="min-w-[220px]" style={{ ...summaryHeaderStyle }}>Description</th>
+              {dayNumbers.map((day) => <th key={day} className="min-w-[34px] text-center" style={{ ...summaryHeaderStyle }}>{day}</th>)}
+              <th className="min-w-[58px] text-center" style={{ ...summaryHeaderStyle }}>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -523,21 +523,21 @@ function HalfMonthSummary({
               const total = dayNumbers.reduce((sum, day) => sum + (row.hoursByDay[day] || 0), 0);
               return (
                 <tr key={row.projectKey}>
-                  <td style={{ ...summaryCellStyle, fontWeight: 700, whiteSpace: 'nowrap' }}>{row.projectKey}</td>
-                  <td title={row.description} style={{ ...summaryCellStyle, width: 280, minWidth: 220, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                  <td className="font-bold whitespace-nowrap" style={{ ...summaryCellStyle }}>{row.projectKey}</td>
+                  <td title={row.description} className="w-[280px] min-w-[220px] whitespace-normal [overflow-wrap:anywhere]" style={{ ...summaryCellStyle }}>
                     {row.description}
                   </td>
                   {dayNumbers.map((day) => (
-                    <td key={day} style={{ ...summaryCellStyle, textAlign: 'center' }}>
+                    <td key={day} className="text-center" style={{ ...summaryCellStyle }}>
                       {row.hoursByDay[day] ? displayHours(row.hoursByDay[day]) : '–'}
                     </td>
                   ))}
-                  <td style={{ ...summaryCellStyle, textAlign: 'center', fontWeight: 700 }}>{displayHours(total)}</td>
+                  <td className="text-center font-bold" style={{ ...summaryCellStyle }}>{displayHours(total)}</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={dayNumbers.length + 3} style={{ ...summaryCellStyle, textAlign: 'center', color: C.text3 }}>No entries in this period</td></tr>
+              <tr><td colSpan={dayNumbers.length + 3} className="text-center text-ink-3" style={{ ...summaryCellStyle }}>No entries in this period</td></tr>
             )}
           </tbody>
         </table>
@@ -621,11 +621,11 @@ function TimesheetEntryModal({
           style={{ maxWidth: 180 }}
         />
       </FormRow>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 18 }}>
+      <div className="flex items-center justify-between gap-2.5 mt-[18px]">
         {onDelete ? (
           <Btn variant="danger" disabled={saving || deleting} onClick={() => setConfirmDelete(true)}><Trash2 size={14} /> Delete</Btn>
         ) : <span />}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="flex gap-2">
           <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
           <Btn disabled={saving || deleting} onClick={() => onSave(draft)}>
             <Plus size={14} /> {saving ? 'Saving…' : 'Save'}

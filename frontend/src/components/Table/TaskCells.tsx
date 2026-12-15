@@ -14,20 +14,20 @@ export function PctCell({ value, isParent, onSave }: { value: number; isParent: 
     setDraft(String(n));
   };
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}>
-      <div style={{ flex: 1, height: 5, background: C.bg2, borderRadius: 3, overflow: 'hidden' }}>
-        <div style={{ width: `${value}%`, height: '100%', background: color, borderRadius: 3 }} />
+    <div className="flex items-center gap-1.5 w-full">
+      <div className="flex-1 h-[5px] bg-page-2 rounded-[3px] overflow-hidden">
+        <div className="h-full rounded-[3px]" style={{ width: `${value}%`, background: color }} />
       </div>
       {editing && !isParent ? (
         <input autoFocus type="number" min={0} max={100} value={draft}
           onChange={e => setDraft(e.target.value)} onBlur={commit}
           onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }}
-          style={{ width: 44, textAlign: 'right', border: `1.5px solid ${C.primary}`, borderRadius: 5, padding: '1px 4px', fontSize: 13, fontFamily: 'Poppins, sans-serif', outline: 'none', background: C.primaryBg }}
+          className="w-11 text-right border-[1.5px] border-brand rounded-[5px] py-px px-1 text-[13px] font-sans outline-none bg-brand-light"
         />
       ) : (
         <span onClick={() => !isParent && setEditing(true)}
           title={isParent ? 'Auto-calculated' : 'Click to edit'}
-          style={{ fontSize: 11, fontWeight: 700, color: isParent ? C.text3 : color, width: 36, textAlign: 'right', cursor: isParent ? 'default' : 'pointer', flexShrink: 0 }}>
+          className="text-[11px] font-bold w-9 text-right shrink-0" style={{ color: isParent ? C.text3 : color, cursor: isParent ? 'default' : 'pointer' }}>
           {value}%
         </span>
       )}
@@ -38,7 +38,7 @@ export function PctCell({ value, isParent, onSave }: { value: number; isParent: 
 export function MilestoneMark() {
   return (
     <span title="Key milestone (External Status · Key Milestone Tracker)" aria-label="Key milestone"
-      style={{ flexShrink: 0, width: 16, height: 16, display: 'inline-grid', placeItems: 'center' }}>
+      className="shrink-0 w-4 h-4 inline-grid place-items-center">
       <Flag size={13} color="#D97706" fill="#FCD34D" strokeWidth={2.2} aria-hidden="true" />
     </span>
   );
@@ -63,23 +63,21 @@ export function DeliverablesMark({ list }: { list: { deliverableId: string; name
       <button ref={ref} type="button" aria-label={`${list.length} deliverable${list.length > 1 ? 's' : ''} to send`}
         onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
         onClick={(e) => { e.stopPropagation(); setPinned((p) => !p); show(); }}
-        style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 2, height: 20, padding: '0 5px', border: 0, borderRadius: 999, cursor: 'pointer',
-          background: done === list.length ? '#D1FAE5' : '#E8F1F8', color: done === list.length ? '#047857' : '#0A3F68', fontSize: 10.5, fontWeight: 700, fontFamily: 'Poppins, sans-serif' }}>
+        className="shrink-0 inline-flex items-center gap-0.5 h-5 py-0 px-[5px] border-0 rounded-full cursor-pointer text-[10.5px] font-bold font-sans" style={{ background: done === list.length ? '#D1FAE5' : '#E8F1F8', color: done === list.length ? '#047857' : '#0A3F68' }}>
         <FileCheck2 size={12} />{list.length > 1 ? list.length : ''}
       </button>
       {pos && (
-        <div role="tooltip" style={{ position: 'fixed', left: pos.x, top: pos.y, zIndex: 1000, width: 270, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10,
-          boxShadow: '0 10px 30px rgba(15,23,42,0.15)', padding: '10px 12px', fontFamily: 'Poppins, sans-serif' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: C.text2, marginBottom: 6 }}>TO DELIVER ({done}/{list.length} done)</div>
+        <div role="tooltip" className="fixed z-[1000] w-[270px] bg-[#fff] border border-line rounded-[10px] shadow-[0_10px_30px_rgba(15,23,42,0.15)] py-2.5 px-3 font-sans" style={{ left: pos.x, top: pos.y }}>
+          <div className="text-[11px] font-bold tracking-[0.05em] text-ink-2 mb-1.5">TO DELIVER ({done}/{list.length} done)</div>
           {list.map((d) => (
-            <div key={d.deliverableId} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', padding: '4px 0', borderTop: `1px solid ${C.bg2}`, fontSize: 12 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.text, minWidth: 0 }}><FileCheck2 size={12} style={{ flexShrink: 0, color: C.text3 }} />{d.name}</span>
-              <span style={{ flexShrink: 0, fontSize: 10.5, fontWeight: 600, padding: '0 7px', borderRadius: 999, background: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.bg || C.bg2, color: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.fg || C.text2 }}>
+            <div key={d.deliverableId} className="flex justify-between gap-2 items-center py-1 px-0 border-t border-t-page-2 text-[12px]">
+              <span className="flex items-center gap-1.5 text-ink min-w-0"><FileCheck2 size={12} className="shrink-0 text-ink-3" />{d.name}</span>
+              <span className="shrink-0 text-[10.5px] font-semibold py-0 px-[7px] rounded-full" style={{ background: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.bg || C.bg2, color: STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.fg || C.text2 }}>
                 {STATUS_INFO[d.status as keyof typeof STATUS_INFO]?.label || d.status}
               </span>
             </div>
           ))}
-          <div style={{ fontSize: 10.5, color: C.text3, marginTop: 6 }}>From the Methodology · manage them in Methodology › Deliverables</div>
+          <div className="text-[10.5px] text-ink-3 mt-1.5">From the Methodology · manage them in Methodology › Deliverables</div>
         </div>
       )}
     </>
