@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, Issue, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, issueApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Milestone, Effort, ChangeRequest, CRItem, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, memberApi, milestoneApi, effortApi, crApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -17,7 +17,6 @@ interface Store {
   milestones: Milestone[];
   efforts: Effort[];
   changeRequests: (ChangeRequest & { items: CRItem[] })[];
-  issues: Issue[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
   masterCodes: MasterCode[];
@@ -64,10 +63,6 @@ interface Store {
   updateCR:        (id: string, c: Partial<ChangeRequest> & { items?: Partial<CRItem>[] }) => Promise<void>;
   deleteCR:        (id: string) => Promise<void>;
 
-  fetchIssues:     (pid: string) => Promise<void>;
-  createIssue:     (i: Partial<Issue>) => Promise<void>;
-  updateIssue:     (id: string, i: Partial<Issue>) => Promise<void>;
-  deleteIssue:     (id: string) => Promise<void>;
 
 
 
@@ -93,7 +88,7 @@ export const useStore = create<Store>((set, get) => ({
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
   tasks: [], members: [], milestones: [], efforts: [],
-  changeRequests: [], issues: [], projectProgressSnapshots: [], masterCodes: [],
+  changeRequests: [], projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
   dataLoading: false, error: null,
@@ -183,7 +178,6 @@ export const useStore = create<Store>((set, get) => ({
         milestones: s.milestones.filter(item => item.projectId !== id),
         efforts: s.efforts.filter(item => item.projectId !== id),
         changeRequests: s.changeRequests.filter(item => item.projectId !== id),
-        issues: s.issues.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
     } finally {
@@ -193,7 +187,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [], issues: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [], changeRequests: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -468,44 +462,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Issues ─────────────────────────────────────────────────────────────────
-  fetchIssues: async (pid?)   => { set({ issues: (await issueApi.getByProject(pid)).data }); },
-  createIssue: async (i)     => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await issueApi.create(i);
-      set(s => ({ issues: [...s.issues, r.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateIssue: async (id, i) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await issueApi.update(id, i);
-      set(s => ({ issues: s.issues.map(x => x.id === id ? r.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteIssue: async (id)    => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await issueApi.remove(id);
-      set(s => ({ issues: s.issues.filter(i => i.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
 
 

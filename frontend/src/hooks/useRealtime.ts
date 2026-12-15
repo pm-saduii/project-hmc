@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { useStore } from '../store';
 import { queryClient } from '../queries/client';
-import { activities, risks } from '../queries/projectData';
+import { activities, issues, risks } from '../queries/projectData';
 
 /**
  * Subscribe to Supabase Realtime changes for the active project.
@@ -15,7 +15,6 @@ export function useRealtimeSubscription(projectId: string | undefined) {
     fetchMilestones,
     fetchEfforts,
     fetchCRs,
-    fetchIssues,
     fetchProjects,
   } = useStore();
 
@@ -70,7 +69,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'issues', filter: `project_id=eq.${projectId}` },
-        later('issues', () => fetchIssues(projectId))
+        later('issues', () => queryClient.invalidateQueries({ queryKey: issues.key(projectId) }))
       )
       .on(
         'postgres_changes',
@@ -88,7 +87,7 @@ export function useRealtimeSubscription(projectId: string | undefined) {
       timers.forEach((id) => window.clearTimeout(id));
       supabase.removeChannel(channel);
     };
-  }, [projectId, fetchTasks, fetchMembers, fetchMilestones, fetchEfforts, fetchCRs, fetchIssues]);
+  }, [projectId, fetchTasks, fetchMembers, fetchMilestones, fetchEfforts, fetchCRs]);
 
   // Also subscribe to project-level changes (dashboard refresh)
   useEffect(() => {

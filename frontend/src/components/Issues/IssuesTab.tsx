@@ -1,3 +1,4 @@
+import { issues as issuesData } from '../../queries/projectData';
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -11,8 +12,12 @@ const STATUSES = ['Open', 'In Progress', 'Resolved', 'Blocked'] as const;
 
 interface Props { projectId: string; }
 
+const EMPTY: Issue[] = [];
+
 export default function IssuesTab({ projectId }: Props) {
-  const { issues, members, fetchIssues, fetchMembers, createIssue, updateIssue, deleteIssue } = useStore();
+  const { members, fetchMembers } = useStore();
+  const issues = issuesData.useList(projectId).data ?? EMPTY;
+  const { create: createIssue, update: updateIssue, remove: deleteIssue } = issuesData.useMutations(projectId);
   const [modal, setModal]       = useState<Partial<Issue> | null>(null);
   const [deleting, setDeleting] = useState<Issue | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
@@ -25,7 +30,7 @@ export default function IssuesTab({ projectId }: Props) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => { fetchIssues(projectId); fetchMembers(projectId); }, [projectId]);
+  useEffect(() => { fetchMembers(projectId); }, [projectId]);
 
   const memberNames = members.map(m => m.name);
   const sortedIssues = [...issues].sort((a, b) => {

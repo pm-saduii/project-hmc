@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, issueApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, Issue, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -64,3 +64,6 @@ export const activities = projectList<Activity>('activities', activityApi, 'star
 
 // ── Risks ─────────────────────────────────────────────────────
 export const risks = projectList<Risk>('risks', riskApi, 'end');
+
+// ── Issues ────────────────────────────────────────────────────
+export const issues = projectList<Issue>('issues', issueApi, 'end');

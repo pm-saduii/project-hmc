@@ -1,6 +1,7 @@
-import { risks as risksData } from '../queries/projectData';
-import type { Risk } from '../types';
+import { issues as issuesData, risks as risksData } from '../queries/projectData';
+import type { Issue, Risk } from '../types';
 const NO_RISKS: Risk[] = [];
+const NO_ISSUES: Issue[] = [];
 import { cx } from '../utils/cx';
 import React from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -48,7 +49,6 @@ export default function ExternalStatusPage() {
   const masterCodes = useStore((s) => s.masterCodes);
   const tasks = useStore((s) => s.tasks);
   const milestones = useStore((s) => s.milestones);
-  const issues = useStore((s) => s.issues);
   const snapshots = useStore((s) => s.projectProgressSnapshots);
 
   const [query, setQuery] = React.useState('');
@@ -77,6 +77,7 @@ export default function ExternalStatusPage() {
     .sort(compareProjectCode);
   const selected = projects.find((p) => p.id === projectId) || null;
   const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
+  const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
 
   React.useEffect(() => { void loadEngine().then(() => setEngineReady(true)).catch((e) => toast.error(e instanceof Error ? e.message : 'Could not load the report engine')); }, []);
   React.useEffect(() => {
@@ -96,7 +97,7 @@ export default function ExternalStatusPage() {
     const s = useStore.getState();
     if (s.activeProject?.id !== selected.id) s.setActiveProject(selected);
     void Promise.allSettled([
-      s.fetchTasks(selected.id), s.fetchMilestones(selected.id), s.fetchIssues(selected.id), risksData.fetch(selected.id), s.fetchProjectProgressSnapshots(selected.id),
+      s.fetchTasks(selected.id), s.fetchMilestones(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id), s.fetchProjectProgressSnapshots(selected.id),
       memberApi.getByProject(selected.id).then((r) => { if (alive) setMembers(r.data); }),
       Promise.all([fetchMethodology(), methodologyApi.projectState(selected.id)]).then(([m, st]) => {
         if (alive) setPhaseName(currentPhase(m.phases.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder), st.gates)?.name || labelOf(selected));

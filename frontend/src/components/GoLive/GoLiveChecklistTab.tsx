@@ -1,3 +1,5 @@
+import { issues as issuesData } from '../../queries/projectData';
+import type { Issue } from '../../types';
 import { cx } from '../../utils/cx';
 import { tw } from '../Admin/AdminUi';
 import React from 'react';
@@ -23,11 +25,13 @@ const label: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, color: C.t
  * Items come from the standard topics for what the customer bought; each gets Pass / Fail / N/A, who checked,
  * the customer's confirmation, evidence, and an Issue when it fails. "Ready" = readiness all passed and nothing failed.
  */
+const NO_ISSUES: Issue[] = [];
+
 export default function GoLiveChecklistTab({ project }: { project: Project }) {
   const { profile } = useAuth();
   const canWrite = useRolePermissions().getScreenAccess('checklists') === 'full';
   const members = useStore((s) => s.members);
-  const issues = useStore((s) => s.issues);
+  const issues = issuesData.useList(project.id).data ?? NO_ISSUES;
   const masterCodes = useStore((s) => s.masterCodes);
   const [items, setItems] = React.useState<GoLiveItem[] | null>(null);
   const [error, setError] = React.useState('');
@@ -42,7 +46,6 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
     catch (e) { setError(e instanceof Error ? e.message : 'Could not load the checklist'); setItems([]); }
   }, [project.id]);
   React.useEffect(() => { void load(); }, [load]);
-  React.useEffect(() => { void useStore.getState().fetchIssues(project.id); }, [project.id]);
 
   // First visit: copy the standard topics for what the customer bought.
   const seeded = React.useRef(false);
@@ -222,7 +225,7 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
                           <textarea defaultValue={i.remark} disabled={!canWrite} rows={2} onBlur={(e) => e.target.value !== i.remark && void patch(i, { remark: e.target.value })} className={cx(tw.input, '!h-auto !py-1.5 !px-[9px] !resize-y')} /></label>
                         <div className="col-[1/-1] flex gap-2 justify-end">
                           {canWrite && i.result === 'fail' && !i.issueId && (
-                            <Btn small variant="outline" disabled={busy} onClick={() => void run(async () => { await goLiveApi.raiseIssue(i, me); await useStore.getState().fetchIssues(project.id); }, 'Issue created')}>
+                            <Btn small variant="outline" disabled={busy} onClick={() => void run(async () => { await goLiveApi.raiseIssue(i, me); await issuesData.fetch(project.id, true); }, 'Issue created')}>
                               <AlertTriangle size={13} className="mr-1" />Create issue
                             </Btn>
                           )}
