@@ -1,7 +1,7 @@
 import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
-import { ChevronDown, FileDown, FileText, Plus, X } from 'lucide-react';
+import { FileDown, FileText, Plus, X } from 'lucide-react';
 import { Btn, Input } from '../Common';
 import { FormModal, input, tw } from '../Admin/AdminUi';
 import { defaultSignoffForm, downloadSignoff, downloadSignoffPdf, type Participant, type SignoffForm } from '../../utils/companyDocs';
@@ -67,11 +67,10 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
           <div className="flex items-center gap-3 flex-wrap">
             <span className="relative inline-flex max-w-[260px]">
               <select value="" onChange={(e) => addMember(e.target.value)} disabled={!choices.length} aria-label={`${title}: add from Members`}
-                className={cx(tw.input, '!h-8 !w-auto appearance-none !pl-3 !pr-9 text-[13px] cursor-pointer disabled:cursor-default')}>
+                className={cx(tw.input, '!h-8 !w-auto !pl-3 text-[13px] cursor-pointer disabled:cursor-default')}>
                 <option value="">{choices.length ? `+ Add from Members (${choices.length})` : 'All members added'}</option>
                 {choices.map((m) => <option key={m.id} value={m.id}>{m.name}{m.position || m.role ? ` — ${m.position || m.role}` : ''}</option>)}
               </select>
-              <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-2" />
             </span>
             <button type="button" onClick={() => set(key, [...list, { name: '', title: '' } as Participant])}
               className="border-0 bg-transparent text-brand font-semibold text-[13px] cursor-pointer inline-flex items-center gap-1 p-0"><Plus size={14} />Add other person</button>
