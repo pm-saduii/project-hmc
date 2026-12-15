@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
+  // `@/…` = src/… (same as project-kms); tsconfig has the matching path.
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   define: {
     'import.meta.env.VITE_COMMIT_ID': JSON.stringify(
       process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'local'

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Calendar } from 'lucide-react';
 import { motion } from 'motion/react';
 import { LiquidPill } from '../../theme/Motion';
+import { cx } from '../../utils/cx';
 import { avatarColor, getInitials, dmyToIso, isoToDmy } from '../../utils';
 
 export const C = {
@@ -25,6 +26,17 @@ export const C = {
  */
 export const FONT_SIZE = { caption: 11, body: 13, section: 16, title: 20, stat: 24 } as const;
 
+// Shared Tailwind classes (KMS Theme). A caller's `style` still overrides any of them.
+const CARD = 'rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)]';
+const FIELD = 'w-full rounded-lg border-[1.5px] border-slate-200 bg-white px-3 py-2 font-sans text-[13px] text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-slate-50';
+const BTN_BASE = 'press inline-flex cursor-pointer items-center gap-1.5 rounded-full font-sans text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-[0.55]';
+const BTN: Record<'primary' | 'outline' | 'ghost' | 'danger', string> = {
+  primary: 'border-0 bg-brand text-white hover:bg-brand-deep',
+  outline: 'border-[1.5px] border-brand bg-transparent text-brand hover:bg-brand-light',
+  ghost: 'border border-slate-200 bg-transparent text-slate-600 hover:bg-slate-50',
+  danger: 'border border-red-200 bg-red-100 text-red-500 hover:bg-red-50',
+};
+
 /** Card (KMS Theme): frosted glass in light mode; lifts toward the pointer when clickable. A coloured `style.background` keeps its colour. */
 export const Card: React.FC<{
   children: React.ReactNode; style?: React.CSSProperties;
@@ -33,38 +45,24 @@ export const Card: React.FC<{
 }> = ({ children, style, onClick, onMouseEnter, onMouseLeave }) => {
   const tinted = style?.background != null && !['#fff', '#FFF', '#ffffff', '#FFFFFF', C.white].includes(String(style.background));
   return (
-    <div data-card="" data-tint={tinted ? '' : undefined} className={onClick ? 'lift' : undefined}
-      onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}
-      style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, ...style }}>
+    <div data-card="" data-tint={tinted ? '' : undefined} className={cx(CARD, onClick && 'lift')}
+      onClick={onClick} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} style={style}>
       {children}
     </div>
   );
 };
 
-type BtnVariant = 'primary' | 'outline' | 'ghost' | 'danger';
+type BtnVariant = keyof typeof BTN;
 export const Btn: React.FC<{
   children: React.ReactNode; onClick?: () => void; variant?: BtnVariant;
   small?: boolean; disabled?: boolean; style?: React.CSSProperties; title?: string; className?: string;
-}> = ({ children, onClick, variant = 'primary', small = false, disabled = false, style, title, className }) => {
-  const base: React.CSSProperties = {
-    fontFamily: 'Poppins, sans-serif', fontWeight: 600, borderRadius: 999,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    display: 'inline-flex', alignItems: 'center', gap: 6, opacity: disabled ? 0.55 : 1,
-    padding: small ? '6px 14px' : '9px 18px', fontSize: 13,
-  };
-  const v: Record<BtnVariant, React.CSSProperties> = {
-    primary: { background: C.primary, color: '#fff', border: 'none' },
-    outline: { background: 'transparent', color: C.primary, border: `1.5px solid ${C.primary}` },
-    ghost:   { background: 'transparent', color: C.text2,  border: `1px solid ${C.border}` },
-    danger:  { background: C.redBg, color: C.red, border: `1px solid #FECACA` },
-  };
-  return (
-    // KMS Theme: pill shape, squish on press with a spring back, ripple from the pointer
-    <button data-ripple="" disabled={disabled} onClick={onClick} title={title} className={['press', className].filter(Boolean).join(' ')} style={{ ...base, ...v[variant], ...style }}>
-      {children}
-    </button>
-  );
-};
+}> = ({ children, onClick, variant = 'primary', small = false, disabled = false, style, title, className }) => (
+  // KMS Theme: pill shape, squish on press with a spring back, ripple from the pointer
+  <button data-ripple="" disabled={disabled} onClick={onClick} title={title} style={style}
+    className={cx(BTN_BASE, small ? 'px-3.5 py-1.5' : 'px-[18px] py-[9px]', BTN[variant], className)}>
+    {children}
+  </button>
+);
 
 export const Input: React.FC<{
   value: string | number; onChange: (v: string) => void;
@@ -72,7 +70,6 @@ export const Input: React.FC<{
   disabled?: boolean; 'aria-label'?: string;
 }> = ({ value, onChange, placeholder = '', type = 'text', style, autoFocus, list, disabled = false, 'aria-label': ariaLabel }) => {
   const [draft, setDraft] = useState(type === 'date' ? (value ? isoToDmy(String(value)) : '') : String(value ?? ''));
-  const [focused, setFocused] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -100,7 +97,6 @@ export const Input: React.FC<{
   };
 
   const handleDateBlur = () => {
-    setFocused(false);
     if (!draft) return;
     const iso = dmyToIso(draft);
     if (!iso) {
@@ -120,10 +116,9 @@ export const Input: React.FC<{
       <div style={{ position: 'relative', width: '100%', ...style }}>
         <input autoFocus={autoFocus} aria-label={ariaLabel} type="text" value={draft} placeholder={placeholder} list={list} disabled={disabled}
           onChange={e => handleDateChange(e.target.value)}
-          onFocus={() => setFocused(true)}
           onBlur={handleDateBlur}
           onKeyDown={e => { if (e.key === 'Enter') { e.currentTarget.blur(); } }}
-          style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, padding: '8px 12px', border: `1.5px solid ${focused ? C.primary : C.border}`, borderRadius: 8, outline: 'none', width: '100%', boxSizing: 'border-box', color: C.text, background: C.white, paddingRight: 40 }}
+          className={cx(FIELD, 'pr-10')}
         />
         <input ref={dateInputRef} type="date" value={value ? String(value) : ''} disabled={disabled}
           onChange={e => handleNativeDateChange(e.target.value)}
@@ -139,30 +134,20 @@ export const Input: React.FC<{
 
   return (
     <input autoFocus={autoFocus} aria-label={ariaLabel} type={type} value={value ?? ''} placeholder={placeholder} list={list} disabled={disabled}
-      onChange={e => onChange(e.target.value)}
-      style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, padding: '8px 12px', border: `1.5px solid ${C.border}`, borderRadius: 8, outline: 'none', width: '100%', boxSizing: 'border-box', color: C.text, background: C.white, colorScheme: type === 'date' ? 'light' : undefined, ...style }}
-      onFocus={e => (e.target.style.borderColor = C.primary)}
-      onBlur={e  => (e.target.style.borderColor = C.border)}
+      onChange={e => onChange(e.target.value)} className={FIELD} style={style}
     />
   );
 };
 
 export const Textarea: React.FC<{ value: string; onChange: (v: string) => void; rows?: number; placeholder?: string }> = ({ value, onChange, rows = 3, placeholder }) => (
-  <textarea rows={rows} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)}
-    style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, padding: '8px 12px', border: `1.5px solid ${C.border}`, borderRadius: 8, outline: 'none', width: '100%', boxSizing: 'border-box', color: C.text, resize: 'vertical' }}
-    onFocus={e => (e.target.style.borderColor = C.primary)}
-    onBlur={e  => (e.target.style.borderColor = C.border)}
-  />
+  <textarea rows={rows} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className={cx(FIELD, 'resize-y')} />
 );
 
 export const Select: React.FC<{
   value: string; onChange: (v: string) => void;
   options: { value: string; label: string }[]; style?: React.CSSProperties; disabled?: boolean;
 }> = ({ value, onChange, options, style, disabled = false }) => (
-  <select value={value} onChange={e => onChange(e.target.value)} disabled={disabled}
-    style={{ fontFamily: 'Poppins, sans-serif', fontSize: 13, padding: '8px 12px', border: `1.5px solid ${C.border}`, borderRadius: 8, outline: 'none', width: '100%', boxSizing: 'border-box', color: C.text, background: disabled ? '#F8FAFC' : C.white, ...style }}
-    onFocus={e => (e.target.style.borderColor = C.primary)}
-    onBlur={e  => (e.target.style.borderColor = C.border)}>
+  <select value={value} onChange={e => onChange(e.target.value)} disabled={disabled} className={FIELD} style={style}>
     {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
   </select>
 );
@@ -183,7 +168,7 @@ export const StatStrip: React.FC<{ items: StatItem[]; style?: React.CSSPropertie
 );
 
 export const Badge: React.FC<{ children: React.ReactNode; bg: string; color: string }> = ({ children, bg, color }) => (
-  <span style={{ background: bg, color, fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 20, fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>
+  <span className="whitespace-nowrap rounded-full px-2.5 py-[3px] font-sans text-[11px] font-semibold" style={{ background: bg, color }}>
     {children}
   </span>
 );
@@ -227,9 +212,9 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
 );
 
 export const FormRow: React.FC<{ label: string; children: React.ReactNode; required?: boolean }> = ({ label, children, required }) => (
-  <div style={{ marginBottom: 14 }}>
-    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: C.text2, marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: 'Poppins, sans-serif' }}>
-      {label}{required && <span style={{ color: C.red, marginLeft: 2 }}>*</span>}
+  <div className="mb-3.5">
+    <label className="mb-[5px] block font-sans text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-600">
+      {label}{required && <span className="ml-0.5 text-red-500">*</span>}
     </label>
     {children}
   </div>
