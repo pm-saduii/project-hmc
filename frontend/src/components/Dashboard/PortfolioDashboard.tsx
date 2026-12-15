@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { addDays, format, isValid, parseISO } from 'date-fns';
 import { AlertTriangle, CalendarClock, CircleDollarSign, FolderKanban, ListChecks, ShieldAlert, TrendingDown, Bug } from 'lucide-react';
 import { useStore } from '../../store';
+import { milestones as msData } from '../../queries/projectData';
+
+const NO_MILESTONES: Milestone[] = [];
 import { useAuth } from '../../contexts/AuthContext';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { issueApi, memberApi, riskApi } from '../../services/api';
@@ -58,7 +61,7 @@ export default function PortfolioDashboard({ isMobile }: { isMobile: boolean }) 
   const projects = React.useMemo(() => (teamId ? allProjects.filter((p) => p.teamId === teamId) : allProjects), [allProjects, teamId]);
   const inTeam = React.useMemo(() => new Set(projects.map((p) => p.id)), [projects]);
   const allTasks = useStore((s) => s.tasks);
-  const allMilestones = useStore((s) => s.milestones);
+  const allMilestones = msData.useAll().data ?? NO_MILESTONES;
   const tasks = React.useMemo(() => allTasks.filter((t) => inTeam.has(t.projectId)), [allTasks, inTeam]);
   const milestones = React.useMemo(() => allMilestones.filter((m) => inTeam.has(m.projectId)), [allMilestones, inTeam]);
   const teamsInUse = (teams?.teams || []).filter((t) => allProjects.some((p) => p.teamId === t.id));

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useStore } from '../../store';
+import { milestones as msData } from '../../queries/projectData';
 import { StatStrip, Card, Btn, Badge, Modal, FormRow, Input, Select, Textarea, ConfirmModal, C, TH, TD, MILESTONE_STATUS } from '../Common';
 import { compareWbs, fmtDate, fmtMoney, isoToDmy, dmyToIso } from '../../utils';
 import type { Milestone } from '../../types';
@@ -20,23 +21,22 @@ const PHASES = [
   'Phase Subscription 3',
 ];
 
+const NO_MILESTONES: Milestone[] = [];
+
 interface Props {
   projectId: string;
   extraActions?: React.ReactNode;
 }
 
 export default function MilestonesTab({ projectId, extraActions }: Props) {
-  const { milestones, fetchMilestones, createMilestone, updateMilestone, deleteMilestone } = useStore();
+  const milestones = msData.useList(projectId).data ?? NO_MILESTONES;
+  const { create: createMilestone, update: updateMilestone, remove: deleteMilestone } = msData.useMutations(projectId);
   const [modal, setModal]       = useState<Partial<Milestone> | null>(null);
   const [deleting, setDeleting] = useState<Milestone | null>(null);
   const [editingPhaseBudget, setEditingPhaseBudget] = useState<string | null>(null);
   const [phaseBudgetDraft, setPhaseBudgetDraft] = useState<string>('0');
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   const isMobile = windowWidth < 768;
-
-  useEffect(() => {
-    fetchMilestones(projectId);
-  }, [projectId]);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);

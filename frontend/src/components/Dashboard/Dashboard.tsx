@@ -7,7 +7,10 @@ import { useStore } from '../../store';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { Btn, Modal } from '../Common';
 import { projectPath } from '../../utils/projectRoutes';
-import type { Project } from '../../types';
+import type { Milestone, Project } from '../../types';
+import { milestones as msData } from '../../queries/projectData';
+
+const NO_MILESTONES: Milestone[] = [];
 import ProjectModal from './ProjectModal';
 import NewProjectModal from './NewProjectModal';
 import PortfolioDashboard from './PortfolioDashboard';
@@ -28,7 +31,8 @@ function getTodayDeletePassword(): string {
  *  - mode "projects"  (route /projects): status cards (click to filter) + the project list
  */
 export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' | 'projects' }) {
-  const { projects, tasks, milestones, deleteProject, fetchTasks, fetchMilestones, masterCodes } = useStore();
+  const { projects, tasks, deleteProject, fetchTasks, masterCodes } = useStore();
+  const milestones = msData.useAll().data ?? NO_MILESTONES;
   const navigate = useNavigate();
   const permissions = useRolePermissions();
   // New projects: Super Admin and Team Leads. Editing a project: Super Admin, the team's lead, the PM (database rule).
@@ -53,8 +57,7 @@ export default function Dashboard({ mode = 'dashboard' }: { mode?: 'dashboard' |
   // Progress per project needs every accessible task; milestones feed the reminder toast.
   React.useEffect(() => {
     fetchTasks();
-    fetchMilestones();
-  }, [fetchTasks, fetchMilestones]);
+  }, [fetchTasks]);
 
   React.useEffect(() => {
     if (mode !== 'dashboard' || notificationsShown) return;

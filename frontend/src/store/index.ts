@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import toast from 'react-hot-toast';
-import type { Project, Task, Member, Milestone, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
-import { projectApi, taskApi, memberApi, milestoneApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
+import type { Project, Task, Member, Effort, ProjectProgressSnapshot, MasterCode, Note } from '../types';
+import { projectApi, taskApi, memberApi, effortApi, projectProgressApi, masterCodeApi, noteApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import { compareProjectCode } from '../utils';
@@ -14,7 +14,6 @@ interface Store {
   activeProject: Project | null;
   tasks: Task[];
   members: Member[];
-  milestones: Milestone[];
   efforts: Effort[];
   notes: Note[];
   projectProgressSnapshots: ProjectProgressSnapshot[];
@@ -46,10 +45,6 @@ interface Store {
   updateMember:    (id: string, m: Partial<Member>) => Promise<void>;
   deleteMember:    (id: string) => Promise<void>;
 
-  fetchMilestones: (pid?: string) => Promise<void>;
-  createMilestone: (m: Partial<Milestone>) => Promise<void>;
-  updateMilestone: (id: string, m: Partial<Milestone>) => Promise<void>;
-  deleteMilestone: (id: string) => Promise<void>;
 
   fetchEfforts:    (pid: string) => Promise<void>;
   createEffort:    (e: Partial<Effort>) => Promise<void>;
@@ -82,7 +77,7 @@ export const useStore = create<Store>((set, get) => ({
   // Track pending save/delete operations globally for minimal UI loading state.
   _pendingMutationCount: 0,
   projects: [], projectsLoading: false, activeProject: null,
-  tasks: [], members: [], milestones: [], efforts: [],
+  tasks: [], members: [], efforts: [],
   projectProgressSnapshots: [], masterCodes: [],
   effortLines: DEFAULT_STANDARD_LINES,
   notes: [],
@@ -165,12 +160,12 @@ export const useStore = create<Store>((set, get) => ({
     try {
       await projectApi.remove(id);
       queryClient.removeQueries({ queryKey: ['project', id] }); // its data cached by React Query
+      void queryClient.invalidateQueries({ queryKey: ['milestones', 'all'] });
       set(s => ({
         projects: s.projects.filter(p => p.id !== id),
         activeProject: s.activeProject?.id === id ? null : s.activeProject,
         tasks: s.tasks.filter(item => item.projectId !== id),
         members: s.members.filter(item => item.projectId !== id),
-        milestones: s.milestones.filter(item => item.projectId !== id),
         efforts: s.efforts.filter(item => item.projectId !== id),
         projectProgressSnapshots: s.projectProgressSnapshots.filter(item => item.projectId !== id),
       }));
@@ -181,7 +176,7 @@ export const useStore = create<Store>((set, get) => ({
       });
     }
   },
-  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], milestones: [], efforts: [] }),
+  setActiveProject: (p) => set({ activeProject: p, tasks: [], members: [], efforts: [] }),
 
   // ── Notes ──────────────────────────────────────────────────────────────────
   fetchNotes: async () => {
@@ -320,44 +315,6 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  // ── Milestones ─────────────────────────────────────────────────────────────
-  fetchMilestones: async (pid?: string) => { set({ milestones: (await milestoneApi.getByProject(pid)).data }); },
-  createMilestone: async (m)   => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await milestoneApi.create(m);
-      set(s => ({ milestones: [...s.milestones, r.data] }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  updateMilestone: async (id, m) => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      const r = await milestoneApi.update(id, m);
-      set(s => ({ milestones: s.milestones.map(x => x.id === id ? r.data : x) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
-  deleteMilestone: async (id)  => {
-    set((s: any) => ({ _pendingMutationCount: (s._pendingMutationCount || 0) + 1, dataLoading: true }));
-    try {
-      await milestoneApi.remove(id);
-      set(s => ({ milestones: s.milestones.filter(m => m.id !== id) }));
-    } finally {
-      set((s: any) => {
-        const next = Math.max(0, (s._pendingMutationCount || 1) - 1);
-        return { _pendingMutationCount: next, dataLoading: next > 0 };
-      });
-    }
-  },
 
   // ── Efforts ────────────────────────────────────────────────────────────────
   fetchEfforts: async (pid?: string) => { set({ efforts: (await effortApi.getByProject(pid)).data }); },

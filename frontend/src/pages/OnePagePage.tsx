@@ -1,5 +1,6 @@
-import { changeRequests as crData, issues as issuesData, risks as risksData, type CRWithItems } from '../queries/projectData';
-import type { Issue, Risk } from '../types';
+import { changeRequests as crData, issues as issuesData, milestones as msData, risks as risksData, type CRWithItems } from '../queries/projectData';
+import type { Issue, Milestone, Risk } from '../types';
+const NO_MILESTONES: Milestone[] = [];
 const NO_RISKS: Risk[] = [];
 const NO_ISSUES: Issue[] = [];
 const NO_CRS: CRWithItems[] = [];
@@ -77,7 +78,6 @@ export default function OnePagePage() {
   const masterCodes = useStore((s) => s.masterCodes);
   const activeProject = useStore((s) => s.activeProject);
   const tasks = useStore((s) => s.tasks);
-  const milestones = useStore((s) => s.milestones);
   const efforts = useStore((s) => s.efforts);
   const progressSnapshots = useStore((s) => s.projectProgressSnapshots);
 
@@ -105,6 +105,7 @@ export default function OnePagePage() {
   const selected = projects.find((p) => p.id === projectId) || null;
   const risks = risksData.useList(selected?.id ?? '').data ?? NO_RISKS;
   const issues = issuesData.useList(selected?.id ?? '').data ?? NO_ISSUES;
+  const milestones = msData.useList(selected?.id ?? '').data ?? NO_MILESTONES;
   const changeRequests = crData.useList(selected?.id ?? '').data ?? NO_CRS;
 
   // Report state of every project for the month (list badges).
@@ -128,7 +129,7 @@ export default function OnePagePage() {
     if (store.activeProject?.id !== selected.id) store.setActiveProject(selected);
     const s = useStore.getState();
     void Promise.allSettled([
-      s.fetchTasks(selected.id), s.fetchMilestones(selected.id), s.fetchEfforts(selected.id),
+      s.fetchTasks(selected.id), msData.fetch(selected.id), s.fetchEfforts(selected.id),
       crData.fetch(selected.id), issuesData.fetch(selected.id), risksData.fetch(selected.id),
       s.fetchProjectProgressSnapshots(selected.id),
     ]).then(() => { if (alive) setLoadedKey(selected.id); });

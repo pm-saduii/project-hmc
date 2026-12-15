@@ -1,4 +1,4 @@
-import { changeRequests as crData, issues as issuesData, risks as risksData } from '../../queries/projectData';
+import { changeRequests as crData, issues as issuesData, milestones as msData, risks as risksData } from '../../queries/projectData';
 import { cx } from '../../utils/cx';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -192,7 +192,7 @@ export default function DeliverablesTab({ projectId }: { projectId: string }) {
       if (!activeProject) return;
       const st = useStore.getState();
       const mine = <T extends { projectId: string }>(list: T[]) => list.filter((x) => x.projectId === projectId);
-      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs]) => downloadWeeklyStatus({ project: activeProject, tasks: mine(st.tasks), milestones: mine(st.milestones),
+      void Promise.all([import('../../utils/statusPptx'), risksData.fetch(projectId), issuesData.fetch(projectId), crData.fetch(projectId), msData.fetch(projectId)]).then(([{ downloadWeeklyStatus }, projectRisks, projectIssues, projectCRs, projectMilestones]) => downloadWeeklyStatus({ project: activeProject, tasks: mine(st.tasks), milestones: projectMilestones,
         issues: projectIssues, risks: projectRisks, changeRequests: projectCRs, members: mine(st.members) }))
         .catch((e) => toast.error(e instanceof Error ? e.message : 'Could not create the PowerPoint'));
     } },

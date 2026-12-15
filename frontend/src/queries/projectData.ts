@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { activityApi, crApi, issueApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
-import type { Activity, ChangeRequest, CRItem, Issue, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
+import { activityApi, crApi, issueApi, milestoneApi, projectEnvironmentApi, projectLessonsApi, riskApi } from '../services/api';
+import type { Activity, ChangeRequest, CRItem, Issue, Milestone, ProjectEnvironment, ProjectLessonLearned, Risk } from '../types';
 import { queryClient } from './client';
 
 /**
@@ -18,8 +18,8 @@ interface ListApi<T, In> {
 }
 
 /** Query + create / update / delete for one per-project list. New rows go first or last, as the store did. */
-/** In = what create / update take (defaults to Partial<T>; change requests also take their line items). */
-function projectList<T extends { id: string }, In = Partial<T>>(name: string, api: ListApi<T, In>, newRowsAt: 'start' | 'end') {
+/** In = what create / update take (defaults to Partial<T>; change requests also take their line items). onChange runs after every save. */
+function projectList<T extends { id: string }, In = Partial<T>>(name: string, api: ListApi<T, In>, newRowsAt: 'start' | 'end', onChange?: () => void) {
   const key = (projectId: string) => [...projectKey(projectId), name] as const;
   const fetchList = async (projectId: string) => (await api.getByProject(projectId)).data;
 
@@ -32,7 +32,7 @@ function projectList<T extends { id: string }, In = Partial<T>>(name: string, ap
 
   const useMutations = (projectId: string) => {
     const qc = useQueryClient();
-    const patch = (fn: (list: T[]) => T[]) => qc.setQueryData<T[]>(key(projectId), (list) => fn(list ?? []));
+    const patch = (fn: (list: T[]) => T[]) => { qc.setQueryData<T[]>(key(projectId), (list) => fn(list ?? [])); onChange?.(); };
     const create = useMutation({
       mutationFn: async (row: In) => (await api.create(row)).data,
       onSuccess: (row) => patch((list) => (newRowsAt === 'start' ? [row, ...list] : [...list, row])),
@@ -72,3 +72,15 @@ export const issues = projectList<Issue>('issues', issueApi, 'end');
 // ── Change requests (with their line items) ───────────────────
 export type CRWithItems = ChangeRequest & { items: CRItem[] };
 export const changeRequests = projectList<CRWithItems, Partial<ChangeRequest> & { items?: Partial<CRItem>[] }>('change-requests', crApi, 'end');
+
+// ── Milestones (billing) ──────────────────────────────────────
+/** Every milestone the user can see (RLS): dashboard, portfolio and the notification bell. Saves in a project refresh it. */
+const allMilestonesKey = ['milestones', 'all'] as const;
+const fetchAllMilestones = async () => (await milestoneApi.getByProject()).data;
+export const milestones = {
+  ...projectList<Milestone>('milestones', milestoneApi, 'end', () => { void queryClient.invalidateQueries({ queryKey: allMilestonesKey }); }),
+  allKey: allMilestonesKey,
+  useAll: () => useQuery({ queryKey: allMilestonesKey, queryFn: fetchAllMilestones }),
+  /** Only what is already loaded (no request): the notification bell. */
+  useAllLoaded: () => useQuery({ queryKey: allMilestonesKey, queryFn: fetchAllMilestones, enabled: false }),
+};
