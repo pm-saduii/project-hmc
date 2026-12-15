@@ -8,11 +8,16 @@ import pg from 'pg';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
-for (const envFile of [path.join(root, '.env.local'), path.join(root, 'frontend', '.env.local')]) {
-  if (process.env.DATABASE_URL || !fs.existsSync(envFile)) continue;
-  const line = fs.readFileSync(envFile, 'utf8').split('\n').find((l) => l.startsWith('DATABASE_URL='));
-  if (line) process.env.DATABASE_URL = line.slice('DATABASE_URL='.length).trim().replace(/^["']|["']$/g, '');
-}
+// TEST_DATABASE_URL (if set) wins over DATABASE_URL; both may come from .env.local.
+const readEnv = (key) => {
+  for (const envFile of [path.join(root, '.env.local'), path.join(root, 'frontend', '.env.local')]) {
+    if (!fs.existsSync(envFile)) continue;
+    const line = fs.readFileSync(envFile, 'utf8').split('\n').find((l) => l.startsWith(`${key}=`));
+    if (line) return line.slice(key.length + 1).trim().replace(/^["']|["']$/g, '');
+  }
+  return '';
+};
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || readEnv('TEST_DATABASE_URL') || process.env.DATABASE_URL || readEnv('DATABASE_URL');
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set (.env.local)'); process.exit(2); }
 
 const dir = path.join(root, 'tests', 'sql');
