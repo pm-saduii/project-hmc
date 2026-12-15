@@ -3,7 +3,7 @@ import { format, addDays, parseISO, isValid } from 'date-fns';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import { C } from '../Common';
 import { getProjectDateRange, getMonths, getDays, dayOffset, fmtDate, hasChildren } from '../../utils';
-import { ROW_H, HDR_H } from '../Table/TasksTab';
+import { ROW_H, HDR_H } from '../Table/taskUtils';
 import type { Task } from '../../types';
 
 // ── Zoom levels (step-by-step) ──────────────────────────────────────────────
