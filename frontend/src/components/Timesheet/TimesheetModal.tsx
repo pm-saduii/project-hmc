@@ -3,7 +3,7 @@ import { addDays, addMonths, addWeeks, eachDayOfInterval, endOfMonth, endOfWeek,
 import { AnimatePresence, motion } from 'motion/react';
 import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
-import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
 import type { TimesheetEntry } from '../../types';
 import { timesheetApi } from '../../services/api';
 import { useProjects } from '../../queries/projects';
@@ -34,6 +34,7 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
   const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState<{ entry: TimesheetEntry | null; date: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);   // Monthly Summary starts collapsed
   const month = startOfMonth(anchor);
   const monthKey = format(month, 'yyyy-MM');
   const daysInMonth = getDaysInMonth(month);
@@ -399,14 +400,20 @@ export default function TimesheetModal({ onClose, inline = false }: Props) {
       </div>
 
       <section data-card="" className="bg-white border border-line p-[18px] flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-2.5 flex-wrap">
+        <button type="button" onClick={() => setSummaryOpen((o) => !o)} aria-expanded={summaryOpen}
+          className="flex items-center justify-between gap-2.5 flex-wrap w-full bg-transparent border-0 p-0 cursor-pointer text-left">
           <h3 className="flex items-center gap-2 m-0 text-ink text-[16px]">
+            <ChevronDown size={17} className={`text-ink-2 transition-transform duration-200 ${summaryOpen ? '' : '-rotate-90'}`} />
             <CalendarDays size={17} /> Monthly Summary · {format(month, 'MMMM yyyy')}
           </h3>
-          <span className="text-[11px] text-ink-2">Daily hours by project</span>
-        </div>
-        <HalfMonthSummary title={`Days 1–15 ${format(month, 'MMMM')}`} rows={firstHalfRows} firstDay={1} lastDay={Math.min(15, daysInMonth)} />
-        <HalfMonthSummary title={`Days 16–${daysInMonth} ${format(month, 'MMMM')}`} rows={secondHalfRows} firstDay={16} lastDay={daysInMonth} />
+          <span className="text-[11px] text-ink-2">{summaryOpen ? 'Daily hours by project' : 'Click to show daily hours by project'}</span>
+        </button>
+        {summaryOpen && (
+          <>
+            <HalfMonthSummary title={`Days 1–15 ${format(month, 'MMMM')}`} rows={firstHalfRows} firstDay={1} lastDay={Math.min(15, daysInMonth)} />
+            <HalfMonthSummary title={`Days 16–${daysInMonth} ${format(month, 'MMMM')}`} rows={secondHalfRows} firstDay={16} lastDay={daysInMonth} />
+          </>
+        )}
       </section>
 
       {editing && (
