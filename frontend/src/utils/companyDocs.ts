@@ -237,7 +237,7 @@ function fillSigners(doc: string, signers: [Participant, Participant][], U: Cell
   return out;
 }
 /** The XML steps of the Word sign-off, exported for unit tests. */
-export const signoffXml = { restyle, restyleStyles, addSignatureBlocks, fillSigners };
+export const signoffXml = { restyle, restyleStyles, addSignatureBlocks, fillSigners, addAppendix };
 
 async function loadSignoff() {
   const [{ default: JSZip }] = await Promise.all([import('jszip'), loadScript('/vendor/hub/cr-docx.js')]);
@@ -249,7 +249,48 @@ async function loadSignoff() {
   return { JSZip, filler, tpl, U };
 }
 
-export async function downloadSignoff(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null) {
+/**
+ * A table printed on a new page after the sign-off (e.g. the go-live checklist). No signatures on that page.
+ * `widths` are parts of the page width (they are scaled to fit).
+ */
+export interface SignoffAppendix {
+  title: string;
+  summary?: string;
+  columns: string[];
+  widths: number[];
+  rows: ({ section: string } | { cells: string[] })[];
+}
+
+const xe = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const RUN = (sz: number, bold = false) => `<w:rPr><w:rFonts w:ascii="Poppins" w:hAnsi="Poppins" w:cs="Tahoma"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+const para = (text: string, sz: number, bold = false, extra = '') =>
+  `<w:p><w:pPr>${extra}<w:spacing w:after="0"/></w:pPr>${text ? `<w:r>${RUN(sz, bold)}<w:t xml:space="preserve">${xe(text)}</w:t></w:r>` : ''}</w:p>`;
+/** The appendix as WordprocessingML: page break, title, summary, then a grid table (header row repeats on each page). */
+function appendixXml(a: SignoffAppendix): string {
+  const W = 10790, total = a.widths.reduce((x, y) => x + y, 0) || 1;
+  const cols = a.widths.map((w) => Math.round((w / total) * W));
+  const cell = (w: number, text: string, opts: { fill?: string; bold?: boolean; span?: number; center?: boolean } = {}) =>
+    `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ''}${opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>`
+    + String(text || '').split('\n').map((l) => para(l, 15, opts.bold, opts.center ? '<w:jc w:val="center"/>' : '')).join('') + '</w:tc>';
+  const head = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${a.columns.map((c, k) => cell(cols[k], c, { fill: 'C9C9C9', bold: true, center: true })).join('')}</w:tr>`;
+  const body = a.rows.map((r) => ('section' in r
+    ? `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(W, r.section, { fill: 'EDEDED', bold: true, span: cols.length })}</w:tr>`
+    : `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.cells.map((c, k) => cell(cols[k], c)).join('')}</w:tr>`)).join('');
+  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((b) => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+  return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+    + para(a.title, 24, true, '<w:jc w:val="center"/>')
+    + (a.summary ? para(a.summary, 16, false, '<w:jc w:val="center"/>') : '') + para('', 16)
+    + `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>`
+    + `<w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${head}${body}</w:tbl>` + para('', 16);
+}
+/** Put the appendix at the end of the document body (before the final section properties). */
+function addAppendix(doc: string, a: SignoffAppendix | undefined): string {
+  if (!a) return doc;
+  const at = doc.lastIndexOf('<w:sectPr', doc.lastIndexOf('</w:body>'));
+  return at < 0 ? doc : doc.slice(0, at) + appendixXml(a) + doc.slice(at);
+}
+
+export async function downloadSignoff(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null, appendix?: SignoffAppendix) {
   const { JSZip, filler, tpl, U } = await loadSignoff();
   const d = signoffDoc(project, deliverableName, form, signedDate);
   // the template, with one signature block per signer row
@@ -266,7 +307,7 @@ export async function downloadSignoff(project: Project, deliverableName: string,
     leadC: d.leadClient, leadH: d.leadHmc, pmC: '', pmH: '', sponsorC: '', sponsorH: '',
   };
   const zip = await filler.fillSignoff!(prepared, so, ctx, JSZip) as unknown as InstanceType<typeof JSZip>;
-  zip.file('word/document.xml', restyle(fillSigners(await zip.file('word/document.xml')!.async('string'), d.signers, U)));
+  zip.file('word/document.xml', addAppendix(restyle(fillSigners(await zip.file('word/document.xml')!.async('string'), d.signers, U)), appendix));
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d*\.xml$/.test(n))) zip.file(name, restyle(await zip.file(name)!.async('string')));
   zip.file('word/styles.xml', restyleStyles(await zip.file('word/styles.xml')!.async('string')));
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', mimeType: DOCX });
@@ -274,10 +315,10 @@ export async function downloadSignoff(project: Project, deliverableName: string,
 }
 
 /** The same sign-off as a PDF (same sections, Poppins; the company logo is taken from the Word template). */
-export async function downloadSignoffPdf(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null) {
+export async function downloadSignoffPdf(project: Project, deliverableName: string, form: SignoffForm, signedDate: string | null, appendix?: SignoffAppendix) {
   const { JSZip, tpl } = await loadSignoff();
   const zip = await JSZip.loadAsync(b64(tpl));
   const logo = await zip.file('word/media/image1.png')?.async('base64');
   const { renderSignoffPdf } = await import('./signoffPdf');
-  await renderSignoffPdf(signoffDoc(project, deliverableName, form, signedDate), logo ? `data:image/png;base64,${logo}` : null);
+  await renderSignoffPdf(signoffDoc(project, deliverableName, form, signedDate), logo ? `data:image/png;base64,${logo}` : null, appendix);
 }

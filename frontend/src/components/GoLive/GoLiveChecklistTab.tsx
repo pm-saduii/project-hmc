@@ -5,7 +5,7 @@ import { tw } from '../Admin/AdminUi';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, FileSignature, Plus, Printer, RefreshCw, Trash2, UserCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, FileSignature, Plus, RefreshCw, Trash2, UserCheck } from 'lucide-react';
 import { Btn, C } from '../Common';
 import { useMasterCodes } from '../../queries';
 import { useAuth } from '../../contexts/AuthContext';
@@ -15,7 +15,7 @@ import { RESULT_LOOK, SECTIONS, goLiveApi, readiness, type GoLiveItem, type GoLi
 import type { Project } from '../../types';
 import SignoffFormModal from '../Documents/SignoffFormModal';
 import { loadSignoffRecord, saveSignoffForm } from '../Documents/signoffStore';
-import type { SignoffForm } from '../../utils/companyDocs';
+import type { SignoffAppendix, SignoffForm } from '../../utils/companyDocs';
 
 /** The methodology deliverable "Go-live sign-off": its form is shared with Project › Methodology. */
 const GO_LIVE_DELIVERABLE = { id: 'GL', name: 'Go-live sign-off', phase: 'Go-Live' };
@@ -97,33 +97,23 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
     ].join('\n'),
   };
 
-  const printChecklist = () => {
-    const pm = members.find((m) => m.projectId === project.id && m.type === 'internal' && m.projectRole === 'pm');
-    const adv = members.find((m) => m.projectId === project.id && m.type === 'internal' && m.projectRole === 'advisor');
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-    const rows = SECTIONS.map((s) => {
-      const list = items.filter((i) => i.section === s.key);
-      if (!list.length) return '';
-      return `<tr class="sec"><td colspan="6">${esc(s.label)}</td></tr>` + list.map((i, k) => `<tr><td>${k + 1}</td><td>${esc(i.title)}${i.scope ? ` <small>(${esc(scopeLabel(i.scope))})</small>` : ''}</td>
-        <td class="r r-${i.result}">${RESULT_LOOK[i.result].label}</td><td>${esc(i.checkedBy)}<br><small>${dmy(i.checkedOn)}</small></td>
-        <td>${i.needsCustomer ? `${esc(i.customerName)}<br><small>${dmy(i.customerOn)}</small>` : '<small>—</small>'}</td><td>${esc(i.remark)}</td></tr>`).join('');
-    }).join('');
-    const sign = (role: string, name: string) => `<div class="sg"><div class="ln"></div><b>${esc(name || '')}</b><span>${role}</span><span>Date ____/____/______</span></div>`;
-    const w = window.open('', '_blank');
-    if (!w) { toast.error('Allow pop-ups to print'); return; }
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Go-live Checklist · ${esc(project.code || project.name)}</title>
-      <style>body{font-family:Poppins,Arial,sans-serif;color:#0F172A;margin:24px;font-size:11px}h1{font-size:18px;margin:0}p{margin:2px 0 12px;color:#475569}
-      table{width:100%;border-collapse:collapse}th,td{border:1px solid #CBD5E1;padding:5px 6px;vertical-align:top;text-align:left}th{background:#0C4C7D;color:#fff;font-size:10px}
-      tr.sec td{background:#E8F1F8;font-weight:700}small{color:#64748B}.r{font-weight:700;white-space:nowrap}.r-pass{color:#047857}.r-fail{color:#B91C1C}.r-na,.r-pending{color:#64748B}
-      .sum{display:flex;gap:16px;margin:0 0 12px;font-size:12px}.sum b{font-size:14px}.sgs{display:flex;gap:24px;margin-top:36px}.sg{flex:1;display:flex;flex-direction:column;gap:3px;font-size:11px}
-      .ln{border-bottom:1px solid #0F172A;height:40px;margin-bottom:4px}@media print{body{margin:10mm}}</style></head><body>
-      <h1>Go-live Checklist · ${esc(project.code || '')} ${esc(project.name)}</h1>
-      <p>${esc(project.client || '')} · Printed ${dmy(today())}</p>
-      <div class="sum"><span>Result: <b>${sum.ready ? 'READY for go-live' : 'NOT ready'}</b></span><span>Passed <b>${sum.pct}%</b></span><span>Failed <b>${sum.fails}</b></span><span>Readiness open <b>${sum.readinessOpen}</b></span></div>
-      <table><thead><tr><th>#</th><th>Check</th><th>Result</th><th>Checked by (HMC)</th><th>Confirmed by (customer)</th><th>Remark</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="sgs">${sign('Project Manager (HMC)', pm?.name || '')}${sign('Project Advisor (HMC)', adv?.name || '')}${sign('Customer representative', '')}</div>
-      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
-    w.document.close();
+  /** The checklist, printed on a page after the go-live sign-off (Word / PDF). Nobody signs that page. */
+  const checklistAppendix: SignoffAppendix = {
+    title: 'Go-live Checklist',
+    summary: `Result: ${sum.ready ? 'READY for go-live' : 'NOT ready'} · Passed ${sum.pct}% · Failed ${sum.fails} · Readiness open ${sum.readinessOpen} · As of ${dmy(today())}`,
+    columns: ['#', 'Check', 'Result', 'Checked by (HMC)', 'Confirmed by (customer)', 'Remark'],
+    widths: [4, 34, 10, 16, 16, 20],
+    rows: SECTIONS.flatMap((sec) => {
+      const list = items.filter((i) => i.section === sec.key);
+      return list.length ? [{ section: sec.label }, ...list.map((i, k) => ({ cells: [
+        String(k + 1),
+        i.scope ? `${i.title} (${scopeLabel(i.scope)})` : i.title,
+        RESULT_LOOK[i.result].label,
+        [i.checkedBy, dmy(i.checkedOn)].filter(Boolean).join('\n'),
+        i.needsCustomer ? [i.customerName, dmy(i.customerOn)].filter(Boolean).join('\n') : '—',
+        i.remark || '',
+      ] }))] : [];
+    }),
   };
 
   const filterBtn = (key: typeof filter, text: string, n: number) => (
@@ -143,7 +133,6 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
           {canWrite && <Btn small variant="ghost" disabled={busy} onClick={() => void run(async () => { const n = await goLiveApi.addStandard(project, items); toast(n ? `${n} topic(s) added` : 'Nothing new to add'); })}
             title="Add standard topics for what the customer bought that are not here yet"><RefreshCw size={13} className="mr-1" />Add standard topics</Btn>}
           {canWrite && <Btn small variant="ghost" onClick={() => setAdding({ section: 'readiness', title: '' })}><Plus size={13} className="mr-1" />Add a topic</Btn>}
-          <Btn small variant="ghost" onClick={printChecklist} disabled={!items.length}><Printer size={13} className="mr-1" />Print checklist</Btn>
           <Btn small variant="outline" onClick={() => void openSignOff()} disabled={!items.length}><FileSignature size={13} className="mr-1" />Sign-off</Btn>
         </div>
       </div>
@@ -289,6 +278,7 @@ export default function GoLiveChecklistTab({ project }: { project: Project }) {
           members={members.filter((m) => m.projectId === project.id)}
           saved={signoff.form}
           defaults={signoffDefaults}
+          appendix={checklistAppendix}
           signedDate={signoff.signedDate}
           canEdit={canWrite}
           onClose={() => setSignoff(null)}

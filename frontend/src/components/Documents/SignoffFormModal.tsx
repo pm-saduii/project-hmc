@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { FileDown, FileText, Plus, X } from 'lucide-react';
 import { Btn, Input } from '../Common';
 import { FormModal, input, tw } from '../Admin/AdminUi';
-import { defaultSignoffForm, downloadSignoff, downloadSignoffPdf, type Participant, type SignoffForm } from '../../utils/companyDocs';
+import { defaultSignoffForm, downloadSignoff, downloadSignoffPdf, type Participant, type SignoffAppendix, type SignoffForm } from '../../utils/companyDocs';
 import type { Member, Project } from '../../types';
 import { fmtDate } from '../../utils';
 
@@ -16,10 +16,12 @@ type People = 'clientParticipants' | 'hmcParticipants' | 'clientSigners' | 'hmcS
  * Fill in the company Project Deliverable Sign-off v1.3 for one deliverable and download it as Word or PDF.
  * Everything printed — signers included — is what is saved on this form.
  */
-export default function SignoffFormModal({ project, deliverableName, phaseName, members, saved, defaults, signedDate, canEdit, onSave, onClose }: {
+export default function SignoffFormModal({ project, deliverableName, phaseName, members, saved, defaults, appendix, signedDate, canEdit, onSave, onClose }: {
   project: Project; deliverableName: string; phaseName: string; members: Member[]; saved: Partial<SignoffForm> | null;
   /** Starting values used when nothing is saved yet (e.g. the go-live checklist summary). */
   defaults?: Partial<SignoffForm>;
+  /** A table printed on a new page after the sign-off (no signatures there), e.g. the go-live checklist. */
+  appendix?: SignoffAppendix;
   signedDate: string | null; canEdit: boolean; onSave: (form: SignoffForm) => Promise<boolean>; onClose: () => void;
 }) {
   const [form, setForm] = React.useState<SignoffForm>(() => ({ ...defaultSignoffForm(project, deliverableName, phaseName, members), ...(defaults || {}), ...(saved || {}) } as SignoffForm));
@@ -31,8 +33,8 @@ export default function SignoffFormModal({ project, deliverableName, phaseName, 
     setBusy(true);
     try {
       if (canEdit && !(await onSave(form))) return;
-      if (out === 'word') { await downloadSignoff(project, deliverableName, form, signedDate); toast.success('Sign-off downloaded (Word)'); }
-      else if (out === 'pdf') { await downloadSignoffPdf(project, deliverableName, form, signedDate); toast.success('Sign-off downloaded (PDF)'); }
+      if (out === 'word') { await downloadSignoff(project, deliverableName, form, signedDate, appendix); toast.success('Sign-off downloaded (Word)'); }
+      else if (out === 'pdf') { await downloadSignoffPdf(project, deliverableName, form, signedDate, appendix); toast.success('Sign-off downloaded (PDF)'); }
       else { toast.success('Saved'); onClose(); }
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not create the document'); }
     finally { setBusy(false); }

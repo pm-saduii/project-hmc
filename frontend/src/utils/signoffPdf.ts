@@ -2,7 +2,7 @@
  * Project Deliverable Sign-off v1.3 as a PDF: the same sections, rows and wording as the company
  * Word template (companyDocs.ts), set in Poppins (Sarabun for Thai text) on US Letter.
  */
-import type { SignoffDoc } from './companyDocs';
+import type { SignoffAppendix, SignoffDoc } from './companyDocs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const parts = (iso?: string | null) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? { y: m[1], m: Number(m[2]) - 1, d: Number(m[3]) } : null; };
@@ -19,7 +19,7 @@ const GREY: [number, number, number] = [110, 110, 110];
 type Cell = { content: string; colSpan?: number; styles?: Record<string, unknown> };
 type AutoTable = (doc: import('jspdf').jsPDF, o: Record<string, unknown>) => void;
 
-export async function renderSignoffPdf(d: SignoffDoc, logo: string | null): Promise<void> {
+export async function renderSignoffPdf(d: SignoffDoc, logo: string | null, appendix?: SignoffAppendix): Promise<void> {
   const [{ default: JsPDF }, { default: autoTable }, { ensurePoppinsFont, hasThai }] = await Promise.all([
     import('jspdf'), import('jspdf-autotable'), import('./pdfFont'),
   ]);
@@ -105,6 +105,25 @@ export async function renderSignoffPdf(d: SignoffDoc, logo: string | null): Prom
       ...blocks,
     ],
   });
+
+  // appendix (e.g. the go-live checklist): a new page with its own table, no signatures
+  if (appendix) {
+    doc.addPage();
+    doc.setFont(fonts.latin, 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
+    doc.text(appendix.title, W / 2, 80, { align: 'center' });
+    if (appendix.summary) { doc.setFont(fonts.latin, 'normal'); doc.setFontSize(8); doc.text(appendix.summary, W / 2, 94, { align: 'center' }); }
+    const total = appendix.widths.reduce((x, y) => x + y, 0) || 1;
+    const n = appendix.columns.length;
+    table({
+      startY: 104, showHead: 'everyPage',
+      styles: { ...base.styles, fontSize: 7.5, cellPadding: { top: 3, bottom: 3, left: 4, right: 4 } },
+      columnStyles: Object.fromEntries(appendix.widths.map((w, k) => [k, { cellWidth: (w / total) * CW }])),
+      head: [appendix.columns.map((c) => ({ content: c, styles: { fillColor: HEAD, textColor: INK, fontStyle: 'bold', halign: 'center' } }))],
+      body: appendix.rows.map((r) => ('section' in r
+        ? [{ content: r.section, colSpan: n, styles: { fillColor: LABEL, fontStyle: 'bold' } }]
+        : r.cells.map((c) => ({ content: c })))),
+    });
+  }
 
   // header and footer on every page, as on the Word template
   const pages = doc.getNumberOfPages();
