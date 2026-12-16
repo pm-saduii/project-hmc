@@ -4,7 +4,7 @@ import { suggestOnePageText } from '../../utils/onePageText';
 import { Btn, C, Modal } from '../Common';
 import { periodLabel, type MonthlyReportData } from '../../utils/monthlyReport';
 import type { MonthlyReport, ReportStatus } from '../../types';
-import { AREAS, STATUS_LOOK, statusReason, type AreaKey } from './MonthlyReportView';
+import { AREAS, STATUS_LOOK, statusReason, type AreaKey } from '../../utils/monthlyReportStatus';
 
 /** Overall and schedule come from project health (read-only); budget, scope and payment are on track / at risk / delayed. */
 const AREA_ONLY: ReportStatus[] = ['on_track', 'at_risk', 'off_track'];
