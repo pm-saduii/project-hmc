@@ -311,7 +311,7 @@ export default function AppShell() {
             </div>
           </header>
         ) : (
-          <header className="flex items-center justify-end gap-2.5 h-[60px] py-0 px-6 shrink-0 font-sans z-[100]" style={{ background: isDark ? page : 'transparent' }}>
+          <header className="flex items-center justify-end gap-2.5 h-[52px] py-0 px-6 shrink-0 font-sans z-[100] relative pointer-events-none [&>*]:pointer-events-auto" style={{ background: isDark ? page : 'transparent' }}>
             {searchButton}
             <NotificationBell isDark={isDark} isMobile={false} round />
             <button type="button" onClick={toggle} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}
@@ -329,7 +329,8 @@ export default function AppShell() {
             {(profile.roles || []).length > 1 && <span className="text-[#7E22CE]">Switch role from your user menu to edit.</span>}
           </div>
         )}
-        <main className="flex-1 min-h-0 min-w-0 overflow-hidden">
+        {/* PC / tablet: the page starts under the top bar's empty left side, so titles sit higher */}
+        <main className={`flex-1 min-h-0 min-w-0 overflow-hidden${!isMobile && profile?.role !== 'sponsor' ? ' -mt-3' : ''}`}>
           <div ref={pageRef} data-solid={SOLID_PAGES.test(location.pathname) ? '' : undefined} className="h-full">
             <Outlet />
           </div>
