@@ -50,9 +50,9 @@
 .settings-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .settings-content > * { flex-shrink: 0; }
 .hmc-ring { background: conic-gradient(from 200deg, var(--hmc-accent) 0 72%, rgb(255 255 255 / 0.14) 72% 100%); }
-.hmc-side-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
-.hmc-side-scroll::-webkit-scrollbar-track { background: transparent; }
-.hmc-side-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); }
+/* Sidebar scrolls without a visible scrollbar so the active tab meets the page edge (as project-kms) */
+.hmc-side-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.hmc-side-scroll::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .hmc-ease { transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
