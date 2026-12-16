@@ -74,4 +74,12 @@ describe('Word sign-off XML', () => {
     const x = signoffXml.restyle('<w:rFonts w:ascii="Montserrat Medium" w:hAnsi="Montserrat"/><w:sz w:val="28"/><w:szCs w:val="18"/><w:sz w:val="14"/>');
     expect(x).toBe('<w:rFonts w:ascii="Poppins" w:hAnsi="Poppins" w:cs="Tahoma"/><w:sz w:val="24"/><w:szCs w:val="16"/><w:sz w:val="14"/>');
   });
+  it('puts the sign-off title above the client / Job Code line in the page header', () => {
+    const run = (t: string, b = '') => `<w:r><w:rPr>${b}<w:sz w:val="14"/></w:rPr><w:t>${t}</w:t></w:r>`;
+    const hdr = `<w:hdr><w:p w:x="1"><w:pPr><w:jc w:val="right"/></w:pPr>${run('Confidential Document')}</w:p>`
+      + `<w:p w14:paraId="1"><w:pPr><w:pStyle w:val="Header"/></w:pPr>${run('ACME Project | Project / Job Code: P-001')}<w:r><w:ptab w:alignment="right"/></w:r>${run('Project Deliverable', '<w:b/>')}${run(' Sign off', '<w:b/>')}</w:p></w:hdr>`;
+    const lines = (signoffXml.titleFirstHeader(hdr).match(/<w:p[ >][\s\S]*?<\/w:p>/g) || []).map((p) => (p.match(/<w:t>([^<]*)<\/w:t>/g) || []).map((t) => t.replace(/<[^>]+>/g, '')).join(''));
+    expect(lines).toEqual(['Confidential Document', 'Project Deliverable Sign off', 'ACME Project | Project / Job Code: P-001']);
+    expect(signoffXml.titleFirstHeader(hdr)).not.toContain('w:ptab');
+  });
 });

@@ -130,10 +130,10 @@ export async function renderSignoffPdf(d: SignoffDoc, logo: string | null, appen
   for (let p = 1; p <= pages; p += 1) {
     doc.setPage(p);
     if (logo) doc.addImage(logo, 'PNG', W - M - 86, 22, 86, 15);
-    doc.setFont(fonts.fontFor(d.client), 'normal'); doc.setFontSize(7); doc.setTextColor(...GREY);
-    doc.text(`${d.client} Project | Project / Job Code: ${d.job || 'NA'}`, M, 34);
-    doc.setFont(fonts.latin, 'bold'); doc.setTextColor(...INK);
-    doc.text('Project Deliverables Sign off', M, 44);
+    doc.setFont(fonts.latin, 'bold'); doc.setFontSize(7); doc.setTextColor(...INK);
+    doc.text('Project Deliverables Sign off', M, 34);
+    doc.setFont(fonts.fontFor(d.client), 'normal'); doc.setTextColor(...GREY);
+    doc.text(`${d.client} Project | Project / Job Code: ${d.job || 'NA'}`, M, 44);
     doc.setFont(fonts.latin, 'normal'); doc.setTextColor(...GREY);
     doc.text('Confidential Document', W - M, 46, { align: 'right' });
     doc.setDrawColor(200, 200, 200); doc.setLineWidth(0.5); doc.line(M, 50, W - M, 50);

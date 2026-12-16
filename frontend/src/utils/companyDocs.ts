@@ -192,6 +192,17 @@ function restyle(xml: string): string {
     .replace(/<w:rFonts ([^>]*)\/>/g, (m, a) => (/w:ascii="Poppins"/.test(a) && !/w:cs=/.test(a) ? `<w:rFonts ${a} w:cs="Tahoma"/>` : m))   // Thai text: Tahoma
     .replace(/<w:(sz|szCs) w:val="(\d+)"\/>/g, (m, tag, v) => (SIZE[v] ? `<w:${tag} w:val="${SIZE[v]}"/>` : m));
 }
+/** Page header: "Project Deliverables Sign off" on its own line first, the client / Job Code line under it. */
+function titleFirstHeader(xml: string): string {
+  return xml.replace(/<w:p [^>]*>(?:(?!<\/w:p>).)*Job Code:(?:(?!<\/w:p>).)*<\/w:p>/s, (p) => {
+    const pPr = p.match(/<w:pPr>.*?<\/w:pPr>/s)?.[0] ?? '';
+    const runs = p.match(/<w:r[ >](?:(?!<\/w:r>).)*<\/w:r>/gs) ?? [];
+    const tab = runs.findIndex((r) => r.includes('<w:ptab'));
+    if (tab < 0) return p;
+    const para = (rs: string[]) => `<w:p>${pPr}${rs.join('')}</w:p>`;
+    return para(runs.slice(tab + 1)) + para(runs.slice(0, tab));
+  });
+}
 function restyleStyles(xml: string): string {
   return xml
     .replace(/<w:rFonts w:asciiTheme="minorHAnsi" w:eastAsiaTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi" w:cstheme="minorBidi"\/>/,
@@ -237,7 +248,7 @@ function fillSigners(doc: string, signers: [Participant, Participant][], U: Cell
   return out;
 }
 /** The XML steps of the Word sign-off, exported for unit tests. */
-export const signoffXml = { restyle, restyleStyles, addSignatureBlocks, fillSigners, addAppendix };
+export const signoffXml = { restyle, restyleStyles, addSignatureBlocks, fillSigners, addAppendix, titleFirstHeader };
 
 async function loadSignoff() {
   const [{ default: JSZip }] = await Promise.all([import('jszip'), loadScript('/vendor/hub/cr-docx.js')]);
@@ -308,7 +319,7 @@ export async function downloadSignoff(project: Project, deliverableName: string,
   };
   const zip = await filler.fillSignoff!(prepared, so, ctx, JSZip) as unknown as InstanceType<typeof JSZip>;
   zip.file('word/document.xml', addAppendix(restyle(fillSigners(await zip.file('word/document.xml')!.async('string'), d.signers, U)), appendix));
-  for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d*\.xml$/.test(n))) zip.file(name, restyle(await zip.file(name)!.async('string')));
+  for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d*\.xml$/.test(n))) zip.file(name, titleFirstHeader(restyle(await zip.file(name)!.async('string'))));
   zip.file('word/styles.xml', restyleStyles(await zip.file('word/styles.xml')!.async('string')));
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', mimeType: DOCX });
   downloadBytes(bytes, `${d.fileBase}.docx`, DOCX);
