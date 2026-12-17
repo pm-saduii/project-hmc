@@ -27,8 +27,13 @@ export default async function handler(req, res) {
 
   // ── Scheduled run ──────────────────────────────────────────────────────
   const auth = String(req.headers.authorization || '');
+  // Vercel Cron sends "Authorization: Bearer $CRON_SECRET" only when CRON_SECRET is set in the project's env;
+  // without it the daily run was refused (401) and nothing was ever sent automatically. With no CRON_SECRET,
+  // accept Vercel's cron caller (user agent vercel-cron/1.0); sends are at most once a day per rule and recipient.
+  const isVercelCron = !CRON_SECRET && /^vercel-cron\//i.test(String(req.headers['user-agent'] || ''));
   const isCron = (CRON_SECRET && auth === `Bearer ${CRON_SECRET}`)
-    || (REMINDER_API_SECRET && req.headers['x-reminder-secret'] === REMINDER_API_SECRET);
+    || (REMINDER_API_SECRET && req.headers['x-reminder-secret'] === REMINDER_API_SECRET)
+    || isVercelCron;
   if (req.method === 'GET') {
     if (!isCron) return res.status(401).json({ error: 'UNAUTHORIZED' });
     const data = await loadData(sb, prevMonth(today.iso));
