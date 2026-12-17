@@ -17,13 +17,14 @@ export function generatePassword() {
   return chars.join('');
 }
 
-/** E-mail the temporary password (Gmail SMTP, as the reminders). Returns '' when sent, else the reason. */
+const SUBJECT = 'Project Tracking: your sign-in details';
+/** E-mail the temporary password (Gmail SMTP, as the reminders). Returns { error: '' when Gmail accepted it, detail }. */
 async function sendPasswordEmail(to, name, password, url) {
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return 'Email is not set up on the server';
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return { error: 'Email is not set up on the server (GMAIL_USER / GMAIL_APP_PASSWORD)', detail: '' };
   try {
     const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
-    await transporter.sendMail({
-      from: EMAIL_FROM, to, subject: 'Project Tracking: your new temporary password',
+    const info = await transporter.sendMail({
+      from: EMAIL_FROM, to, subject: SUBJECT,
       text: `Hello ${name || ''}\n\nYour password was reset. Sign in at ${url} with:\n\nEmail: ${to}\nTemporary password: ${password}\n\nYou will be asked to choose a new password right after signing in.`,
       html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F172A;line-height:1.6">
         <p>Hello ${esc(name)}</p><p>Your password for <b>Project Tracking</b> was reset. Sign in with:</p>
@@ -32,9 +33,11 @@ async function sendPasswordEmail(to, name, password, url) {
         <p><a href="${esc(url)}" style="display:inline-block;background:#0C4C7D;color:#fff;text-decoration:none;padding:9px 18px;border-radius:8px">Sign in</a></p>
         <p style="color:#64748B">You will be asked to choose a new password right after signing in. If you did not ask for this, tell your Team Lead.</p></div>`,
     });
-    return '';
+    const rejected = (info.rejected || []).map(String);
+    const detail = `Gmail: ${String(info.response || '').slice(0, 200)}${rejected.length ? ` · rejected ${rejected.join(', ')}` : ''}`;
+    return { error: rejected.length ? `Gmail refused the address (${rejected.join(', ')})` : '', detail };
   } catch (e) {
-    return e instanceof Error ? e.message : 'Could not send the email';
+    return { error: e instanceof Error ? e.message : 'Could not send the email', detail: '' };
   }
 }
 
@@ -171,8 +174,13 @@ export default async function handler(req, res) {
     if (flagError) return res.status(500).json({ error: flagError.message });
     const { data: prof } = await supabase.from('profiles').select('full_name,email').eq('id', userId).maybeSingle();
     const to = prof?.email || authTarget.user.email;
-    const emailError = req.body?.sendEmail === false ? 'not requested' : await sendPasswordEmail(to, prof?.full_name || '', password, appUrl(req));
-    return res.status(200).json({ ok: true, password, email: to, emailed: !emailError, emailError: emailError || null });
+    if (req.body?.sendEmail === false) return res.status(200).json({ ok: true, password, email: to, emailed: false, emailError: 'not requested' });
+    const mail = await sendPasswordEmail(to, prof?.full_name || '', password, appUrl(req));
+    // Logged with the notifications (Notify › log), so a missing e-mail can be traced; the password is never logged.
+    const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    await supabase.from('notification_log').insert({ rule_id: 'RESET', project_id: null, channel: 'email', recipient: to, subject: SUBJECT,
+      item_count: 1, status: mail.error ? 'failed' : 'sent', error: (mail.error || mail.detail).slice(0, 500), trigger: 'manual', sent_on: day });
+    return res.status(200).json({ ok: true, password, email: to, emailed: !mail.error, emailError: mail.error || null });
   }
   if (isLead) {
     // Team Lead: only Staff of their own team, and only deactivate / activate.
