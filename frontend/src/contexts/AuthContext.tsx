@@ -59,6 +59,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (nextUserId && nextUserId === handledUserId) return;
       handledUserId = nextUserId;
       if (s?.user) {
+        // New sign-in: keep the loading screen until the profile is known, so a forced
+        // password change opens straight away instead of after the Dashboard flashes.
+        setLoading(true);
         await syncProjectMemberships(s.user.email ?? '', s.access_token);
         void fetchProjects();
         await fetchProfile(s.user.id);
