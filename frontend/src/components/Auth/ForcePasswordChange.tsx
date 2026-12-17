@@ -37,8 +37,8 @@ export default function ForcePasswordChange() {
       <form onSubmit={(e) => void save(e)} className="w-full max-w-[420px] bg-white rounded-2xl border border-line shadow-[0_20px_50px_rgba(15,42,74,0.12)] p-7 flex flex-col gap-4">
         <span className="w-11 h-11 rounded-xl grid place-items-center text-white" style={{ background: C.primary }}><KeyRound size={20} /></span>
         <div>
-          <h1 className="m-0 text-[20px] font-bold text-ink">Choose a new password</h1>
-          <p className="mt-1 mb-0 text-[13px] text-ink-2">You signed in with a temporary password{profile?.email ? ` (${profile.email})` : ''}. Set your own password to continue.</p>
+          <h1 className="m-0 text-[20px] font-bold text-ink">Set your password</h1>
+          <p className="mt-1 mb-0 text-[13px] text-ink-2">Choose your own password for {profile?.email || 'your account'} before you continue. You will use it to sign in from now on.</p>
         </div>
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink">New password
           <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className={input} autoFocus />

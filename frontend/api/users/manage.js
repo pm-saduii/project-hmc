@@ -138,6 +138,7 @@ export default async function handler(req, res) {
         role: role === 'admin' ? 'admin' : role === 'sponsor' ? 'sponsor' : role === 'team_lead' ? 'team_lead' : 'member',
         is_super_admin: role === 'admin', is_sponsor: role === 'sponsor', team_id: teamId,
         project_access_scope: 'member', screen_permissions: null,
+        must_change_password: true,   // the Accept link signs them in: they choose their password first
       }, { onConflict: 'id' });
       const { error: leadError } = role === 'team_lead'
         ? await supabase.from('team_leads').upsert({ team_id: leadTeamId, user_id: data.user.id }, { onConflict: 'user_id' })
