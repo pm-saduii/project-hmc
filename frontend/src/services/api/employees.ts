@@ -2,9 +2,9 @@ import { supabase } from '../supabase';
 import type { Employee } from '../../types';
 
 /* Team employee list (table "employees"). The database shows each manager only their teams' people. */
-const COLS = 'id, team_id, full_name, nickname, email, tel, position, status, updated_at, has_user';
+const COLS = 'id, team_id, full_name, thai_name, nickname, email, tel, position, status, updated_at, has_user';
 const fromRow = (r: Record<string, unknown>): Employee => ({
-  id: String(r.id), teamId: String(r.team_id), fullName: String(r.full_name ?? ''), nickname: String(r.nickname ?? ''),
+  id: String(r.id), teamId: String(r.team_id), fullName: String(r.full_name ?? ''), thaiName: String(r.thai_name ?? ''), nickname: String(r.nickname ?? ''),
   email: String(r.email ?? ''), tel: String(r.tel ?? ''), position: String(r.position ?? ''),
   status: r.status === 'Inactive' ? 'Inactive' : 'Active', hasUser: !!r.has_user, updatedAt: r.updated_at ? String(r.updated_at) : undefined,
 });
@@ -12,6 +12,7 @@ const toRow = (e: Partial<Employee>) => {
   const row: Record<string, unknown> = {};
   if (e.teamId !== undefined) row.team_id = e.teamId;
   if (e.fullName !== undefined) row.full_name = e.fullName;
+  if (e.thaiName !== undefined) row.thai_name = e.thaiName;
   if (e.nickname !== undefined) row.nickname = e.nickname;
   if (e.email !== undefined) row.email = e.email;
   if (e.tel !== undefined) row.tel = e.tel;

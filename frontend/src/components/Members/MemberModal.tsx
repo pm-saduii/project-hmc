@@ -116,12 +116,12 @@ export default function MemberModal({ data, people, employees = [], onClose, onS
             <Field label="Pick from the team's employees">
               <Select value={form.employeeId || ''} onChange={(v) => {
                 const e = employees.find((x) => x.id === v);
-                setForm((f) => e ? { ...f, employeeId: e.id, name: e.fullName, nickname: e.nickname, email: e.email, tel: e.tel, position: e.position } : { ...f, employeeId: null });
+                setForm((f) => e ? { ...f, employeeId: e.id, name: e.fullName, thaiName: e.thaiName, nickname: e.nickname, email: e.email, tel: e.tel, position: e.position } : { ...f, employeeId: null });
               }}
                 options={[{ value: '', label: 'Not linked — type the details below' }, ...employees
                   .filter((e) => e.status === 'Active' || e.id === form.employeeId)
                   .map((e) => ({ value: e.id, label: `${e.fullName}${e.nickname ? ` (${e.nickname})` : ''}${e.position ? ` · ${e.position}` : ''}` }))]} />
-              {form.employeeId && <span className="text-[11px] text-ink-3 font-normal normal-case tracking-normal">Linked: name, nickname, email, tel and position follow the Employees page.</span>}
+              {form.employeeId && <span className="text-[11px] text-ink-3 font-normal normal-case tracking-normal">Linked: names, nickname, email, tel and position follow the Employees page.</span>}
             </Field>
           )}
           {!form.id && internal && people.length > 0 && employees.length === 0 && (

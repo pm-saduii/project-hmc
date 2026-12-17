@@ -166,6 +166,7 @@ export interface Employee {
   id: string;
   teamId: string;
   fullName: string;
+  thaiName: string;
   nickname: string;
   email: string;
   tel: string;

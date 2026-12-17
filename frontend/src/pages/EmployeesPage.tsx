@@ -36,7 +36,7 @@ export default function EmployeesPage() {
   const q = search.trim().toLowerCase();
   const rows = all
     .filter((e) => status === 'all' || e.status === status)
-    .filter((e) => !q || `${e.fullName} ${e.nickname} ${e.email} ${e.position}`.toLowerCase().includes(q));
+    .filter((e) => !q || `${e.fullName} ${e.thaiName} ${e.nickname} ${e.email} ${e.position}`.toLowerCase().includes(q));
   const count = (s: Employee['status']) => all.filter((e) => e.status === s).length;
 
   const invite = async (e: Employee) => {
@@ -67,7 +67,7 @@ export default function EmployeesPage() {
 
       <section data-card="" className={cx(tw.panel, '!overflow-hidden')}>
         <div className="flex flex-wrap gap-2.5 py-3 px-3.5 border-b border-b-line items-center">
-          <SearchBox value={search} onChange={setSearch} placeholder="Search name, nickname, email or position" />
+          <SearchBox value={search} onChange={setSearch} placeholder="Search name, Thai name, nickname, email or position" />
           <label className="text-[13px] text-ink-2 flex items-center gap-1.5">Status
             <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}
               className="h-[34px] border border-line rounded-lg py-0 px-2 font-sans text-[13px] bg-white text-ink">
@@ -96,7 +96,10 @@ export default function EmployeesPage() {
               ) : rows.map((e) => (
                 <tr key={e.id} onClick={() => setEditing(e)} className="cursor-pointer"
                   onMouseEnter={(ev) => { ev.currentTarget.style.background = C.bg; }} onMouseLeave={(ev) => { ev.currentTarget.style.background = ''; }}>
-                  <td className={cx(tw.td, 'font-semibold')} style={{ color: e.status === 'Active' ? C.text : C.text3 }}>{e.fullName}</td>
+                  <td className={tw.td} style={{ color: e.status === 'Active' ? C.text : C.text3 }}>
+                    <div className="font-semibold">{e.fullName}</div>
+                    {e.thaiName && <div className="text-[11px] text-ink-2">{e.thaiName}</div>}
+                  </td>
                   <td className={tw.td}>{e.nickname || '—'}</td>
                   <td className={cx(tw.td, '!text-ink-2')}>{e.email || '—'}</td>
                   <td className={cx(tw.td, '!whitespace-nowrap')}>{e.tel || '—'}</td>
@@ -127,7 +130,7 @@ export default function EmployeesPage() {
 function EmployeeModal({ data, teamIds, teamName, onClose, onSaved }: {
   data: Partial<Employee>; teamIds: string[]; teamName: (id: string) => string; onClose: () => void; onSaved: () => void;
 }) {
-  const [f, setF] = React.useState<Partial<Employee>>({ fullName: '', nickname: '', email: '', tel: '', position: '', status: 'Active', ...data });
+  const [f, setF] = React.useState<Partial<Employee>>({ fullName: '', thaiName: '', nickname: '', email: '', tel: '', position: '', status: 'Active', ...data });
   const [busy, setBusy] = React.useState(false);
   const up = <K extends keyof Employee>(k: K, v: Employee[K]) => setF((p) => ({ ...p, [k]: v }));
   const save = async () => {
@@ -137,7 +140,7 @@ function EmployeeModal({ data, teamIds, teamName, onClose, onSaved }: {
     if (!f.teamId) { toast.error('Pick the team'); return; }
     setBusy(true);
     try {
-      const body = { teamId: f.teamId, fullName: String(f.fullName).trim(), nickname: f.nickname || '', email, tel: f.tel || '', position: f.position || '', status: f.status || 'Active' } as Partial<Employee>;
+      const body = { teamId: f.teamId, fullName: String(f.fullName).trim(), thaiName: f.thaiName || '', nickname: f.nickname || '', email, tel: f.tel || '', position: f.position || '', status: f.status || 'Active' } as Partial<Employee>;
       if (f.id) await employeeApi.update(f.id, body); else await employeeApi.create(body);
       toast.success(f.id ? 'Employee saved; their project Members were updated' : 'Employee added');
       onSaved();
@@ -146,14 +149,17 @@ function EmployeeModal({ data, teamIds, teamName, onClose, onSaved }: {
     } finally { setBusy(false); }
   };
   return (
-    <FormModal title={f.id ? 'Edit employee' : 'Add employee'} subtitle={f.id ? 'Changes also update this person in the Members of every project.' : 'Then pick them in a project\'s Members, or create their user account.'}
+    <FormModal title={f.id ? 'Edit employee' : 'Add employee'} subtitle={f.id ? 'Changes (names, nickname, email, tel, position) also update this person in the Members of every project.' : 'Then pick them in a project\'s Members, or create their user account.'}
       onClose={onClose} busy={busy}
       footer={<>
         <span className="ml-auto" />
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
       </>}>
-      <label className={tw.fieldLabel}>Full name (English)<input value={f.fullName || ''} onChange={(e) => up('fullName', e.target.value)} className={tw.input} autoFocus placeholder="e.g. Pongsapat Suwankhlai" /></label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className={tw.fieldLabel}>Full name (English)<input value={f.fullName || ''} onChange={(e) => up('fullName', e.target.value)} className={tw.input} autoFocus placeholder="e.g. Pongsapat Suwankhlai" /></label>
+        <label className={tw.fieldLabel}>Thai name<input value={f.thaiName || ''} onChange={(e) => up('thaiName', e.target.value)} className={tw.input} placeholder="ชื่อ นามสกุล (ไทย)" /></label>
+      </div>
       <div className="grid grid-cols-2 gap-3">
         <label className={tw.fieldLabel}>Nickname<input value={f.nickname || ''} onChange={(e) => up('nickname', e.target.value)} className={tw.input} /></label>
         <label className={tw.fieldLabel}>Tel<input type="tel" value={f.tel || ''} onChange={(e) => up('tel', formatPhoneNumber(e.target.value))} className={tw.input} placeholder="08x-xxx-xxxx" /></label>
