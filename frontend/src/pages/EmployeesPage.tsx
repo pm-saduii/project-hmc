@@ -55,7 +55,7 @@ export default function EmployeesPage() {
     return <div className="p-8 font-sans text-[13px] text-ink-2">The employee list is for Team Leads and the PMs of the team's projects.</div>;
   }
   return (
-    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans">
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans [&>*]:shrink-0">
       <AdminHeader
         title={teamIds.length === 1 ? `Employees · ${teamName(teamIds[0])}` : 'Employees'}
         description="Your team's people. Pick them when adding Members to a project or creating a user; changes here update their Members in every project."

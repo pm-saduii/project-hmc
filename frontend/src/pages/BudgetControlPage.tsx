@@ -115,7 +115,7 @@ export default function BudgetControlPage() {
   const noTable = /relation|schema cache/i.test(error);
 
   return (
-    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans">
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans [&>*]:shrink-0">
       <AdminHeader title="Budget Control" description="Man-day budget against man-days used, reported every month by the 5th: the PM prepares and the Project Advisor reviews and approves." />
 
       <div className="flex flex-wrap gap-3 items-center">

@@ -62,7 +62,7 @@ export default function NotificationsPage() {
   );
 
   return (
-    <div className="box-border flex h-full flex-col gap-4 overflow-y-auto px-8 py-6 font-sans">
+    <div className="box-border flex h-full flex-col gap-4 overflow-y-auto px-8 py-6 font-sans [&>*]:shrink-0">
       <AdminHeader title="Notifications"
         description="Reminders worked out from the projects every morning (08:30) and sent by email and to each project's Microsoft Teams channel. Rules are set in Settings › Notifications."
         actions={<>

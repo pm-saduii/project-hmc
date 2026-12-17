@@ -45,7 +45,7 @@ export default function MethodologyPage() {
   const projectsIn = (phaseId: string) => running.filter((p) => currentPhase(phases, gates.filter((g) => g.projectId === p.id))?.id === phaseId);
 
   return (
-    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-[18px] font-sans text-ink">
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-[18px] font-sans text-ink [&>*]:shrink-0">
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <h1 className="mt-0 mx-0 mb-1 text-[20px] font-extrabold">Methodology</h1>

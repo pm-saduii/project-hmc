@@ -92,7 +92,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans">
+    <div className="h-full overflow-y-auto py-6 px-8 box-border flex flex-col gap-4 font-sans [&>*]:shrink-0">
       <AdminHeader
         title={isLead ? `Team members · ${myTeamName}` : 'Users'}
         description="People who can sign in and the roles they hold. What they do in a project comes from their role in it (Members page)."
