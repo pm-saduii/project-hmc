@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 // profiles.role is the role they act as; the user switches it themselves (switch_role).
 const INVITE_ROLES = ['admin', 'team_lead', 'sponsor', 'member'];
 const isUuid = (v) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
-const PROD_URL = 'https://project-pm-hmc.vercel.app/';
+const PROD_URL = 'https://project-hmc-kappa.vercel.app/';   // production (Vercel)
 /** Where the invite's Accept link lands: the app the admin is using, else production. */
 function appUrl(req) {
   const origin = String(req.headers.origin || '');
