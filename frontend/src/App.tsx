@@ -31,6 +31,7 @@ const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const EmailLogsPage = lazy(() => import('./pages/EmailLogsPage'));
 const SettingsLayout = lazy(() => import('./pages/admin/settings/SettingsLayout'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const EmployeesPage = lazy(() => import('./pages/EmployeesPage'));
 const TimesheetModal = lazy(() => import('./components/Timesheet/TimesheetModal'));
 const SystemNotesModal = lazy(() => import('./components/SystemNotes/SystemNotesModal'));
 
@@ -143,6 +144,7 @@ export default function App() {
           <Route path="my-tasks" element={page(<MyTasksPage />)} />
           <Route path="timesheet" element={page(<PageBody><TimesheetModal inline onClose={noop} /></PageBody>)} />
           {/* One route so the list stays mounted while the edit dialog opens and closes. Team Leads see their team. */}
+          <Route path="team/employees" element={page(<EmployeesPage />)} />
           <Route path="admin/users/:userId?" element={<UsersGuard>{page(<UsersPage />)}</UsersGuard>} />
           <Route path="admin" element={<AdminOnly />}>
             <Route index element={<Navigate to="/admin/users" replace />} />

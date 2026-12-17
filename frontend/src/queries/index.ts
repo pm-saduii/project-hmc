@@ -4,7 +4,7 @@ import { teamsApi } from '../services/teams';
 import { adminUsersApi } from '../services/adminUsers';
 import { supabase } from '../services/supabase';
 import { methodologyApi } from '../services/methodology';
-import { masterCodeApi, noteApi, projectChecklistApi } from '../services/api';
+import { employeeApi, masterCodeApi, noteApi, projectChecklistApi } from '../services/api';
 import { loadEffortItems, toStandardLines } from '../services/effortItems';
 import { DEFAULT_STANDARD_LINES, setStandardLines, type StandardLine } from '../utils/budgetControl';
 import type { MasterCode, Note } from '../types';
@@ -28,6 +28,8 @@ export const qk = {
   notes: ['system-notes'] as const,
   masterCodes: ['master-codes'] as const,
   effortLines: ['effort-lines'] as const,
+  employees: ['employees'] as const,
+  employeeTeams: ['employees', 'my-teams'] as const,
 };
 
 // ── Shared reference data ─────────────────────────────────────
@@ -40,6 +42,12 @@ export const fetchMethodology = (fresh = false) => fetchFrom(qk.methodology, met
 export const fetchPhaseGates = (fresh = false) => fetchFrom(qk.phaseGates, methodologyApi.allGates, fresh);
 export const fetchTeams = (fresh = false) => fetchFrom(qk.teams, () => teamsApi.load(true), fresh);
 export const fetchChecklistTopics = (fresh = false) => fetchFrom(qk.checklistTopics, projectChecklistApi.getTopics, fresh);
+
+// ── Employees (team directory; managers only) ─────────────────
+export const useEmployees = (enabled = true) => useQuery({ queryKey: qk.employees, queryFn: employeeApi.list, enabled });
+/** Teams whose employees I manage (Super Admin: all; Team Lead: their team; PM: teams of their projects). */
+export const useEmployeeTeams = (enabled = true) => useQuery({ queryKey: qk.employeeTeams, queryFn: employeeApi.myTeams, enabled, staleTime: 5 * 60_000 });
+export const invalidateEmployees = () => queryClient.invalidateQueries({ queryKey: qk.employees });
 
 export const useMethodology = () => useQuery({ queryKey: qk.methodology, queryFn: methodologyApi.load });
 export const usePhaseGates = () => useQuery({ queryKey: qk.phaseGates, queryFn: methodologyApi.allGates });

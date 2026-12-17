@@ -13,7 +13,7 @@ import {
 import { type TeamsData } from '../../services/teams';
 import { useAuth } from '../../contexts/AuthContext';
 import UserEditModal from './UserEditModal';
-import { fetchTeams } from '../../queries';
+import { fetchTeams, invalidateEmployees, useEmployees } from '../../queries';
 
 const PAGE_SIZE = 25;
 const AVATAR = ['#0C4C7D', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#F97316', '#14B8A6'];
@@ -185,6 +185,16 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
   const [teamId, setTeamId] = React.useState(leadTeam);
   const [busy, setBusy] = React.useState(false);
   const roles: HeldRole[] = leadTeam ? ['member'] : ROLE_ORDER;
+  // Employees of the team(s) I manage who have no account yet: pick one to fill the form.
+  const employees = (useEmployees().data || []).filter((e) => e.status === 'Active' && !e.hasUser && e.email && (!leadTeam || e.teamId === leadTeam));
+  const [employeeId, setEmployeeId] = React.useState('');
+  const pickEmployee = (id: string) => {
+    setEmployeeId(id);
+    const e = employees.find((x) => x.id === id);
+    if (!e) return;
+    setName(e.fullName); setEmail(e.email);
+    if (!leadTeam) setTeamId(e.teamId);
+  };
 
   const send = async () => {
     const clean = email.normalize('NFC').replace(/\p{Cf}/gu, '').trim().toLowerCase();
@@ -195,6 +205,7 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
     try {
       await adminUsersApi.invite(clean, name.trim(), role, role === 'team_lead' ? teamId : undefined, teamId || undefined);
       toast.success(`Invitation sent to ${clean}`);
+      void invalidateEmployees();
       onDone();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not send the invitation');
@@ -208,6 +219,15 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => void send()} disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</Btn>
       </>}>
+      {employees.length > 0 && (
+        <label className={tw.fieldLabel}>From the employee list
+          <select value={employeeId} onChange={(e) => pickEmployee(e.target.value)} className={tw.input}>
+            <option value="">Not an employee — type the details below</option>
+            {employees.map((e) => <option key={e.id} value={e.id}>{e.fullName}{e.nickname ? ` (${e.nickname})` : ''} · {e.email}</option>)}
+          </select>
+          <span className={tw.hint}>Employees without a user account. Manage the list in Employees.</span>
+        </label>
+      )}
       <label className={tw.fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} className={tw.input} autoFocus /></label>
       <label className={tw.fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={tw.input} />
         <span className={tw.hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>

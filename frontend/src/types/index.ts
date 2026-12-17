@@ -157,6 +157,23 @@ export interface Member {
   projectRole?: ProjectRole | null;
   canViewBudget?: boolean;
   canEditEffort?: boolean;
+  /** Internal members picked from the team's employee list; edits there update this row. */
+  employeeId?: string | null;
+}
+
+/** A person of the team's employee list (source for internal Members and user accounts). */
+export interface Employee {
+  id: string;
+  teamId: string;
+  fullName: string;
+  nickname: string;
+  email: string;
+  tel: string;
+  position: string;
+  status: 'Active' | 'Inactive';
+  /** Has a sign-in account (a user with this email). */
+  hasUser?: boolean;
+  updatedAt?: string;
 }
 
 export interface Milestone {

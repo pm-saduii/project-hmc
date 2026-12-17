@@ -13,6 +13,7 @@ import { useRolePermissions } from '../../hooks/useRolePermissions';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminUsersApi } from '../../services/adminUsers';
 import { supabase } from '../../services/supabase';
+import { useEmployees } from '../../queries';
 
 import MemberModal, { formatPhoneNumber } from './MemberModal';
 export { ROLES } from './MemberModal';
@@ -31,6 +32,10 @@ export default function MembersTab({ projectId, extraActions }: Props) {
   const { profile: me } = useAuth();
   // Team Leads and Super Admins (acting) can send a sign-in invitation to staff who have no account yet.
   const canInvite = me?.role === 'admin' || me?.role === 'team_lead';
+  // The project's team employees (the database returns rows only to that team's managers).
+  const employees = useEmployees(canEdit);
+  const projectTeam = useStore((s) => s.activeProject?.teamId) || '';
+  const teamEmployees = (employees.data || []).filter((e) => !projectTeam || e.teamId === projectTeam);
   const [people, setPeople] = useState<{ email: string; name: string; active: boolean }[]>([]);
   const loadPeople = React.useCallback(async () => {
     const { data } = await supabase.from('profiles').select('email,full_name,is_active,role');
@@ -314,7 +319,7 @@ export default function MembersTab({ projectId, extraActions }: Props) {
         {shown.length === 0 && <div className="p-10 text-center text-ink-3">No members yet.</div>}
       </Card>
 
-      {modal !== null && <MemberModal data={modal} people={people} onClose={() => setModal(null)} onSave={handleSave} />}
+      {modal !== null && <MemberModal data={modal} people={people} employees={teamEmployees} onClose={() => setModal(null)} onSave={handleSave} />}
       {deleting && <ConfirmModal message={`Remove ${deleting.name}?`} onConfirm={handleDelete} onCancel={() => setDeleting(null)} />}
     </div>
   );

@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { Btn, Modal, Input, Select, Textarea, C } from '../Common';
 import { imageFileToPng, imageFileToSquareJpeg } from '../../utils/imagePng';
 import { memberCode } from '../../utils/resource';
-import type { Member, ProjectRole } from '../../types';
+import type { Employee, Member, ProjectRole } from '../../types';
 import { PROJECT_ROLE_LABEL } from '../../services/access';
 
 /* The Add / Edit Member dialog of Project › Members (person, photo, role, access, signature). */
@@ -62,7 +62,12 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-export default function MemberModal({ data, people, onClose, onSave }: { data: Partial<Member>; people: { email: string; name: string; active: boolean }[]; onClose: () => void; onSave: (f: Partial<Member>) => void }) {
+export default function MemberModal({ data, people, employees = [], onClose, onSave }: {
+  data: Partial<Member>; people: { email: string; name: string; active: boolean }[];
+  /** The team's employee list (only managers get rows): picking one fills the person and links them. */
+  employees?: Employee[];
+  onClose: () => void; onSave: (f: Partial<Member>) => void;
+}) {
   const [form, setForm] = useState<Partial<Member>>({ name: '', thaiName: '', nickname: '', role: '', position: '', email: '', tel: '', ext: '', type: 'internal', notes: '', ...data });
   const up = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
   const isPm = /project manager/i.test(form.role ?? '') && form.type !== 'client';
@@ -107,7 +112,19 @@ export default function MemberModal({ data, people, onClose, onSave }: { data: P
               <span className="text-[11px] text-ink-3">Resource code: <b className="text-ink-2">{form.code || 'set when saved'}</b> — from the English first + last name; shown in the task plan instead of the photo when there is none.</span>
             </div>
           </div>
-          {!form.id && internal && people.length > 0 && (
+          {internal && employees.length > 0 && (
+            <Field label="Pick from the team's employees">
+              <Select value={form.employeeId || ''} onChange={(v) => {
+                const e = employees.find((x) => x.id === v);
+                setForm((f) => e ? { ...f, employeeId: e.id, name: e.fullName, nickname: e.nickname, email: e.email, tel: e.tel, position: e.position } : { ...f, employeeId: null });
+              }}
+                options={[{ value: '', label: 'Not linked — type the details below' }, ...employees
+                  .filter((e) => e.status === 'Active' || e.id === form.employeeId)
+                  .map((e) => ({ value: e.id, label: `${e.fullName}${e.nickname ? ` (${e.nickname})` : ''}${e.position ? ` · ${e.position}` : ''}` }))]} />
+              {form.employeeId && <span className="text-[11px] text-ink-3 font-normal normal-case tracking-normal">Linked: name, nickname, email, tel and position follow the Employees page.</span>}
+            </Field>
+          )}
+          {!form.id && internal && people.length > 0 && employees.length === 0 && (
             <Field label="Pick a person (people who can sign in)">
               <Select value="" onChange={(v) => { const p = people.find((x) => x.email === v); if (p) setForm((f) => ({ ...f, email: p.email, name: f.name || p.name })); }}
                 options={[{ value: '', label: 'Choose… or type the details below' }, ...people.filter((p) => p.active).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
@@ -187,7 +204,12 @@ export default function MemberModal({ data, people, onClose, onSave }: { data: P
       </div>
       <div className="flex gap-2.5 justify-end mt-4">
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
-        <Btn onClick={() => { if (!form.name?.trim()) { toast.error('Enter the name'); return; } onSave(form); }}>Save</Btn>
+        <Btn onClick={() => {
+          if (!form.name?.trim()) { toast.error('Enter the name'); return; }
+          // An internal person typed by hand whose email is in the employee list gets linked to it.
+          const match = internal && !form.employeeId && form.email ? employees.find((e) => e.email && e.email.toLowerCase() === String(form.email).trim().toLowerCase()) : undefined;
+          onSave(internal ? { ...form, employeeId: form.employeeId || match?.id || null } : { ...form, employeeId: null });
+        }}>Save</Btn>
       </div>
     </Modal>
   );

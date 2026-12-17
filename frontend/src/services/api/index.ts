@@ -8,6 +8,7 @@ export { projectChecklistApi } from './checklists';
 export { taskApi } from './tasks';
 export { taskTemplateApi } from './taskTemplates';
 export { memberApi } from './members';
+export { employeeApi } from './employees';
 export { milestoneApi } from './milestones';
 export { effortApi } from './effort';
 export { crApi } from './changeRequests';

@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BellRing, BookOpen, ChevronDown, Clock3, FileText, FolderKanban, Wallet, LayoutDashboard, ListChecks, Mail, Menu, MoreHorizontal, Moon, PanelLeftClose,
+  Contact,  BellRing, BookOpen, ChevronDown, Clock3, FileText, FolderKanban, Wallet, LayoutDashboard, ListChecks, Mail, Menu, MoreHorizontal, Moon, PanelLeftClose,
   PanelLeftOpen, Presentation, Search, Settings, StickyNote, Sun, Users, X,
 } from 'lucide-react';
 
@@ -12,6 +12,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { C } from '../Common';
 import CommandPalette from './CommandPalette';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
+import { useEmployeeTeams } from '../../queries';
 import { ROLE_LABEL, useProjectsAccess } from '../../services/access';
 import { MotionConfig, motion } from 'motion/react';
 import GlassBackdrop from '../../theme/GlassBackdrop';
@@ -44,9 +45,11 @@ const WORKSPACE_ITEMS: NavItem[] = [
 ];
 
 /** Team Lead (acting): the people of their team. */
-const TEAM_ITEMS = [{ to: '/admin/users', label: 'Team members', icon: <Users size={18} /> }];
+const EMPLOYEES_ITEM: NavItem = { to: '/team/employees', label: 'Employees', icon: <Contact size={18} /> };
+const TEAM_ITEMS = [{ to: '/admin/users', label: 'Team members', icon: <Users size={18} /> }, EMPLOYEES_ITEM];
 const ADMIN_ITEMS: NavItem[] = [
   { to: '/admin/users', label: 'Users', icon: <Users size={18} /> },
+  EMPLOYEES_ITEM,
   { to: '/admin/settings', label: 'System Settings', icon: <Settings size={18} /> },
   { to: '/admin/email-logs', label: 'Email Logs', icon: <Mail size={18} /> },
   { to: '/admin/system-notes', label: 'System Notes', icon: <StickyNote size={18} /> },
@@ -89,6 +92,9 @@ export default function AppShell() {
   };
   const isAdmin = profile?.role === 'admin';
   const isTeamLead = profile?.role === 'team_lead';
+  // PMs of a team's projects manage that team's employee list too (Team group with Employees only).
+  const employeeTeams = useEmployeeTeams(!!profile && !isAdmin && !isTeamLead);
+  const pmItems: NavItem[] = !isAdmin && !isTeamLead && (employeeTeams.data || []).length ? [EMPLOYEES_ITEM] : [];
   const permissions = useRolePermissions();
   // One Page follows the project "onepage" screen permission.
   const accessMap = useProjectsAccess();
@@ -96,8 +102,8 @@ export default function AppShell() {
   const workspaceItems = WORKSPACE_ITEMS.filter((item) => (!['/one-page', '/external-status'].includes(item.to) || permissions.isTabVisible('onepage')) && (!['/budget', '/notifications'].includes(item.to) || canBudget));
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const searchPages = React.useMemo(
-    () => [...workspaceItems, ...(isAdmin ? ADMIN_ITEMS : isTeamLead ? TEAM_ITEMS : [])].map(({ to, label }) => ({ to, label })),
-    [isAdmin, workspaceItems.length], // eslint-disable-line react-hooks/exhaustive-deps
+    () => [...workspaceItems, ...(isAdmin ? ADMIN_ITEMS : isTeamLead ? TEAM_ITEMS : pmItems)].map(({ to, label }) => ({ to, label })),
+    [isAdmin, isTeamLead, pmItems.length, workspaceItems.length], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Ctrl+K / ⌘K opens search from anywhere (also while typing in a field).
@@ -166,7 +172,7 @@ export default function AppShell() {
 
   const groups: { label: string; fixed?: boolean; items: NavItem[] }[] = [
     { label: 'Workspace', fixed: true, items: workspaceItems },
-    ...(isAdmin ? [{ label: 'Admin', items: ADMIN_ITEMS }] : isTeamLead ? [{ label: 'Team', items: TEAM_ITEMS }] : []),
+    ...(isAdmin ? [{ label: 'Admin', items: ADMIN_ITEMS }] : isTeamLead ? [{ label: 'Team', items: TEAM_ITEMS }] : pmItems.length ? [{ label: 'Team', items: pmItems }] : []),
   ];
   const isActivePath = (item: NavItem) => (item.end ? location.pathname === item.to : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   // The group of the current page starts open; other foldable groups start closed.
