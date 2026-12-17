@@ -10,6 +10,7 @@ import AppShell      from './components/Layout/AppShell';
 import Dashboard     from './components/Dashboard/Dashboard';
 import AuthPage      from './components/Auth/AuthPage';
 import { AdminOnly, PageBody, UsersGuard } from './pages/AdminPages';
+import ForcePasswordChange from './components/Auth/ForcePasswordChange';
 import { ForbiddenPage, NotFoundPage } from './pages/StatusPages';
 import { useRolePermissions } from './hooks/useRolePermissions';
 import { C } from './components/Common';
@@ -57,7 +58,7 @@ const pageFallback = (
 const page = (node: React.ReactNode) => <Suspense fallback={pageFallback}>{node}</Suspense>;
 
 export default function App() {
-  const { user, loading: authLoading, configured } = useAuth();
+  const { user, profile, loading: authLoading, configured } = useAuth();
   const { theme } = useTheme();
   const activeProject = useStore(state => state.activeProject);
   const { projects, loading: projectsLoading, error } = useProjectsState();
@@ -102,6 +103,11 @@ export default function App() {
   // Show auth page if Supabase is configured but user isn't logged in
   if (configured && !user) {
     return <AuthPage />;
+  }
+
+  // Signed in with a password someone else set: choose a new one first.
+  if (configured && user && profile?.mustChangePassword) {
+    return <ForcePasswordChange />;
   }
 
   // Dashboard / Projects show the connection state while the project list loads.

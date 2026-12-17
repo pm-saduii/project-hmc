@@ -104,6 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isSponsor: !!data.is_sponsor,
         leadTeamId: (leadRes.data as { team_id?: string } | null)?.team_id ?? null,
         isActive: data.is_active !== false,
+        mustChangePassword: !!data.must_change_password,
         createdAt: data.created_at ?? '',
         updatedAt: data.updated_at ?? '',
       });

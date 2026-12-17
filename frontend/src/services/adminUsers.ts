@@ -32,6 +32,8 @@ export interface UserPatch {
   fullName?: string;
   email?: string;
   password?: string;
+  /** With password: they must choose a new one at next sign-in (default true). */
+  mustChange?: boolean;
   is_active?: boolean;
   is_super_admin?: boolean;
   is_sponsor?: boolean;
@@ -80,6 +82,7 @@ const ERROR_TEXT: Record<string, string> = {
   CANNOT_DELETE_SELF: 'You cannot delete your own account.',
   ONLY_INACTIVE_USERS_CAN_BE_DELETED: 'Deactivate the user before deleting.',
   PASSWORD_TOO_SHORT: 'The password must be at least 6 characters.',
+  USER_INACTIVE: 'Activate the user before resetting the password.',
   INVALID_EMAIL: 'Enter a valid email address.',
   INVALID_SCREEN_PERMISSIONS: 'Some screen permissions are not valid.',
 };
@@ -156,6 +159,11 @@ export const adminUsersApi = {
   },
 
   update: (userId: string, patch: UserPatch) => call('PATCH', { userId, ...patch }),
+  /** New generated password (e-mailed to the user, returned once here); they must change it at next sign-in. */
+  resetPassword: async (userId: string, sendEmail = true) => {
+    const r = await call('POST', { action: 'reset_password', userId, sendEmail });
+    return { password: String(r.password || ''), email: String(r.email || ''), emailed: !!r.emailed, emailError: r.emailError ? String(r.emailError) : '' };
+  },
   invite: (email: string, fullName: string, role: HeldRole, leadTeamId?: string, teamId?: string) => call('POST', { email, fullName, role, leadTeamId, teamId }),
   /** Deletes an inactive, non-admin user and their sign-in account (database function checks the rules). */
   remove: async (userId: string) => {

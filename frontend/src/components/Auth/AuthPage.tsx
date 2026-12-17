@@ -265,7 +265,7 @@ function SignInForm({ onSignup }: { onSignup: () => void }) {
         <FloatField id="auth-password" label="Password" type={show ? 'text' : 'password'} value={password} autoComplete="current-password"
           onChange={(e) => { setPassword(e.target.value); if (errs.password || errs.form) setErrs({}); }} error={errs.password}
           right={<ShowToggle show={show} onToggle={() => setShow((v) => !v)} />} />
-        <p className="-mt-1 text-xs text-slate-400">Forgot your password? Ask an administrator to set a new one.</p>
+        <p className="-mt-1 text-xs text-slate-400">Forgot your password? Ask your Team Lead or an administrator to reset it; a temporary password is e-mailed to you.</p>
         <FormError text={errs.form} />
         <SubmitButton busy={busy} done={done}>Sign in</SubmitButton>
         <p className="mt-2 text-center text-sm text-slate-500">

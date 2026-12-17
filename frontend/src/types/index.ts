@@ -355,6 +355,8 @@ export interface Profile {
   /** Main team this person leads (Team Lead). */
   leadTeamId?: string | null;
   isActive?: boolean;
+  /** Signed in with a password someone else set: choose a new one before using the app. */
+  mustChangePassword?: boolean;
   createdAt: string;
   updatedAt: string;
 }

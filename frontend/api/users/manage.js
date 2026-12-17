@@ -1,4 +1,42 @@
+import { randomInt } from 'node:crypto';
+import nodemailer from 'nodemailer';
 import { createClient } from '@supabase/supabase-js';
+
+const GMAIL_USER = process.env.GMAIL_USER || process.env.GMAIL_USERNAME || process.env.EMAIL_USERNAME;
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASSWORD;
+const EMAIL_FROM = process.env.EMAIL_FROM || GMAIL_USER;
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/** A temporary password: 10 characters, no look-alikes (0/O, 1/l/I), at least one upper, lower and digit. */
+export function generatePassword() {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789'];
+  const all = sets.join('');
+  const chars = sets.map((set) => set[randomInt(set.length)]);
+  while (chars.length < 10) chars.push(all[randomInt(all.length)]);
+  for (let i = chars.length - 1; i > 0; i -= 1) { const j = randomInt(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+
+/** E-mail the temporary password (Gmail SMTP, as the reminders). Returns '' when sent, else the reason. */
+async function sendPasswordEmail(to, name, password, url) {
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return 'Email is not set up on the server';
+  try {
+    const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+    await transporter.sendMail({
+      from: EMAIL_FROM, to, subject: 'Project Tracking: your new temporary password',
+      text: `Hello ${name || ''}\n\nYour password was reset. Sign in at ${url} with:\n\nEmail: ${to}\nTemporary password: ${password}\n\nYou will be asked to choose a new password right after signing in.`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F172A;line-height:1.6">
+        <p>Hello ${esc(name)}</p><p>Your password for <b>Project Tracking</b> was reset. Sign in with:</p>
+        <table style="border-collapse:collapse;margin:8px 0 14px"><tr><td style="padding:4px 12px 4px 0;color:#64748B">Email</td><td><b>${esc(to)}</b></td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:#64748B">Temporary password</td><td><b style="font-family:Consolas,monospace;font-size:16px;letter-spacing:1px">${esc(password)}</b></td></tr></table>
+        <p><a href="${esc(url)}" style="display:inline-block;background:#0C4C7D;color:#fff;text-decoration:none;padding:9px 18px;border-radius:8px">Sign in</a></p>
+        <p style="color:#64748B">You will be asked to choose a new password right after signing in. If you did not ask for this, tell your Team Lead.</p></div>`,
+    });
+    return '';
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not send the email';
+  }
+}
 
 // Roles a person can hold: Super Admin (is_super_admin), Team Lead (team_leads), Project Sponsor (is_sponsor), Staff.
 // profiles.role is the role they act as; the user switches it themselves (switch_role).
@@ -67,7 +105,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ users });
   }
 
-  if (req.method === 'POST') {
+  if (req.method === 'POST' && req.body?.action !== 'reset_password') {
     const email = String(req.body?.email || '').normalize('NFC').replace(/\p{Cf}/gu, '').trim().toLowerCase();
     const fullName = String(req.body?.fullName || '').trim();
     const role = req.body?.role;
@@ -115,6 +153,27 @@ export default async function handler(req, res) {
   const { data: target, error: targetError } = await supabase.from('profiles').select('id,role,is_active,is_super_admin,is_sponsor,team_id').eq('id', userId).maybeSingle();
   if (targetError) return res.status(500).json({ error: targetError.message });
   if (!target) return res.status(404).json({ error: 'USER_NOT_FOUND' });
+
+  // Reset password: a generated temporary password, e-mailed to the user and shown once to the caller;
+  // the user must change it right after signing in. Super Admin: anyone; Team Lead: Staff of their team.
+  if (req.method === 'POST' && req.body?.action === 'reset_password') {
+    if (isLead) {
+      const { data: targetLead } = await supabase.from('team_leads').select('user_id').eq('user_id', userId).maybeSingle();
+      if (target.team_id !== leadTeam || target.is_super_admin || target.is_sponsor || targetLead || userId === callerId) return res.status(403).json({ error: 'NOT_IN_YOUR_TEAM' });
+    }
+    if (target.is_active === false) return res.status(400).json({ error: 'USER_INACTIVE' });
+    const { data: authTarget, error: authTargetError } = await supabase.auth.admin.getUserById(userId);
+    if (authTargetError || !authTarget.user) return res.status(404).json({ error: 'AUTH_USER_NOT_FOUND' });
+    const password = generatePassword();
+    const { error: pwError } = await supabase.auth.admin.updateUserById(userId, { password, email_confirm: true });
+    if (pwError) return res.status(400).json({ error: pwError.message });
+    const { error: flagError } = await supabase.rpc('mark_password_temporary', { p_user_id: userId });
+    if (flagError) return res.status(500).json({ error: flagError.message });
+    const { data: prof } = await supabase.from('profiles').select('full_name,email').eq('id', userId).maybeSingle();
+    const to = prof?.email || authTarget.user.email;
+    const emailError = req.body?.sendEmail === false ? 'not requested' : await sendPasswordEmail(to, prof?.full_name || '', password, appUrl(req));
+    return res.status(200).json({ ok: true, password, email: to, emailed: !emailError, emailError: emailError || null });
+  }
   if (isLead) {
     // Team Lead: only Staff of their own team, and only deactivate / activate.
     const { data: targetLead } = await supabase.from('team_leads').select('user_id').eq('user_id', userId).maybeSingle();
@@ -158,6 +217,8 @@ export default async function handler(req, res) {
       if (String(req.body.password).length < 6) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
       authUpdates.password = String(req.body.password);
     }
+    // A password set by someone else is temporary (must be changed at next sign-in) unless they say otherwise.
+    const markTemporary = !!authUpdates.password && userId !== callerId && req.body.mustChange !== false;
     if (Object.keys(authUpdates).length) {
       const { data: authTarget, error: authTargetError } = await supabase.auth.admin.getUserById(userId);
       if (authTargetError || !authTarget.user) return res.status(404).json({ error: 'AUTH_USER_NOT_FOUND' });
@@ -170,6 +231,10 @@ export default async function handler(req, res) {
       }
       const { error } = await supabase.auth.admin.updateUserById(userId, authUpdates);
       if (error) return res.status(400).json({ error: error.message });
+      if (markTemporary) {
+        const { error: flagError } = await supabase.rpc('mark_password_temporary', { p_user_id: userId });
+        if (flagError) return res.status(500).json({ error: flagError.message });
+      }
     }
     if (typeof req.body?.is_active === 'boolean') updates.is_active = req.body.is_active;
     if (!Object.keys(updates).length && !Object.keys(authUpdates).length && leadChange === undefined) return res.status(400).json({ error: 'NO_VALID_UPDATES' });

@@ -3,7 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format, isValid, parseISO } from 'date-fns';
-import { KeyRound, ShieldCheck } from 'lucide-react';
+import { Copy, KeyRound, RotateCcw, ShieldCheck } from 'lucide-react';
 import { Btn, C, Modal } from '../../components/Common';
 import { FormModal, Pill, StatusDot, tw } from '../../components/Admin/AdminUi';
 import { useAuth } from '../../contexts/AuthContext';
@@ -69,6 +69,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [passwordOpen, setPasswordOpen] = React.useState(false);
+  const [resetOpen, setResetOpen] = React.useState(false);
   const [confirm, setConfirm] = React.useState<null | 'deactivate' | 'activate' | 'delete'>(null);
   const isSelf = me?.id === userId;
 
@@ -181,7 +182,10 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
               <label className={tw.fieldLabel}>Email<input type="email" value={draft.email} readOnly={leadView} onChange={(e) => set('email', e.target.value)} className={tw.input} />
                 {!leadView && <span className={tw.hint}>Changing the email changes how they sign in.</span>}
               </label>
-            </>, leadView ? undefined : <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} className="mr-1.5" />Set password</Btn>)}
+            </>, <span className="flex gap-1.5">
+              {user.isActive && user.id !== me?.id && <Btn small variant="outline" onClick={() => setResetOpen(true)} title="Generate a new temporary password and e-mail it"><RotateCcw size={13} className="mr-1.5" />Reset password</Btn>}
+              {!leadView && <Btn small variant="outline" onClick={() => setPasswordOpen(true)}><KeyRound size={13} className="mr-1.5" />Set password</Btn>}
+            </span>)}
 
             {leadView ? block('Roles', (
               <div className="flex gap-1.5 flex-wrap">
@@ -272,6 +276,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       </FormModal>
 
       {passwordOpen && <PasswordModal user={user} onClose={() => setPasswordOpen(false)} />}
+      {resetOpen && <ResetPasswordModal user={user} onClose={() => setResetOpen(false)} />}
       {confirm && (
         <Modal title={confirm === 'delete' ? 'Delete user' : confirm === 'activate' ? 'Activate user' : 'Deactivate user'} onClose={() => !saving && setConfirm(null)} width={440} closeOnBackdrop={false}>
           <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
@@ -293,12 +298,13 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
 
 function PasswordModal({ user, onClose }: { user: AdminUser; onClose: () => void }) {
   const [password, setPassword] = React.useState('');
+  const [mustChange, setMustChange] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const save = async () => {
     if (password.length < 6) { toast.error('The password must be at least 6 characters.'); return; }
     setBusy(true);
     try {
-      await adminUsersApi.update(user.id, { password });
+      await adminUsersApi.update(user.id, { password, mustChange });
       toast.success('Password set');
       onClose();
     } catch (error) {
@@ -310,8 +316,61 @@ function PasswordModal({ user, onClose }: { user: AdminUser; onClose: () => void
       footer={<><span className="ml-auto" /><Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn><Btn onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Set password'}</Btn></>}>
       <label className={tw.fieldLabel}>New password
         <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={tw.input} autoFocus />
-        <span className={tw.hint}>At least 6 characters. Tell the user over a private channel; they can change it after signing in.</span>
+        <span className={tw.hint}>At least 6 characters. Tell the user over a private channel.</span>
       </label>
+      <label className="flex gap-2 items-center text-[13px] text-ink">
+        <input type="checkbox" checked={mustChange} onChange={(e) => setMustChange(e.target.checked)} className="accent-brand" />
+        They must choose a new password at next sign-in
+      </label>
+    </FormModal>
+  );
+}
+
+/** Reset password: the server generates a temporary one, e-mails it, and shows it here once; the user must change it at sign-in. */
+function ResetPasswordModal({ user, onClose }: { user: AdminUser; onClose: () => void }) {
+  const [sendEmail, setSendEmail] = React.useState(true);
+  const [busy, setBusy] = React.useState(false);
+  const [result, setResult] = React.useState<Awaited<ReturnType<typeof adminUsersApi.resetPassword>> | null>(null);
+  const run = async () => {
+    setBusy(true);
+    try {
+      const r = await adminUsersApi.resetPassword(user.id, sendEmail);
+      setResult(r);
+      if (r.emailed) toast.success(`New password e-mailed to ${r.email}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not reset the password');
+    } finally { setBusy(false); }
+  };
+  const copy = () => { void navigator.clipboard?.writeText(result?.password || '').then(() => toast.success('Copied')); };
+  return (
+    <FormModal title="Reset password" subtitle={user.fullName ? `${user.fullName} · ${user.email}` : user.email} onClose={onClose} busy={busy} width={480}
+      footer={<><span className="ml-auto" />
+        {result ? <Btn onClick={onClose}>Done</Btn> : <>
+          <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
+          <Btn onClick={() => void run()} disabled={busy}>{busy ? 'Resetting…' : 'Reset password'}</Btn>
+        </>}
+      </>}>
+      {!result ? <>
+        <p className="m-0 text-[13px] text-ink">The system makes a new temporary password. Their current password stops working, and they must choose a new one right after signing in.</p>
+        <label className="flex gap-2 items-center text-[13px] text-ink">
+          <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="accent-brand" />
+          E-mail the new password to {user.email}
+        </label>
+      </> : <>
+        <div className="rounded-xl border border-line bg-page p-4 flex flex-col gap-2">
+          <span className="text-[11px] font-semibold text-ink-2 uppercase tracking-[0.05em]">Temporary password</span>
+          <div className="flex items-center gap-2">
+            <code className="text-[20px] font-bold tracking-[0.08em] text-ink select-all">{result.password}</code>
+            <Btn small variant="outline" onClick={copy}><Copy size={13} className="mr-1" />Copy</Btn>
+          </div>
+          <span className={tw.hint}>Shown only now. They must change it at their next sign-in.</span>
+        </div>
+        <div className={cx('text-[13px] rounded-lg py-2 px-3', result.emailed ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800')}>
+          {result.emailed ? `E-mailed to ${result.email}.`
+            : result.emailError === 'not requested' ? 'Not e-mailed: give it to them over a private channel.'
+            : `The e-mail could not be sent (${result.emailError}). Give the password to them over a private channel.`}
+        </div>
+      </>}
     </FormModal>
   );
 }

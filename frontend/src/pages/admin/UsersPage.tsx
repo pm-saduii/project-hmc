@@ -186,8 +186,13 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
   const [busy, setBusy] = React.useState(false);
   const roles: HeldRole[] = leadTeam ? ['member'] : ROLE_ORDER;
   // Employees of the team(s) I manage who have no account yet: pick one to fill the form.
-  const employees = (useEmployees().data || []).filter((e) => e.status === 'Active' && !e.hasUser && e.email && (!leadTeam || e.teamId === leadTeam));
+  const employeesQ = useEmployees();
+  const employees = (employeesQ.data || []).filter((e) => e.status === 'Active' && !e.hasUser && e.email && (!leadTeam || e.teamId === leadTeam));
+  // "Employee": pick from the employee list (name and email come from there); "Other": type them.
+  const [source, setSource] = React.useState<'employee' | 'other'>('employee');
+  const fromList = source === 'employee' && employees.length > 0;
   const [employeeId, setEmployeeId] = React.useState('');
+  const [find, setFind] = React.useState('');
   const pickEmployee = (id: string) => {
     setEmployeeId(id);
     const e = employees.find((x) => x.id === id);
@@ -195,9 +200,11 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
     setName(e.fullName); setEmail(e.email);
     if (!leadTeam) setTeamId(e.teamId);
   };
+  const shown = employees.filter((e) => !find.trim() || `${e.fullName} ${e.thaiName} ${e.nickname} ${e.email} ${e.position}`.toLowerCase().includes(find.trim().toLowerCase()));
 
   const send = async () => {
     const clean = email.normalize('NFC').replace(/\p{Cf}/gu, '').trim().toLowerCase();
+    if (fromList && !employeeId) { toast.error('Pick the employee'); return; }
     if (!name.trim() || !clean) { toast.error('Enter the name and email'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error('Enter a valid email address'); return; }
     if (!teamId && (role === 'team_lead' || role === 'member')) { toast.error(role === 'team_lead' ? 'Pick the team they lead' : 'Pick their team'); return; }
@@ -219,19 +226,40 @@ function InvitePanel({ teams, leadTeam, onClose, onDone }: { teams: TeamsData | 
         <Btn variant="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
         <Btn onClick={() => void send()} disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</Btn>
       </>}>
-      {employees.length > 0 && (
-        <label className={tw.fieldLabel}>From the employee list
-          <select value={employeeId} onChange={(e) => pickEmployee(e.target.value)} className={tw.input}>
-            <option value="">Not an employee — type the details below</option>
-            {employees.map((e) => <option key={e.id} value={e.id}>{e.fullName}{e.nickname ? ` (${e.nickname})` : ''} · {e.email}</option>)}
-          </select>
-          <span className={tw.hint}>Employees without a user account. Manage the list in Employees.</span>
-        </label>
-      )}
-      <label className={tw.fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} className={tw.input} autoFocus /></label>
-      <label className={tw.fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={tw.input} />
-        <span className={tw.hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>
-      </label>
+      <span role="radiogroup" aria-label="Who" className="inline-flex self-start border border-line rounded-lg overflow-hidden">
+        {([['employee', `From Employees (${employees.length})`], ['other', 'Someone else']] as const).map(([v, l]) => (
+          <button key={v} type="button" role="radio" aria-checked={source === v} onClick={() => { setSource(v); setEmployeeId(''); setName(''); setEmail(''); }}
+            className="h-8 py-0 px-3.5 border-0 cursor-pointer text-[13px] font-semibold font-sans" style={{ background: source === v ? C.primary : C.white, color: source === v ? '#fff' : C.text2 }}>{l}</button>
+        ))}
+      </span>
+      {source === 'employee' && (employeesQ.isLoading ? <span className={tw.hint}>Loading employees…</span>
+        : employees.length === 0 ? <span className="text-[13px] text-ink-2">Every active employee of {leadTeam ? 'your team' : 'your teams'} already has an account. Add people in Employees, or choose "Someone else".</span>
+        : (
+          <div className="flex flex-col gap-2">
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search name, nickname, email, position" className={tw.input} aria-label="Search employees" autoFocus />
+            <div role="listbox" aria-label="Employees" className="max-h-[230px] overflow-y-auto border border-line rounded-lg">
+              {shown.length === 0 && <div className="py-2.5 px-3 text-[13px] text-ink-2">No employee matches.</div>}
+              {shown.map((e) => {
+                const on = e.id === employeeId;
+                return (
+                  <button key={e.id} type="button" role="option" aria-selected={on} onClick={() => pickEmployee(e.id)}
+                    className="w-full flex items-center gap-2.5 py-2 px-3 border-0 border-b border-b-line last:border-b-0 text-left cursor-pointer font-sans" style={{ background: on ? C.primaryBg : C.white }}>
+                    <input type="radio" readOnly checked={on} tabIndex={-1} className="accent-brand" aria-hidden="true" />
+                    <span className="flex flex-col min-w-0">
+                      <span className="text-[13px] font-semibold text-ink">{e.fullName}{e.nickname ? <span className="font-normal text-ink-2"> ({e.nickname})</span> : null}</span>
+                      <span className="text-[11px] text-ink-2 truncate">{e.email}{e.position ? ` · ${e.position}` : ''}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      {source === 'other' && <>
+        <label className={tw.fieldLabel}>Full name<input value={name} onChange={(e) => setName(e.target.value)} className={tw.input} autoFocus /></label>
+        <label className={tw.fieldLabel}>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={tw.input} /></label>
+      </>}
+      <span className={tw.hint}>{leadTeam ? 'They join your team as Staff. Assign them to projects in each project\'s Members page; they see only those projects.' : 'Other roles can also be given later in the user\'s page.'}</span>
       <fieldset className="border-0 p-0 m-0 flex flex-col gap-2">
         <legend className="text-[13px] font-semibold text-ink mb-1.5">Role</legend>
         {roles.map((r) => (
