@@ -456,6 +456,35 @@
         }
       })();
     }
+
+    // ---------- closing: THANK YOU (same navy theme as the cover; logo, tagline, contacts)
+    (function () {
+      var isHmc = /humanica/i.test(P.vendor || "HUMANICA");
+      var cl = pres.addSlide({ sectionTitle: internal ? "Internal" : "Status report" });
+      cl.background = { color: K_.navy };   // plain navy (the cover master would add a second, small logo)
+      if (isHmc && h.BRAND.w) {
+        var lh = 1.25, lw = lh * h.BRAND.ratio;
+        cl.addImage({ data: h.BRAND.w.replace(/^data:/, ""), x: (W - lw) / 2, y: 0.95, w: lw, h: lh, altText: "HUMANICA" });
+        cl.addText("HR SOLUTION FOR THE FUTURE WORK", { x: 0, y: 2.35, w: W, h: 0.4, fontSize: 14, color: "B9CBE4", align: "center", charSpacing: 1, margin: 0, isTextBox: true });
+      } else if (P.vendor) {
+        cl.addText(String(P.vendor).toUpperCase(), { x: 0, y: 1.6, w: W, h: 0.6, fontSize: 24, bold: true, color: "8FB4E8", align: "center", charSpacing: 6, margin: 0, isTextBox: true });
+      }
+      cl.addText([{ text: "THANK ", options: { color: K_.white } }, { text: "YOU", options: { color: "8FB4E8" } }],
+        { x: 0, y: 2.95, w: W, h: 1.2, fontSize: 66, bold: true, align: "center", valign: "middle", margin: 0, isTextBox: true });
+      if (isHmc) {
+        var CX = 7.0, rows = [
+          ["ADDRESS", "2 SOI RONGMUANG 5, RONGMUANG RD.\nRONGMUANG, PATHUMWAN.  BANGKOK, THAILAND 10330", 0.62],
+          ["PHONE", "+66 2 636 6999", 0.36],
+          ["EMAIL", "HRSOLUTIONS@HUMANICA.COM", 0.36],
+        ], y = 5.0;
+        cl.addShape(pres.ShapeType.line, { x: CX - 0.25, y: y + 0.02, w: 0, h: 1.62, line: { color: "4A6A92", width: 1 } });
+        rows.forEach(function (r) {
+          cl.addText(r[0], { x: CX, y: y, w: 1.0, h: 0.3, fontSize: 9, bold: true, color: "8FB4E8", charSpacing: 2, valign: "top", margin: 0, isTextBox: true });
+          cl.addText(r[1], { x: CX + 1.05, y: y, w: W - CX - 1.05 - 0.5, h: r[2], fontSize: 12, color: K_.white, valign: "top", margin: 0, isTextBox: true });
+          y += r[2] + 0.18;
+        });
+      }
+    })();
     return pres;
   }
 

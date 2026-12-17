@@ -897,7 +897,7 @@
     var C = M.chart;
     var h = '<section class="page">' + header(M, mode, "Progress Overview");
     // S-curve (full width) with the value of every month and the gap between plan and actual
-    var Wd = 1040, Ht = 250, L = 40, R = 24, T = 18, B = 26, iw = Wd - L - R, ih = Ht - T - B, N = C.labels.length;
+    var Wd = 1040, Ht = 190, L = 40, R = 24, T = 18, B = 26, iw = Wd - L - R, ih = Ht - T - B, N = C.labels.length;
     var x = function (i) { return L + (N <= 1 ? iw / 2 : i * iw / (N - 1)); }, y = function (v) { return T + ih - v / 100 * ih; };
     var svg = '<svg viewBox="0 0 ' + Wd + " " + Ht + '" width="100%" style="display:block">';
     [0, 25, 50, 75, 100].forEach(function (g) { svg += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e6ecf3"/><text x="' + (L - 6) + '" y="' + (y(g) + 3) + '" font-size="9" text-anchor="end" fill="#8796ab">' + g + "%</text>"; });

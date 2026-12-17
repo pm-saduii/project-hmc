@@ -4,6 +4,15 @@ import { createClient } from '@supabase/supabase-js';
 // profiles.role is the role they act as; the user switches it themselves (switch_role).
 const INVITE_ROLES = ['admin', 'team_lead', 'sponsor', 'member'];
 const isUuid = (v) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
+const PROD_URL = 'https://project-pm-hmc.vercel.app/';
+/** Where the invite's Accept link lands: the app the admin is using, else production. */
+function appUrl(req) {
+  const origin = String(req.headers.origin || '');
+  if (/^https:\/\/[^/]+$/.test(origin)) return `${origin}/`;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host)) return `https://${host}/`;
+  return PROD_URL;
+}
 
 export default async function handler(req, res) {
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
@@ -75,9 +84,11 @@ export default async function handler(req, res) {
     if (contact && !staffRow) return res.status(400).json({ error: 'ROLE_TYPE_MISMATCH' });
     const { data: existing } = await supabase.from('profiles').select('id').ilike('email', email).maybeSingle();
     if (existing) return res.status(400).json({ error: 'USER_EXISTS' });
+    // Always a full https:// address of this app: without it Supabase falls back to its Site URL
+    // (set without "https://", the Accept link then opened <project>.supabase.co/<site> = "requested path is invalid").
     const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, role: 'member' },
-      ...(req.headers.origin ? { redirectTo: `${req.headers.origin}/` } : {}),
+      redirectTo: appUrl(req),
     });
     if (error) return res.status(400).json({ error: error.message });
     if (data.user) {
