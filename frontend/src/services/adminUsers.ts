@@ -83,6 +83,7 @@ const ERROR_TEXT: Record<string, string> = {
   ONLY_INACTIVE_USERS_CAN_BE_DELETED: 'Deactivate the user before deleting.',
   PASSWORD_TOO_SHORT: 'The password must be at least 6 characters.',
   USER_INACTIVE: 'Activate the user before resetting the password.',
+  TEAM_LEAD_DELETE_NEW_ONLY: 'A Team Lead can delete only people who have never signed in. Deactivate this person instead.',
   INVALID_EMAIL: 'Enter a valid email address.',
   INVALID_SCREEN_PERMISSIONS: 'Some screen permissions are not valid.',
 };
@@ -165,11 +166,8 @@ export const adminUsersApi = {
     return { password: String(r.password || ''), email: String(r.email || ''), emailed: !!r.emailed, emailError: r.emailError ? String(r.emailError) : '' };
   },
   invite: (email: string, fullName: string, role: HeldRole, leadTeamId?: string, teamId?: string) => call('POST', { email, fullName, role, leadTeamId, teamId }),
-  /** Deletes an inactive, non-admin user and their sign-in account (database function checks the rules). */
-  remove: async (userId: string) => {
-    const { error } = await supabase.rpc('admin_delete_inactive_user', { p_user_id: userId });
-    if (error) throw new Error(ERROR_TEXT[error.message] || error.message);
-  },
+  /** Deletes a user and their sign-in account: inactive ones (Super Admin), or ones who never signed in (also a Team Lead, for their Staff). */
+  remove: async (userId: string) => { await call('DELETE', { userId }); },
 };
 
 export const projectIdsFor = (

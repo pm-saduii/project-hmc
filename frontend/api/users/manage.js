@@ -88,7 +88,6 @@ export default async function handler(req, res) {
   }
   const isLead = !!leadTeam;
   if (!isSuper && !isLead) return res.status(403).json({ error: 'FORBIDDEN' });
-  if (isLead && req.method === 'DELETE') return res.status(403).json({ error: 'FORBIDDEN' });
 
   // GET: sign-in activity for the Users page (only the auth admin API can read it).
   if (req.method === 'GET') {
@@ -183,6 +182,30 @@ export default async function handler(req, res) {
       item_count: 1, status: mail.error ? 'failed' : 'sent', error: (mail.error || mail.detail).slice(0, 500), trigger: 'manual', sent_on: day });
     return res.status(200).json({ ok: true, password, email: to, emailed: !mail.error, emailError: mail.error || null });
   }
+  // Delete: an inactive account (Super Admin), or one that never signed in — e.g. an invitation to send again
+  // (Super Admin; Team Lead for Staff of their team).
+  if (req.method === 'DELETE') {
+    if (target.is_super_admin) return res.status(403).json({ error: 'ADMIN_ACCESS_IS_FIXED' });
+    if (userId === callerId) return res.status(400).json({ error: 'CANNOT_DELETE_SELF' });
+    if (isLead) {
+      const { data: targetLead } = await supabase.from('team_leads').select('user_id').eq('user_id', userId).maybeSingle();
+      if (target.team_id !== leadTeam || target.is_sponsor || targetLead) return res.status(403).json({ error: 'NOT_IN_YOUR_TEAM' });
+    }
+    const { data: authTarget } = await supabase.auth.admin.getUserById(userId);
+    const neverSignedIn = !authTarget?.user?.last_sign_in_at;
+    if (isLead && !neverSignedIn) return res.status(403).json({ error: 'TEAM_LEAD_DELETE_NEW_ONLY' });
+    if (target.is_active !== false && !neverSignedIn) return res.status(400).json({ error: 'ONLY_INACTIVE_USERS_CAN_BE_DELETED' });
+    // project Members keep the person (by email), only the account link goes
+    const { error: unlinkError } = await supabase.from('members').update({ user_id: null }).eq('user_id', userId);
+    if (unlinkError) return res.status(500).json({ error: unlinkError.message });
+    if (authTarget?.user) {
+      const { error } = await supabase.auth.admin.deleteUser(userId);
+      if (error) return res.status(500).json({ error: error.message });
+    }
+    await supabase.from('profiles').delete().eq('id', userId);   // already gone with the account (cascade); covers a profile without one
+    return res.status(200).json({ ok: true });
+  }
+
   if (isLead) {
     // Team Lead: only Staff of their own team, and only deactivate / activate.
     const { data: targetLead } = await supabase.from('team_leads').select('user_id').eq('user_id', userId).maybeSingle();
@@ -267,10 +290,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  if (target.is_super_admin) return res.status(403).json({ error: 'ADMIN_ACCESS_IS_FIXED' });
-  if (userId === callerId) return res.status(400).json({ error: 'CANNOT_DELETE_SELF' });
-  if (target.is_active !== false) return res.status(400).json({ error: 'ONLY_INACTIVE_USERS_CAN_BE_DELETED' });
-  const { error } = await supabase.auth.admin.deleteUser(userId);
-  if (error) return res.status(500).json({ error: error.message });
-  return res.status(200).json({ ok: true });
+  return res.status(405).json({ error: 'Method not allowed' });
 }

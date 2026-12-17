@@ -162,6 +162,8 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       {children}
     </section>
   );
+  // Never signed in (pending invitation): can be deleted and created again (Super Admin; Team Lead for their Staff).
+  const neverSignedIn = !!signIn && !signIn.lastSignInAt;
   const subtitle = `${user.email} · Added ${when(user.createdAt) || '—'}${signIn ? ` · ${signIn.lastSignInAt ? `Last sign-in ${when(signIn.lastSignInAt)}` : signIn.invitedAt && !signIn.confirmedAt ? 'Invited, not joined yet' : 'Never signed in'}` : ''}`;
 
   return (
@@ -258,17 +260,16 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
             {!user.isSuperAdmin && !isSelf && (!leadView || (!user.leadTeamId && !user.isSponsor && user.teamId === myProfile?.leadTeamId)) && (
               <section className="border border-[#FECACA] rounded-xl py-3.5 px-[18px] flex items-center gap-3 flex-wrap">
                 <div className="flex-[1_1_220px]">
-                  <h3 className="m-0 text-[16px] font-bold text-[#B91C1C]">{user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>
+                  <h3 className="m-0 text-[16px] font-bold text-[#B91C1C]">{neverSignedIn ? 'Not joined yet' : user.isActive ? 'Deactivate account' : 'Inactive account'}</h3>
                   <div className="text-[13px] text-ink-2">
-                    {user.isActive ? 'They can no longer sign in. Their history stays. An inactive account can then be deleted.' : 'This account cannot sign in. Activate it again, or delete it for good.'}
+                    {neverSignedIn ? 'They have never signed in. Delete the account to create it again (a new invitation), or deactivate it.'
+                      : user.isActive ? 'They can no longer sign in. Their history stays. An inactive account can then be deleted.' : 'This account cannot sign in. Activate it again, or delete it for good.'}
                   </div>
                 </div>
                 {user.isActive
                   ? <Btn variant="outline" onClick={() => setConfirm('deactivate')} style={{ color: '#B91C1C', borderColor: '#FCA5A5' }}>Deactivate</Btn>
-                  : <>
-                    <Btn variant="outline" onClick={() => setConfirm('activate')}>Activate</Btn>
-                    {!leadView && <Btn variant="danger" onClick={() => setConfirm('delete')}>Delete user</Btn>}
-                  </>}
+                  : <Btn variant="outline" onClick={() => setConfirm('activate')}>Activate</Btn>}
+                {(neverSignedIn || (!user.isActive && !leadView)) && <Btn variant="danger" onClick={() => setConfirm('delete')}>Delete user</Btn>}
               </section>
             )}
           </div>
@@ -280,7 +281,7 @@ export default function UserEditModal({ userId, onClose, onChanged }: { userId: 
       {confirm && (
         <Modal title={confirm === 'delete' ? 'Delete user' : confirm === 'activate' ? 'Activate user' : 'Deactivate user'} onClose={() => !saving && setConfirm(null)} width={440} closeOnBackdrop={false}>
           <p className="text-[13px] text-ink-2 mt-0 mx-0 mb-5 leading-[1.6]">
-            {confirm === 'delete' ? `${user.email} and their sign-in account will be deleted permanently.`
+            {confirm === 'delete' ? `${user.email} and their sign-in account will be deleted permanently.${neverSignedIn ? ' You can then create the user again from Employees or Invite user.' : ''}`
               : confirm === 'activate' ? `${user.email} will be able to sign in again.`
                 : `${user.email} will no longer be able to sign in.`}
           </p>

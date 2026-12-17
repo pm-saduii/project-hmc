@@ -3,8 +3,8 @@ import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format, isValid, parseISO } from 'date-fns';
-import { ChevronRight, RefreshCw, UserPlus } from 'lucide-react';
-import { Btn, C } from '../../components/Common';
+import { ChevronRight, RefreshCw, Trash2, UserPlus } from 'lucide-react';
+import { Btn, C, ConfirmModal } from '../../components/Common';
 import { AdminHeader, Pill, SearchBox, FormModal, StatusDot, tw } from '../../components/Admin/AdminUi';
 import {
   ROLE_INFO, ROLE_ORDER, adminUsersApi, heldRoles, projectIdsFor,
@@ -37,6 +37,7 @@ export default function UsersPage() {
   const [status, setStatus] = React.useState<'active' | 'inactive' | 'all'>('active');
   const [page, setPage] = React.useState(0);
   const [inviting, setInviting] = React.useState(false);
+  const [deleting, setDeleting] = React.useState<AdminUser | null>(null);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -67,6 +68,20 @@ export default function UsersPage() {
   const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const signInKnown = Object.keys(signIns).length > 0;
+  // Never signed in (pending invitation): delete to create again. Super Admin: anyone but Super Admins; Team Lead: their Staff.
+  const canDeleteNew = (u: AdminUser) => signInKnown && !signIns[u.id]?.lastSignInAt && !u.isSuperAdmin && u.id !== profile?.id
+    && (!isLead || (u.teamId === myTeam && !u.leadTeamId && !u.isSponsor));
+  const removeUser = async (u: AdminUser) => {
+    setDeleting(null);
+    try {
+      await adminUsersApi.remove(u.id);
+      toast.success(`${u.email} deleted. You can create the user again.`);
+      void invalidateEmployees();
+      void load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not delete the user');
+    }
+  };
 
   const chip = (key: HeldRole | 'all', label: string, count: number) => {
     const active = role === key;
@@ -154,7 +169,14 @@ export default function UsersPage() {
                     <td className={cx(tw.td, '!text-ink-2')}>{teamLabel(u)}</td>
                     <td className={tw.td}><StatusDot active={u.isActive} /></td>
                     <td className={cx(tw.td, '!text-ink-2 !whitespace-nowrap')}>{lastText}</td>
-                    <td className={cx(tw.td, '!text-right !text-ink-3')}><ChevronRight size={16} /></td>
+                    <td className={cx(tw.td, '!text-right !text-ink-3 !whitespace-nowrap')}>
+                      {canDeleteNew(u) && (
+                        <button type="button" title="Delete (never signed in) to create again" aria-label={`Delete ${u.email}`}
+                          onClick={(e) => { e.stopPropagation(); setDeleting(u); }}
+                          className="mr-1.5 inline-grid place-items-center w-7 h-7 rounded-md border border-[#FCA5A5] bg-white text-[#B91C1C] cursor-pointer align-middle"><Trash2 size={14} /></button>
+                      )}
+                      <ChevronRight size={16} className="align-middle inline" />
+                    </td>
                   </tr>
                 );
               })}
@@ -173,6 +195,8 @@ export default function UsersPage() {
       </section>
 
       {userId && <UserEditModal key={userId} userId={userId} onClose={() => navigate('/admin/users')} onChanged={() => void load()} />}
+      {deleting && <ConfirmModal message={`Delete ${deleting.fullName || deleting.email} (${deleting.email})? They have never signed in. The account is removed, and you can create the user again.`}
+        onConfirm={() => void removeUser(deleting)} onCancel={() => setDeleting(null)} />}
       {inviting && <InvitePanel teams={teams} leadTeam={isLead ? myTeam : ''} onClose={() => setInviting(false)} onDone={() => { setInviting(false); void load(); }} />}
     </div>
   );
